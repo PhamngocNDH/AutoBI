@@ -1,9 +1,9 @@
 // ==UserScript==
-// @name         AutoBI Core V19.09
+// @name         AutoBI Core V19.10
 // @namespace    https://github.com/PhamngocNDH/AutoBI
 // @updateURL    https://raw.githubusercontent.com/PhamngocNDH/AutoBI/main/AutoBI_core.user.js
 // @downloadURL  https://raw.githubusercontent.com/PhamngocNDH/AutoBI/main/AutoBI_core.user.js
-// @version      19.09
+// @version      19.10
 // @description  AutoBI — Loading Guard, Journal, Ngành hàng BI động
 // @author       38967 _ Mr Phạm
 // @match        https://portal.thegioididong.com/*
@@ -15622,8 +15622,33 @@ const DAB = (function () {
     ord.forEach(function (k) { var o = S.dtNV[m][k]; out.push([o.ten, o.sl, o.dt]); });
     return out;
   }
+  /* V19.10 (06/12, anh Ngọc chốt): % trả chậm ST = Σ Thi đua ST "Trả chậm …" (Home Credit + Không tính HC & Ví trả sau…) ÷ DT QĐ.
+     Chỉ ghi đè khi thấy ≥2 mục trả chậm của ST đó (thiếu mục thì giữ số đang có). */
+  function tcTheoTD(S, shops) {
+    function nz(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+    try {
+      S.dtShopOrder.forEach(function (ma) {
+        var d = S.dtShop[ma]; if (!d) return;
+        var c = (shops || []).filter(function (s) { return String(s.ma || '').replace(/\D/g, '') === ma; })[0] || {};
+        var tenS = [c.bi, c.gon, c.ten].map(function (x) { return nz(String(x || '').split(' - ').pop()); }).filter(Boolean);
+        [['luy_ke', 'lkQD', 'lkTC'], ['realtime', 'rtQD', 'rtTC']].forEach(function (z) {
+          var dt = Number(d[z[1]]); if (!(dt > 0) || !S.td[z[0]] || !S.td[z[0]].st) return;
+          var sm = 0, n = 0;
+          S.tdOrder[z[0]].st.forEach(function (k) {
+            var g = S.td[z[0]].st[k]; if (nz(g.full || k).indexOf('tracham') !== 0 || g.donVi === 'SỐ LƯỢNG') return;
+            g.rows.forEach(function (r) {
+              var t = String(r.ten || ''), v = Number(r.v);
+              if ((t.indexOf(ma) >= 0 || tenS.indexOf(nz(t.split(' - ').pop())) >= 0) && r.v !== null && r.v !== '' && isFinite(v)) { sm += v; n++; }
+            });
+          });
+          if (n >= 2) d[z[2]] = sm / dt;
+        });
+      });
+    } catch (e) { }
+  }
   /* Nhập số: theo thứ tự siêu thị trong Khai báo (mã kho); không khai báo thì theo thứ tự ảnh */
   function bangNhapSo(S, shops) {
+    tcTheoTD(S, shops);
     var list = (shops && shops.length) ? shops : S.dtShopOrder.map(function (ma) { return { ma: ma }; });
     return list.map(function (s) {
       var d = S.dtShop[String(s.ma || '').replace(/\D/g, '')] || {};
@@ -15710,6 +15735,7 @@ const DAB = (function () {
           rows: g.rows.map(function (r) { return cap === 'st' ? { ten: r.ten, v: r.v, t: r.t } : { ten: r.ten, v: r.v }; }) };
       });
     }
+    tcTheoTD(S, shops);
     var dsShop = S.dtShopOrder.map(function (ma) {
       var d = S.dtShop[ma], c = (shops || []).filter(function (s) { return String(s.ma).replace(/\D/g, '') === ma; })[0] || {};
       return { ma: ma, bi: c.bi || '', gon: c.gon || '', lkQD: d.lkQD, lkThuc: d.lkThuc, lkTC: d.lkTC != null ? Math.round(d.lkTC * 10000) / 100 : null,
