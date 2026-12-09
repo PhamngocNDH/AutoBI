@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In giá trả chậm A5</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#eef1f4;color:#111}
+.ctl{background:#fff;padding:12px;max-width:900px;margin:0 auto;border-bottom:1px solid #ddd}
+h1{margin:0 0 6px;font-size:17px;color:#c4002b}
+label{font-size:12px;color:#444}
+textarea{width:100%;height:150px;font-size:15px;padding:8px;border:1px solid #bbb;border-radius:8px}
+input[type=number]{width:70px;padding:6px;font-size:15px;border:1px solid #bbb;border-radius:6px}
+select{padding:6px;font-size:14px;border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0}
+button{padding:10px 16px;font-size:15px;font-weight:700;border:0;border-radius:8px;background:#c4002b;color:#fff;cursor:pointer}
+button.phu{background:#555}
+.hint{font-size:12px;color:#666;line-height:1.5}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+td,th{border:1px solid #ddd;padding:4px 6px;text-align:right}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+.loi{color:#c00}
+.xem{padding:12px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.pg{position:relative;width:210mm;height:148mm;background:#fff;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.o{position:absolute;width:110mm;height:30mm;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-weight:900;line-height:1;font-family:Arial,"Segoe UI",sans-serif}
+.o .ten{position:absolute;left:2mm;bottom:0.6mm;font-size:2.6mm;font-weight:400;color:#888}
+.thu .o{outline:0.4mm dashed #000}
+.thu .pg{outline:0.3mm solid #999}
+.vien .o{outline:0.3mm dashed #f39}
+.thu .chu{position:absolute;font-size:3.5mm;color:#555}
+@media print{
+  @page{size:210mm 148mm;margin:0}
+  body{background:#fff}
+  .ctl{display:none}
+  .xem{padding:0;gap:0;display:block}
+  .pg{box-shadow:none;page-break-after:always;break-after:page}
+  .pg:last-child{page-break-after:auto;break-after:auto}
+  .vien .o{outline:0}
+}
+</style>
+</head>
+<body>
+<div class="ctl">
+  <h1>In giá trả chậm vào ô trắng — tờ A5 ngang</h1>
+  <label>Mỗi dòng 1 sản phẩm: <b>tên | tổng tiền trả chậm</b> (tên có thể bỏ). VD: <code>Tủ lạnh LG 335L | 8.640.000</code></label>
+  <textarea id="ds">Ví dụ | 8.640.000</textarea>
+  <div class="row">
+    <label>Làm tròn <select id="tron">
+      <option value="len">Lên nghìn (23.671 → 24.000)</option>
+      <option value="gan">Gần nhất nghìn</option>
+      <option value="khong">Không làm tròn</option>
+    </select></label>
+    <label><input type="checkbox" id="dong"> Thêm "đ"</label>
+    <label>Màu <select id="mau"><option value="#d0021b">Đỏ</option><option value="#000">Đen</option><option value="#1a1aa6">Xanh</option></select></label>
+    <label><input type="checkbox" id="inten"> In tên SP nhỏ góc ô</label>
+  </div>
+  <div class="row">
+    <label>Ô cách mép TRÁI <input type="number" id="x" step="0.5"> mm</label>
+    <label>Ô cách mép TRÊN <input type="number" id="y" step="0.5"> mm</label>
+    <label>Cỡ chữ tối đa <input type="number" id="co" step="1"> mm</label>
+  </div>
+  <div class="row">
+    <button onclick="inThat()">🖨 In giá</button>
+    <button class="phu" onclick="inThu()">In thử khung (giấy trắng)</button>
+  </div>
+  <div class="hint">
+    <b>Căn lần đầu:</b> bấm "In thử khung" ra giấy trắng A5 → đặt chồng lên tờ khuyến mãi, soi đèn: khung nét đứt phải trùng ô trắng. Lệch bao nhiêu mm thì sửa 2 ô "cách mép" (máy tự nhớ).<br>
+    Hộp thoại in: Khổ giấy <b>A5</b>, hướng <b>Ngang</b>, Lề <b>Không có (None)</b>, Tỷ lệ <b>100%</b> (bỏ "Vừa trang"). Ô trắng 11 × 3 cm.
+  </div>
+  <table id="bang"></table>
+</div>
+<div class="xem vien" id="xem"></div>
+<script>
+const $=id=>document.getElementById(id);
+const LUU='inGiaTraCham_v1';
+const macDinh={x:40,y:33,co:24,tron:'len',dong:false,mau:'#d0021b',inten:false,ds:'Ví dụ | 8.640.000'};
+let cf=Object.assign({},macDinh,JSON.parse(localStorage.getItem(LUU)||'{}'));
+['x','y','co'].forEach(k=>$(k).value=cf[k]);
+$('tron').value=cf.tron;$('dong').checked=cf.dong;$('mau').value=cf.mau;$('inten').checked=cf.inten;$('ds').value=cf.ds;
+
+function docSo(s){
+  s=String(s).toLowerCase().replace(/\s/g,'');
+  let m=s.match(/^([\d.,]+)(tr|triệu|trieu|m)?đ?$/);
+  if(!m) return NaN;
+  if(m[2]) return Math.round(parseFloat(m[1].replace(',','.'))*1e6);
+  return parseInt(m[1].replace(/[.,]/g,''),10);
+}
+const fmt=n=>n.toLocaleString('vi-VN');
+function tinh(tong){
+  let v=tong/365;
+  if(cf.tron==='len') v=Math.ceil(v/1000)*1000;
+  else if(cf.tron==='gan') v=Math.round(v/1000)*1000;
+  else v=Math.round(v);
+  return v;
+}
+function dongDs(){
+  return cf.ds.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+    let p=l.split('|'),ten='',gia;
+    if(p.length>1){ten=p[0].trim();gia=p.slice(1).join('|');}else gia=p[0];
+    let tong=docSo(gia);
+    return {ten,tong,ok:tong>0};
+  });
+}
+function luu(){
+  cf.x=+$('x').value||0;cf.y=+$('y').value||0;cf.co=+$('co').value||24;
+  cf.tron=$('tron').value;cf.dong=$('dong').checked;cf.mau=$('mau').value;cf.inten=$('inten').checked;cf.ds=$('ds').value;
+  localStorage.setItem(LUU,JSON.stringify(cf));
+}
+function veO(chu,ten){
+  return `<div class="o" style="left:${cf.x}mm;top:${cf.y}mm;color:${cf.mau}"><span class="so">${chu}</span>${cf.inten&&ten?`<span class="ten">${ten.replace(/</g,'&lt;')}</span>`:''}</div>`;
+}
+function ve(thu){
+  luu();
+  const ds=dongDs();
+  $('bang').innerHTML='<tr><th>#</th><th>Sản phẩm</th><th>Tổng trả chậm</th><th>÷365</th><th>In ra</th></tr>'+
+    ds.map((d,i)=>d.ok?`<tr><td>${i+1}</td><td>${d.ten}</td><td>${fmt(d.tong)}</td><td>${fmt(Math.round(d.tong/365))}</td><td><b>${fmt(tinh(d.tong))}${cf.dong?'đ':''}</b></td></tr>`
+      :`<tr class="loi"><td>${i+1}</td><td colspan="4">Không đọc được số: ${d.ten||''}</td></tr>`).join('');
+  const xem=$('xem');
+  xem.className='xem '+(thu?'thu':'vien');
+  if(thu){
+    xem.innerHTML=`<div class="pg">${veO('24.000'+(cf.dong?'đ':''),'')}<div class="chu" style="left:${cf.x}mm;top:${cf.y+31}mm">Khung ô trắng 110×30 mm — trái ${cf.x} mm, trên ${cf.y} mm</div></div>`;
+  }else{
+    xem.innerHTML=ds.filter(d=>d.ok).map(d=>`<div class="pg">${veO(fmt(tinh(d.tong))+(cf.dong?'đ':''),d.ten)}</div>`).join('');
+  }
+  // tự thu nhỏ chữ cho vừa ô (chừa lề 4 mm mỗi bên)
+  xem.querySelectorAll('.so').forEach(s=>{
+    let c=cf.co;s.style.fontSize=c+'mm';
+    const max=s.parentNode.clientWidth*(102/110);
+    while(s.scrollWidth>max&&c>6){c-=0.5;s.style.fontSize=c+'mm';}
+  });
+}
+['ds','x','y','co','tron','dong','mau','inten'].forEach(id=>$(id).addEventListener('input',()=>ve(false)));
+function inThat(){ve(false);if(!dongDs().some(d=>d.ok))return alert('Chưa có giá nào');setTimeout(()=>print(),100);}
+function inThu(){ve(true);setTimeout(()=>{print();setTimeout(()=>ve(false),500);},100);}
+ve(false);
+</script>
+</body>
+</html>
