@@ -48,6 +48,7 @@ td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
       <label>Cột giá trả chậm <select id="cGia"></select></label>
       <button class="phu" onclick="napExcel()">Đưa vào danh sách</button>
     </span>
+    <button class="phu" style="padding:6px 12px;font-size:13px;background:#1e7b34" onclick="taiMau()">⬇ Tải file mẫu</button>
   </div>
   <div class="hint">Hoặc bôi đen 2 cột (tên, giá) trong Excel → Ctrl+C → dán thẳng vào ô dưới. Gõ tay: <code>Tủ lạnh LG 335L | 8.640.000</code> (muốn in nhiều tem 1 SP thì thêm <code>| 3</code> ở cuối).</div>
   <textarea id="ds">Ví dụ | 8.640.000</textarea>
@@ -159,10 +160,15 @@ function doiSheet(){
 }
 function napExcel(){
   const iT=+$('cTen').value,iG=+$('cGia').value,ra=[];
-  hang.slice(dongDau+1).forEach(r=>{const g=docSo(r[iG]);if(g>0)ra.push((iT>=0?String(r[iT]).trim()+' | ':'')+g);});
+  const iS=(hang[dongDau]||[]).findIndex(c=>/số tem|số lượng|^sl$/i.test(String(c).trim()));
+  hang.slice(dongDau+1).forEach(r=>{const g=docSo(r[iG]);const sl=iS>=0?parseInt(r[iS]):0;if(g>0)ra.push((iT>=0?String(r[iT]).trim()+' | ':'')+g+(sl>0?' | '+sl:''));});
   if(!ra.length)return alert('Cột đã chọn không có số giá nào');
   $('ds').value=ra.join(String.fromCharCode(10));ve(false);alert('Đã nạp '+ra.length+' sản phẩm');
 }
+function taiMau(){napThuVien(()=>{
+  const ws=XLSX.utils.aoa_to_sheet([['Tên sản phẩm','Tổng tiền trả chậm','Số tem'],['Tủ lạnh LG 335L',8640000,1],['Máy giặt Toshiba 9kg',7300000,2],['Tivi Samsung 55 inch',12990000,1]]);
+  ws['!cols']=[{wch:32},{wch:20},{wch:8}];
+  const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,ws,'DanhSach');XLSX.writeFile(w,'Mau_gia_tra_cham.xlsx');});}
 </script>
 </body>
 </html>
