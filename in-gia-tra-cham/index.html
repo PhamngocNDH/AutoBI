@@ -44,6 +44,16 @@ td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
 <div class="ctl">
   <h1>In giá trả chậm vào ô trắng — tờ A5 ngang</h1>
   <label>Mỗi dòng 1 sản phẩm: <b>tên | tổng tiền trả chậm</b> (tên có thể bỏ). VD: <code>Tủ lạnh LG 335L | 8.640.000</code></label>
+  <div class="row" style="background:#f6f8fa;padding:8px;border-radius:8px">
+    <label>📂 Nhập từ Excel <input type="file" id="fx" accept=".xlsx,.xls,.csv"></label>
+    <span id="chonCot" style="display:none">
+      <label>Sheet <select id="sh"></select></label>
+      <label>Cột tên <select id="cTen"></select></label>
+      <label>Cột giá trả chậm <select id="cGia"></select></label>
+      <button class="phu" onclick="napExcel()">Đưa vào danh sách</button>
+    </span>
+  </div>
+  <div class="hint">Hoặc bôi đen 2 cột (tên, giá) trong Excel → Ctrl+C → dán thẳng vào ô dưới.</div>
   <textarea id="ds">Ví dụ | 8.640.000</textarea>
   <div class="row">
     <label>Làm tròn <select id="tron">
@@ -80,7 +90,8 @@ let cf=Object.assign({},macDinh,JSON.parse(localStorage.getItem(LUU)||'{}'));
 $('tron').value=cf.tron;$('dong').checked=cf.dong;$('mau').value=cf.mau;$('inten').checked=cf.inten;$('ds').value=cf.ds;
 
 function docSo(s){
-  s=String(s).toLowerCase().replace(/\s/g,'');
+  if(typeof s==='number') return Math.round(s);
+  s=String(s).toLowerCase().replace(/\s/g,'').replace(/[đd]$|vnđ$|vnd$/,'');
   let m=s.match(/^([\d.,]+)(tr|triệu|trieu|m)?đ?$/);
   if(!m) return NaN;
   if(m[2]) return Math.round(parseFloat(m[1].replace(',','.'))*1e6);
@@ -97,6 +108,8 @@ function tinh(tong){
 function dongDs(){
   return cf.ds.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
     let p=l.split('|'),ten='',gia;
+    if(l.includes(String.fromCharCode(9))){const c=l.split(String.fromCharCode(9)).map(x=>x.trim()).filter(Boolean);const iGia=c.map(docSo).map(v=>v>0).lastIndexOf(true);
+      return {ten:c.filter((x,i)=>i!==iGia&&!(docSo(x)>0)).join(' '),tong:iGia<0?NaN:docSo(c[iGia]),ok:iGia>=0};}
     if(p.length>1){ten=p[0].trim();gia=p.slice(1).join('|');}else gia=p[0];
     let tong=docSo(gia);
     return {ten,tong,ok:tong>0};
@@ -134,6 +147,33 @@ function ve(thu){
 function inThat(){ve(false);if(!dongDs().some(d=>d.ok))return alert('Chưa có giá nào');setTimeout(()=>print(),100);}
 function inThu(){ve(true);setTimeout(()=>{print();setTimeout(()=>ve(false),500);},100);}
 ve(false);
+// ===== Nhập Excel (SheetJS) =====
+let wb=null;
+function napThuVien(cb){if(window.XLSX)return cb();const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';t.onload=cb;t.onerror=()=>alert('Không tải được thư viện Excel (kiểm tra mạng)');document.head.appendChild(t);}
+$('fx').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;napThuVien(()=>{const r=new FileReader();r.onload=()=>{
+  wb=XLSX.read(r.result,{type:'array'});$('sh').innerHTML=wb.SheetNames.map(n=>`<option>${n}</option>`).join('');$('chonCot').style.display='';doiSheet();};r.readAsArrayBuffer(f);});});
+$('sh').addEventListener('change',doiSheet);
+let hang=[],dongDau=0;
+function doiSheet(){
+  hang=XLSX.utils.sheet_to_json(wb.Sheets[$('sh').value],{header:1,raw:true,defval:''});
+  // tìm dòng tiêu đề: dòng đầu tiên có ô chữ chứa "giá"/"tên"/"sản phẩm"
+  const kd=t=>String(t).toLowerCase().normalize('NFC');
+  let tot=0;dongDau=0;hang.slice(0,20).forEach((r,i)=>{const d=r.filter(c=>/giá|tên|sản phẩm|model|trả chậm|trả góp|tổng/.test(kd(c))).length;if(d>tot){tot=d;dongDau=i;}});
+  const td=hang[dongDau]||[],n=Math.max(...hang.slice(0,50).map(r=>r.length),1);
+  const ten=i=>XLSX.utils.encode_col(i)+(td[i]!==''&&td[i]!=null?' – '+String(td[i]).slice(0,30):'');
+  const opt=Array.from({length:n},(_,i)=>`<option value="${i}">${ten(i)}</option>`).join('');
+  $('cTen').innerHTML='<option value="-1">(không có)</option>'+opt;$('cGia').innerHTML=opt;
+  let gTen=td.findIndex(c=>/tên|sản phẩm|model|mã sp/.test(kd(c)));
+  let gGia=td.findIndex(c=>/trả chậm|trả góp|tổng/.test(kd(c)));if(gGia<0)gGia=td.findIndex(c=>/giá/.test(kd(c)));
+  if(gGia<0){const d=hang[dongDau+1]||[];gGia=d.findIndex(c=>typeof c==='number'&&c>=100000);}
+  $('cTen').value=gTen;$('cGia').value=Math.max(gGia,0);
+}
+function napExcel(){
+  const iT=+$('cTen').value,iG=+$('cGia').value,ra=[];
+  hang.slice(dongDau+1).forEach(r=>{const g=docSo(r[iG]);if(g>0)ra.push((iT>=0?String(r[iT]).trim()+' | ':'')+g);});
+  if(!ra.length)return alert('Cột đã chọn không có số giá nào');
+  $('ds').value=ra.join(String.fromCharCode(10));ve(false);alert('Đã nạp '+ra.length+' sản phẩm');
+}
 </script>
 </body>
 </html>
