@@ -19,7 +19,7 @@ button.phu{background:#555}
 .hint{font-size:12px;color:#666;line-height:1.5}
 table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
 td,th{border:1px solid #ddd;padding:4px 6px;text-align:right}
-td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2),td:nth-child(3),th:nth-child(3){text-align:left}
 .loi{color:#c00}
 .xem{padding:12px;display:flex;flex-direction:column;align-items:center;gap:12px}
 /* Tờ A4 ngang: 2 cột × 6 hàng = 12 tem 110×30 mm */
@@ -60,7 +60,7 @@ td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
     </select></label>
     <label><input type="checkbox" id="dong"> Thêm "đ"</label>
     <label>Màu <select id="mau"><option value="#d0021b">Đỏ</option><option value="#000">Đen</option><option value="#1a1aa6">Xanh</option></select></label>
-    <label><input type="checkbox" id="inten"> In tên SP nhỏ góc tem</label>
+    <label><input type="checkbox" id="inten"> In mã + tên SP nhỏ góc tem</label>
     <label>Mỗi SP in <input type="number" id="soban" min="1" step="1"> tem</label>
     <label>Cỡ chữ tối đa <input type="number" id="co" step="1"> mm</label>
   </div>
@@ -74,9 +74,9 @@ td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
 <div class="xem" id="xem"></div>
 <script>
 const $=id=>document.getElementById(id);
-const LUU='inGiaTraCham_v2';
+const LUU='inGiaTraCham_v3';
 const MOI_TO=12;
-const macDinh={co:24,tron:'len',dong:false,mau:'#d0021b',inten:false,soban:1,ds:'Ví dụ | 8.640.000'};
+const macDinh={co:24,tron:'len',dong:false,mau:'#d0021b',inten:true,soban:1,ds:'Ví dụ | 8.640.000'};
 let cf=Object.assign({},macDinh,JSON.parse(localStorage.getItem(LUU)||'{}'));
 $('co').value=cf.co;$('soban').value=cf.soban;
 $('tron').value=cf.tron;$('dong').checked=cf.dong;$('mau').value=cf.mau;$('inten').checked=cf.inten;$('ds').value=cf.ds;
@@ -100,12 +100,13 @@ function tinh(tong){
 function dongDs(){
   return cf.ds.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
     if(l.includes(String.fromCharCode(9))){const c=l.split(String.fromCharCode(9)).map(x=>x.trim()).filter(Boolean);const iGia=c.map(docSo).map(v=>v>=100000).lastIndexOf(true);
-      return {ten:c.filter((x,i)=>i!==iGia&&!(docSo(x)>0)).join(' '),tong:iGia<0?NaN:docSo(c[iGia]),sl:0,ok:iGia>=0};}
+      return {ten:c.filter((x,i)=>i!==iGia&&!(docSo(x)>0)).join(' '),tong:iGia<0?NaN:docSo(c[iGia]),sl:0,ma:'',ok:iGia>=0};}
     let p=l.split('|').map(x=>x.trim()),ten='',gia,sl=0;
     if(p.length>=3&&/^\d{1,3}$/.test(p[p.length-1])){sl=+p.pop();}
+    let ma='';if(p.length>2&&/^\d{8,14}$/.test(p[0]))ma=p.shift();
     if(p.length>1){gia=p.pop();ten=p.join(' | ');}else gia=p[0];
     let tong=docSo(gia);
-    return {ten,tong,sl,ok:tong>0};
+    return {ma,ten,tong,sl,ok:tong>0};
   });
 }
 function luu(){
@@ -117,14 +118,14 @@ const esc=t=>String(t).replace(/[<&]/g,c=>c=='<'?'&lt;':'&amp;');
 function ve(){
   luu();
   const ds=dongDs();
-  $('bang').innerHTML='<tr><th>#</th><th>Sản phẩm</th><th>Tổng trả chậm</th><th>÷365</th><th>In ra</th><th>Số tem</th></tr>'+
-    ds.map((d,i)=>d.ok?`<tr><td>${i+1}</td><td>${esc(d.ten)}</td><td>${fmt(d.tong)}</td><td>${fmt(Math.round(d.tong/365))}</td><td><b>${fmt(tinh(d.tong))}${cf.dong?'đ':''}</b></td><td>${d.sl||cf.soban}</td></tr>`
-      :`<tr class="loi"><td>${i+1}</td><td colspan="5">Không đọc được số: ${esc(d.ten)}</td></tr>`).join('');
+  $('bang').innerHTML='<tr><th>#</th><th>Mã SP</th><th>Sản phẩm</th><th>Tổng trả chậm</th><th>÷365</th><th>In ra</th><th>Số tem</th></tr>'+
+    ds.map((d,i)=>d.ok?`<tr><td>${i+1}</td><td>${esc(d.ma)}</td><td>${esc(d.ten)}</td><td>${fmt(d.tong)}</td><td>${fmt(Math.round(d.tong/365))}</td><td><b>${fmt(tinh(d.tong))}${cf.dong?'đ':''}</b></td><td>${d.sl||cf.soban}</td></tr>`
+      :`<tr class="loi"><td>${i+1}</td><td colspan="6">Không đọc được số: ${esc(d.ten)}</td></tr>`).join('');
   const tem=[];
   ds.filter(d=>d.ok).forEach(d=>{for(let k=0;k<(d.sl||cf.soban);k++)tem.push(d);});
   const to=[];for(let i=0;i<tem.length;i+=MOI_TO)to.push(tem.slice(i,i+MOI_TO));
   $('xem').innerHTML=to.map(t=>`<div class="pg"><div class="luoi">${t.map(d=>
-    `<div class="o" style="color:${cf.mau}"><span class="so">${fmt(tinh(d.tong))}${cf.dong?'đ':''}</span>${cf.inten&&d.ten?`<span class="ten">${esc(d.ten)}</span>`:''}</div>`).join('')}</div></div>`).join('');
+    `<div class="o" style="color:${cf.mau}"><span class="so">${fmt(tinh(d.tong))}${cf.dong?'đ':''}</span>${cf.inten&&(d.ten||d.ma)?`<span class="ten">${esc([d.ma,d.ten].filter(Boolean).join(' · '))}</span>`:''}</div>`).join('')}</div></div>`).join('');
   $('dem').textContent=tem.length?`${tem.length} tem → ${to.length} tờ A4`:'';
   // tự thu nhỏ chữ cho vừa tem (chừa lề 4 mm mỗi bên)
   $('xem').querySelectorAll('.so').forEach(s=>{
@@ -141,7 +142,7 @@ ve();
 let wb=null;
 function napThuVien(cb){if(window.XLSX)return cb();const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';t.onload=cb;t.onerror=()=>alert('Không tải được thư viện Excel (kiểm tra mạng)');document.head.appendChild(t);}
 $('fx').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;napThuVien(()=>{const r=new FileReader();r.onload=()=>{
-  wb=XLSX.read(r.result,{type:'array'});$('sh').innerHTML=wb.SheetNames.map(n=>`<option>${n}</option>`).join('');$('chonCot').style.display='';doiSheet();};r.readAsArrayBuffer(f);});});
+  wb=XLSX.read(r.result,{type:'array'});$('sh').innerHTML=wb.SheetNames.map(n=>`<option>${n}</option>`).join('');if(docBangGia())return;$('chonCot').style.display='';doiSheet();};r.readAsArrayBuffer(f);});});
 $('sh').addEventListener('change',doiSheet);
 let hang=[],dongDau=0;
 function doiSheet(){
@@ -157,6 +158,19 @@ function doiSheet(){
   let gGia=td.findIndex(c=>/trả chậm|trả góp|tổng/.test(kd(c)));if(gGia<0)gGia=td.findIndex(c=>/giá/.test(kd(c)));
   if(gGia<0){const d=hang[dongDau+1]||[];gGia=d.findIndex(c=>typeof c==='number'&&c>=100000);}
   $('cTen').value=gTen;$('cGia').value=Math.max(gGia,0);
+}
+// File bảng giá (Crystal Report .xls): mỗi dòng 1 SP, ô "3041094002225 - 17TO120D3112" là mã, ô trước đó là tên,
+// mỗi gói "MWG (18T)" theo sau: lãi %, trả trước, góp/tháng, TỔNG tiền → lấy gói có tổng thấp nhất (gói 0%).
+function docBangGia(){
+  const ra=[];
+  wb.SheetNames.forEach(n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}).forEach(r=>{
+    const iM=r.findIndex(c=>/^\d{10,14}\s*-\s*\S/.test(String(c).trim()));if(iM<1)return;
+    let tot=0;r.forEach((c,k)=>{if(/\(\d+T\)\s*$/.test(String(c).trim())){const t=docSo(r[k+4]);if(t>0&&(!tot||t<tot))tot=t;}});
+    if(tot>0)ra.push(String(r[iM]).split('-')[0].trim()+' | '+String(r[iM-1]).replace(/\s*\|\s*/g,' ').trim()+' | '+tot);
+  }));
+  if(!ra.length)return false;
+  $('chonCot').style.display='none';$('ds').value=ra.join(String.fromCharCode(10));ve(false);
+  alert('Đã đọc file bảng giá: '+ra.length+' sản phẩm (lấy gói trả chậm có tổng thấp nhất)');return true;
 }
 function napExcel(){
   const iT=+$('cTen').value,iG=+$('cGia').value,ra=[];
