@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuyển dụng nhân viên Điện Máy Xanh Hải Anh – Trực Cường</title>
+<meta property="og:title" content="Tuyển dụng nhân viên Điện Máy Xanh Hải Anh – Trực Cường">
+<meta property="og:description" content="Điền đơn ứng tuyển 2 phút – siêu thị gọi lại hẹn phỏng vấn.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#e8f0fb;color:#1d2433;font-size:16px}
+.wrap{max-width:640px;margin:0 auto;padding:12px 12px 40px}
+.head{background:#0a4ea8;color:#fff;border-radius:14px;padding:20px 18px;border-top:8px solid #ffd400}
+.head h1{margin:0 0 6px;font-size:22px;line-height:1.3}
+.head p{margin:4px 0;font-size:15px;opacity:.95}
+.card{background:#fff;border-radius:12px;padding:16px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card h2{margin:0 0 4px;font-size:17px;color:#0a4ea8}
+label.q{display:block;font-weight:600;margin-bottom:8px}
+.req{color:#d0021b}
+input[type=text],input[type=tel],input[type=number],textarea,select{width:100%;padding:11px 12px;border:1px solid #c5cfdd;border-radius:8px;font:inherit;background:#fff}
+input:focus,textarea:focus,select:focus{outline:2px solid #0a4ea8;border-color:#0a4ea8}
+textarea{min-height:90px;resize:vertical}
+.opt{display:flex;align-items:center;gap:10px;padding:9px 4px;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:#0a4ea8;flex:none}
+.opt small{color:#5b6676}
+.hint{font-size:13px;color:#5b6676;margin-top:6px}
+.err{color:#d0021b;font-size:14px;margin-top:6px;display:none}
+.card.bad{outline:2px solid #d0021b}
+.card.bad .err{display:block}
+button{width:100%;margin-top:16px;padding:14px;border:0;border-radius:10px;background:#0a4ea8;color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6}
+.ok{text-align:center;padding:30px 18px}
+.ok .big{font-size:48px}
+.foot{text-align:center;font-size:13px;color:#5b6676;margin-top:16px}
+.hp{position:absolute;left:-9999px}
+.khac{margin-top:4px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Tuyển dụng nhân viên<br>Điện Máy Xanh Hải Anh – Trực Cường</h1>
+    <p>📍 ĐMX Hải Anh (Hải Hậu) – cách cầu Chợ Đền 50 m</p>
+    <p>📍 ĐMX Trực Cường (Trực Ninh) – đối diện Agribank</p>
+    <p>☎ 0965.545.789 – 0963.129.915</p>
+    <p style="margin-top:10px">Bạn điền đơn khoảng 2 phút, siêu thị sẽ gọi lại hẹn lịch phỏng vấn. <span class="req">*</span> là câu bắt buộc.</p>
+  </div>
+
+  <form id="f" novalidate>
+    <input class="hp" type="text" name="web" tabindex="-1" autocomplete="off">
+
+    <div class="card" data-k="sieuthi" data-r="1">
+      <label class="q">Siêu thị muốn ứng tuyển <span class="req">*</span></label>
+      <label class="opt"><input type="radio" name="sieuthi" value="Hải Anh">ĐMX Hải Anh <small>(Hải Hậu)</small></label>
+      <label class="opt"><input type="radio" name="sieuthi" value="Trực Cường">ĐMX Trực Cường <small>(Trực Ninh)</small></label>
+      <label class="opt"><input type="radio" name="sieuthi" value="Siêu thị nào cũng được">Siêu thị nào cũng được</label>
+      <div class="err">Bạn chọn siêu thị muốn ứng tuyển.</div>
+    </div>
+
+    <div class="card" data-k="vitri" data-r="1">
+      <label class="q">Vị trí ứng tuyển <span class="req">*</span></label>
+      <label class="opt"><input type="radio" name="vitri" value="Tư vấn bán hàng">Tư vấn bán hàng</label>
+      <label class="opt"><input type="radio" name="vitri" value="Thu ngân">Thu ngân</label>
+      <label class="opt"><input type="radio" name="vitri" value="Kho – giao hàng">Kho – giao hàng</label>
+      <label class="opt"><input type="radio" name="vitri" value="Kỹ thuật lắp đặt">Kỹ thuật lắp đặt</label>
+      <label class="opt"><input type="radio" name="vitri" value="Khác">Khác:</label>
+      <input type="text" class="khac" id="vitriKhac" placeholder="Vị trí bạn muốn">
+      <div class="err">Bạn chọn vị trí ứng tuyển.</div>
+    </div>
+
+    <div class="card" data-k="ten" data-r="1">
+      <label class="q" for="ten">Họ và tên <span class="req">*</span></label>
+      <input type="text" id="ten" name="ten" autocomplete="name" maxlength="80">
+      <div class="err">Bạn nhập họ và tên.</div>
+    </div>
+
+    <div class="card" data-k="namsinh" data-r="1">
+      <label class="q" for="namsinh">Năm sinh <span class="req">*</span></label>
+      <input type="number" id="namsinh" name="namsinh" inputmode="numeric" placeholder="Ví dụ: 2003" min="1960" max="2012">
+      <div class="err">Bạn nhập năm sinh (4 số).</div>
+    </div>
+
+    <div class="card" data-k="gioitinh" data-r="1">
+      <label class="q">Giới tính <span class="req">*</span></label>
+      <label class="opt"><input type="radio" name="gioitinh" value="Nam">Nam</label>
+      <label class="opt"><input type="radio" name="gioitinh" value="Nữ">Nữ</label>
+      <div class="err">Bạn chọn giới tính.</div>
+    </div>
+
+    <div class="card" data-k="sdt" data-r="1">
+      <label class="q" for="sdt">Số điện thoại liên hệ <span class="req">*</span></label>
+      <input type="tel" id="sdt" name="sdt" autocomplete="tel" inputmode="tel" placeholder="Ví dụ: 0912 345 678" maxlength="20">
+      <div class="err">Số điện thoại chưa đúng (10 số).</div>
+    </div>
+
+    <div class="card" data-k="diachi" data-r="1">
+      <label class="q" for="diachi">Nơi ở hiện tại <span class="req">*</span></label>
+      <input type="text" id="diachi" name="diachi" placeholder="Xã / thị trấn, huyện" maxlength="150">
+      <div class="err">Bạn nhập nơi ở (xã, huyện).</div>
+    </div>
+
+    <div class="card" data-k="trinhdo" data-r="1">
+      <label class="q">Trình độ <span class="req">*</span></label>
+      <label class="opt"><input type="radio" name="trinhdo" value="Trung học phổ thông">Trung học phổ thông</label>
+      <label class="opt"><input type="radio" name="trinhdo" value="Trung cấp">Trung cấp</label>
+      <label class="opt"><input type="radio" name="trinhdo" value="Cao đẳng">Cao đẳng</label>
+      <label class="opt"><input type="radio" name="trinhdo" value="Đại học">Đại học</label>
+      <label class="opt"><input type="radio" name="trinhdo" value="Trên đại học">Trên đại học</label>
+      <label class="opt"><input type="radio" name="trinhdo" value="Khác">Khác:</label>
+      <input type="text" class="khac" id="trinhdoKhac" placeholder="Trình độ của bạn">
+      <div class="err">Bạn chọn trình độ.</div>
+    </div>
+
+    <div class="card" data-k="chuyennganh">
+      <label class="q" for="chuyennganh">Chuyên ngành học</label>
+      <input type="text" id="chuyennganh" name="chuyennganh" maxlength="120">
+    </div>
+
+    <div class="card" data-k="kinhnghiem">
+      <label class="q" for="kinhnghiem">Kinh nghiệm làm việc</label>
+      <textarea id="kinhnghiem" name="kinhnghiem" maxlength="800" placeholder="Từng làm ở đâu, vị trí gì, bao lâu (chưa đi làm thì để trống)"></textarea>
+    </div>
+
+    <div class="card" data-k="dilam">
+      <label class="q">Khi nào bạn có thể đi làm?</label>
+      <label class="opt"><input type="radio" name="dilam" value="Ngay">Đi làm ngay</label>
+      <label class="opt"><input type="radio" name="dilam" value="Trong 1–2 tuần">Trong 1–2 tuần</label>
+      <label class="opt"><input type="radio" name="dilam" value="Sau 1 tháng">Sau 1 tháng</label>
+    </div>
+
+    <div class="card" data-k="gioithieu">
+      <label class="q" for="gioithieu">Đôi nét giới thiệu về bản thân bạn</label>
+      <textarea id="gioithieu" name="gioithieu" maxlength="1000"></textarea>
+    </div>
+
+    <button type="submit" id="gui">Gửi đơn ứng tuyển</button>
+    <div class="err" id="loiGui" style="text-align:center"></div>
+  </form>
+
+  <div class="card ok" id="xong" style="display:none">
+    <div class="big">✅</div>
+    <h2>Đã gửi đơn ứng tuyển</h2>
+    <p>Cảm ơn bạn! Siêu thị sẽ gọi lại cho bạn trong vài ngày tới để hẹn lịch phỏng vấn.</p>
+    <p>Cần hỏi thêm, bạn gọi 0965.545.789 – 0963.129.915.</p>
+  </div>
+
+  <div class="foot">Thông tin của bạn chỉ dùng cho việc tuyển dụng tại 2 siêu thị.</div>
+</div>
+
+<script>
+const URL_GUI='https://script.google.com/macros/s/AKfycbyhuAIGwn_qu3cHCVwY4JOM3J7sOFec03JxWP25gECbVl1fjg4l8Rdy5SrGUYLuQp-G/exec';
+const f=document.getElementById('f');
+const val=n=>{const r=f.querySelector('input[name="'+n+'"]:checked');if(r)return r.value;const e=f.elements[n];return e&&e.value!==undefined?e.value.trim():''};
+[['vitri','vitriKhac'],['trinhdo','trinhdoKhac']].forEach(([n,id])=>{
+  f.querySelectorAll('input[name="'+n+'"]').forEach(r=>r.addEventListener('change',()=>{const k=document.getElementById(id);k.style.display=val(n)==='Khác'?'block':'none';if(val(n)==='Khác')k.focus()}));
+});
+function lay(){
+  const d={loai:'ungtuyen',web:f.elements.web.value};
+  ['sieuthi','vitri','ten','namsinh','gioitinh','sdt','diachi','trinhdo','chuyennganh','kinhnghiem','dilam','gioithieu'].forEach(k=>d[k]=val(k));
+  if(d.vitri==='Khác')d.vitri='Khác: '+document.getElementById('vitriKhac').value.trim();
+  if(d.trinhdo==='Khác')d.trinhdo='Khác: '+document.getElementById('trinhdoKhac').value.trim();
+  return d;
+}
+function kiem(d){
+  let dau=null;
+  f.querySelectorAll('.card[data-r]').forEach(c=>{
+    const k=c.dataset.k,v=d[k]||'';let ok=!!v;
+    if(k==='sdt')ok=/^(0|\+?84)\d{9}$/.test(v.replace(/[\s.\-]/g,''));
+    if(k==='namsinh')ok=/^(19[6-9]\d|20[01]\d)$/.test(v);
+    c.classList.toggle('bad',!ok);if(!ok&&!dau)dau=c;
+  });
+  if(dau)dau.scrollIntoView({behavior:'smooth',block:'center'});
+  return !dau;
+}
+f.addEventListener('input',e=>{const c=e.target.closest('.card');if(c)c.classList.remove('bad')});
+f.addEventListener('change',e=>{const c=e.target.closest('.card');if(c)c.classList.remove('bad')});
+f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const d=lay();if(!kiem(d))return;
+  const b=document.getElementById('gui'),l=document.getElementById('loiGui');
+  b.disabled=true;b.textContent='Đang gửi…';l.style.display='none';
+  try{
+    await fetch(URL_GUI,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});
+    f.style.display='none';document.getElementById('xong').style.display='block';window.scrollTo(0,0);
+  }catch(err){
+    b.disabled=false;b.textContent='Gửi đơn ứng tuyển';
+    l.textContent='Chưa gửi được (mạng yếu?). Bạn bấm gửi lại, hoặc gọi 0965.545.789.';l.style.display='block';
+  }
+});
+</script>
+</body>
+</html>
