@@ -57,17 +57,6 @@ button:disabled{opacity:.6}
       <div class="err">Bạn chọn siêu thị muốn ứng tuyển.</div>
     </div>
 
-    <div class="card" data-k="vitri" data-r="1">
-      <label class="q">Vị trí ứng tuyển <span class="req">*</span></label>
-      <label class="opt"><input type="radio" name="vitri" value="Tư vấn bán hàng">Tư vấn bán hàng</label>
-      <label class="opt"><input type="radio" name="vitri" value="Thu ngân">Thu ngân</label>
-      <label class="opt"><input type="radio" name="vitri" value="Kho – giao hàng">Kho – giao hàng</label>
-      <label class="opt"><input type="radio" name="vitri" value="Kỹ thuật lắp đặt">Kỹ thuật lắp đặt</label>
-      <label class="opt"><input type="radio" name="vitri" value="Khác">Khác:</label>
-      <input type="text" class="khac" id="vitriKhac" placeholder="Vị trí bạn muốn">
-      <div class="err">Bạn chọn vị trí ứng tuyển.</div>
-    </div>
-
     <div class="card" data-k="ten" data-r="1">
       <label class="q" for="ten">Họ và tên <span class="req">*</span></label>
       <input type="text" id="ten" name="ten" autocomplete="name" maxlength="80">
@@ -151,13 +140,12 @@ button:disabled{opacity:.6}
 const URL_GUI='https://script.google.com/macros/s/AKfycbyhuAIGwn_qu3cHCVwY4JOM3J7sOFec03JxWP25gECbVl1fjg4l8Rdy5SrGUYLuQp-G/exec';
 const f=document.getElementById('f');
 const val=n=>{const r=f.querySelector('input[name="'+n+'"]:checked');if(r)return r.value;const e=f.elements[n];return e&&e.value!==undefined?e.value.trim():''};
-[['vitri','vitriKhac'],['trinhdo','trinhdoKhac']].forEach(([n,id])=>{
+[['trinhdo','trinhdoKhac']].forEach(([n,id])=>{
   f.querySelectorAll('input[name="'+n+'"]').forEach(r=>r.addEventListener('change',()=>{const k=document.getElementById(id);k.style.display=val(n)==='Khác'?'block':'none';if(val(n)==='Khác')k.focus()}));
 });
 function lay(){
   const d={loai:'ungtuyen',web:f.elements.web.value};
-  ['sieuthi','vitri','ten','namsinh','gioitinh','sdt','diachi','trinhdo','chuyennganh','kinhnghiem','dilam','gioithieu'].forEach(k=>d[k]=val(k));
-  if(d.vitri==='Khác')d.vitri='Khác: '+document.getElementById('vitriKhac').value.trim();
+  ['sieuthi','ten','namsinh','gioitinh','sdt','diachi','trinhdo','chuyennganh','kinhnghiem','dilam','gioithieu'].forEach(k=>d[k]=val(k));
   if(d.trinhdo==='Khác')d.trinhdo='Khác: '+document.getElementById('trinhdoKhac').value.trim();
   return d;
 }
