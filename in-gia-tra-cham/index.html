@@ -160,17 +160,18 @@ function doiSheet(){
   $('cTen').value=gTen;$('cGia').value=Math.max(gGia,0);
 }
 // File bảng giá (Crystal Report .xls): mỗi dòng 1 SP, ô "3041094002225 - 17TO120D3112" là mã, ô trước đó là tên,
-// mỗi gói "MWG (18T)" theo sau: lãi %, trả trước, góp/tháng, TỔNG tiền → lấy gói có tổng thấp nhất (gói 0%).
+// lấy GIÁ CUỐI (ô thứ 2 sau nhãn "Giá niêm yết"), bỏ qua các gói trả góp.
 function docBangGia(){
   const ra=[];
   wb.SheetNames.forEach(n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}).forEach(r=>{
     const iM=r.findIndex(c=>/^\d{10,14}\s*-\s*\S/.test(String(c).trim()));if(iM<1)return;
-    let tot=0;r.forEach((c,k)=>{if(/\(\d+T\)\s*$/.test(String(c).trim())){const t=docSo(r[k+4]);if(t>0&&(!tot||t<tot))tot=t;}});
+    // GIÁ CUỐI = ô thứ 2 sau nhãn "Giá niêm yết" (ô 1 = giá niêm yết gốc, có thể trống); bỏ qua các gói trả góp
+    const kG=r.findIndex(c=>String(c).trim()==='Giá niêm yết');let tot=kG>=0?docSo(r[kG+2]):0;
     if(tot>0)ra.push(String(r[iM]).split('-')[0].trim()+' | '+String(r[iM-1]).replace(/\s*\|\s*/g,' ').trim()+' | '+tot);
   }));
   if(!ra.length)return false;
   $('chonCot').style.display='none';$('ds').value=ra.join(String.fromCharCode(10));ve(false);
-  alert('Đã đọc file bảng giá: '+ra.length+' sản phẩm (lấy gói trả chậm có tổng thấp nhất)');return true;
+  alert('Đã đọc file bảng giá: '+ra.length+' sản phẩm (lấy GIÁ CUỐI ÷ 365)');return true;
 }
 function napExcel(){
   const iT=+$('cTen').value,iG=+$('cGia').value,ra=[];
