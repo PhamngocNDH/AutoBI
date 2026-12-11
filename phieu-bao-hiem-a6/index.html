@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phiếu A6 – Trả chậm / Bảo hiểm (TGDĐ · ĐMX)</title>
+<style>
+  /* A4 đứng = 4 phiếu A6 đứng (105 × 148,5 mm), 2 × 2. Trang 1 mặt trước (Trả chậm), trang 2 mặt sau (Bảo hiểm). */
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --c1: #0b4fa8; --c1d: #08306b; --chu-dau: #fff; --nhan: #f5b800; --la: #0f8a5f; --cam: #e8590c; --nen: #f5f8fc; }
+  body.tgdd { --c1: #1f1f1f; --c1d: #111; --chu-dau: #ffd400; --nhan: #ffd400; }
+  body { font-family: "Segoe UI", Roboto, Arial, sans-serif; color: #1b1b1b; background: #cfd6de; }
+  .huongdan { width: 210mm; margin: 6mm auto; font-size: 13.5px; line-height: 1.55; background: #fffbe6;
+              border: 1px solid #e6c200; padding: 10px 14px; border-radius: 8px; }
+  .huongdan button, .huongdan a.nut { font: inherit; font-weight: 700; padding: 6px 14px; border: 0; border-radius: 6px; text-decoration: none;
+                     background: #555; color: #fff; cursor: pointer; margin: 6px 6px 0 0; display: inline-block; }
+  .huongdan .chon { background: #0b4fa8; }
+  .trang { width: 210mm; height: 297mm; background: #fff; margin: 0 auto 8mm; display: grid;
+           grid-template-columns: 105mm 105mm; grid-template-rows: 148.5mm 148.5mm; overflow: hidden; }
+  .phieu { position: relative; padding: 5.5mm 6mm 4.5mm; border-right: 0.2mm dashed #9aa; border-bottom: 0.2mm dashed #9aa;
+           display: flex; flex-direction: column; font-size: 8pt; line-height: 1.32; overflow: hidden; }
+  .phieu:nth-child(2n) { border-right: 0; }
+  .phieu:nth-last-child(-n+2) { border-bottom: 0; }
+
+  /* đầu phiếu */
+  .dau { background: var(--c1); color: #fff; border-radius: 2mm; padding: 2mm 3mm 2.2mm; margin-bottom: 2.4mm; border-bottom: 0.9mm solid var(--nhan); }
+  .dau .tren { color: var(--nhan); font-size: 6.6pt; font-weight: 800; letter-spacing: .2px; }
+  .dau .ten { font-size: 12.5pt; font-weight: 800; line-height: 1.15; color: var(--chu-dau); }
+  .dau .mo { font-size: 7pt; opacity: .95; margin-top: .3mm; }
+  .dau.ngang { display: flex; align-items: center; justify-content: space-between; gap: 2mm; }
+  .the { font-size: 8pt; font-weight: 800; background: var(--nhan); color: var(--c1d); border-radius: 4mm; padding: .7mm 2.6mm; white-space: nowrap; }
+
+  /* mặt trước: trả chậm (bản đầu) */
+  .dong { display: flex; align-items: flex-end; gap: 1.6mm; white-space: nowrap; margin-bottom: 2.3mm; }
+  .dong .nhan { font-weight: 700; }
+  .ke { flex: 1; border-bottom: 0.25mm dotted #444; height: 4mm; }
+  .dv { font-weight: 700; }
+  .o { display: inline-block; width: 3.1mm; height: 3.1mm; border: 0.28mm solid #333; border-radius: .6mm; vertical-align: -0.6mm; margin: 0 .7mm 0 2mm; }
+  .o.dau0 { margin-left: 0; }
+  .luoi { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 1.6mm 3mm; margin: .6mm 0 2.4mm; }
+  .luoi .o { margin-left: 0; }
+  .hop { border: 0.45mm solid var(--c1); border-radius: 2mm; padding: 1.8mm 2.6mm; display: flex; align-items: flex-end; gap: 1.6mm; margin: .6mm 0 2.4mm; }
+  .hop .nhan { font-weight: 800; font-size: 10pt; color: var(--c1d); }
+  .hop .ke { height: 6mm; }
+  .ngay { color: var(--cam); font-weight: 800; }
+  .loi { background: var(--nen); border-radius: 1.4mm; padding: 1.6mm 2.4mm; display: grid; grid-template-columns: 1fr 1fr; gap: .8mm 2mm; font-size: 7.4pt; margin-bottom: 2.4mm; }
+  .loi div::before { content: "✓ "; color: var(--la); font-weight: 800; }
+  .chan { margin-top: auto; padding-top: 1.8mm; border-top: 0.25mm solid #ccd; }
+  .chan .dong { margin-bottom: 1.2mm; }
+  .chan .nho { font-size: 6.4pt; color: #666; display: flex; justify-content: space-between; }
+
+  /* mặt sau: gói bảo hiểm */
+  .goi { background: var(--nen); border: 0.2mm solid #d5deea; border-left: 1.1mm solid #1565c0; border-radius: 1.2mm; padding: 1.3mm 2.4mm 1.4mm; margin-bottom: 1.6mm; }
+  .goi .h { display: flex; justify-content: space-between; align-items: baseline; gap: 2mm; margin-bottom: .3mm; }
+  .goi .h b { font-size: 8.6pt; font-weight: 800; }
+  .goi .h span { font-size: 7.2pt; font-weight: 800; color: #1565c0; white-space: nowrap; }
+  .goi .luu { font-weight: 700; color: #1565c0; margin-top: .3mm; }
+  .goi.g2 { border-left-color: var(--la); } .goi.g2 .h span, .goi.g2 .luu { color: var(--la); }
+  .goi.g3 { border-left-color: #c62828; } .goi.g3 .h span, .goi.g3 .luu { color: #c62828; }
+  .ghichu { border: 0.35mm solid #f5b800; background: #fffaf0; border-radius: 1.4mm; padding: 1.4mm 2.4mm 1.2mm; margin-top: auto; }
+  .ghichu .h { color: #9a5b00; font-weight: 800; font-size: 7.6pt; margin-bottom: .6mm; }
+  .ghichu .dong { margin-bottom: 1.5mm; }
+  .ghichu .ke { border-bottom-style: dashed; height: 3.4mm; }
+  .chan2 { display: flex; justify-content: space-between; font-size: 6.4pt; color: #555; padding-top: 1.2mm; margin-top: 1.4mm; border-top: 0.2mm solid #ccd; }
+
+  /* đen trắng */
+  body.dentrang .dau { background: #fff; color: #000; border: 0.4mm solid #000; }
+  body.dentrang .dau .tren, body.dentrang .dau .ten { color: #000; }
+  body.dentrang .the { background: #fff; color: #000; border: 0.3mm solid #000; }
+  body.dentrang .goi, body.dentrang .loi { background: #fff; border: 0.3mm solid #000; }
+  body.dentrang .goi .h span, body.dentrang .goi .luu, body.dentrang .loi div::before, body.dentrang .ngay, body.dentrang .hop .nhan { color: #000 !important; }
+  body.dentrang .hop { border-color: #000; }
+  body.dentrang .ghichu { background: #fff; border: 0.3mm dashed #000; }
+  body.dentrang .ghichu .h { color: #000; }
+
+  [contenteditable]:focus { outline: 1px dashed var(--cam); }
+  @media print {
+    body { background: #fff; }
+    .huongdan { display: none; }
+    .trang { margin: 0; break-after: page; }
+    .trang:last-child { break-after: auto; }
+    [contenteditable] { outline: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="huongdan">
+  <b>Phiếu A6 2 mặt, mỗi tờ A4 in được 4 phiếu.</b> Mặt trước là Trả chậm, mặt sau là Bảo hiểm của từng kênh.<br>
+  Kênh: <a class="nut" id="n-tgdd" href="?kenh=tgdd">Thế Giới Di Động (ICT)</a><a class="nut" id="n-dmx" href="?kenh=dmx">Điện Máy Xanh (CE)</a>
+  <button onclick="document.body.classList.toggle('dentrang')">Đổi màu / đen trắng</button>
+  <button class="chon" onclick="window.print()">In ngay</button><br>
+  • Khi in: khổ <b>A4</b>, tỉ lệ <b>100% (Kích thước thực)</b>, lề <b>Không</b>, <b>In 2 mặt – lật cạnh dài</b>. Cắt theo nét đứt.<br>
+  • Muốn sửa chữ thì bấm vào chữ trên <b>phiếu đầu tiên</b> của mỗi mặt, các phiếu còn lại tự đổi theo. <button onclick="if(confirm('Trả chữ về mẫu gốc?')){localStorage.removeItem(LUU);location.reload()}">Trả mẫu gốc</button>
+</div>
+
+<!-- MẶT TRƯỚC: TRẢ CHẬM (bản đầu, dùng chung 2 kênh) -->
+<template id="mau-tc">
+  <div class="phieu">
+    <div class="dau ngang">
+      <div><div class="tren" data-k="tc0">{KENH}</div><div class="ten" data-k="tc1">PHIẾU TƯ VẤN TRẢ CHẬM</div></div>
+      <span class="the" data-k="tc2">LÃI 0%</span>
+    </div>
+    <div class="dong"><span class="nhan">Sản phẩm:</span><span class="ke"></span></div>
+    <div class="dong"><span class="ke"></span></div>
+    <div class="dong"><span class="nhan">Giá bán:</span><span class="ke"></span><span class="dv">đ</span></div>
+    <div class="dong"><span class="nhan">Trả trước:</span><span class="ke"></span><span class="dv">đ</span></div>
+    <div class="dong" style="margin-bottom:.6mm"><span class="nhan">Kỳ hạn:</span></div>
+    <div class="luoi"><span><i class="o"></i>3 tháng</span><span><i class="o"></i>4 tháng</span><span><i class="o"></i>6 tháng</span><span><i class="o"></i>8 tháng</span>
+      <span><i class="o"></i>9 tháng</span><span><i class="o"></i>12 tháng</span><span><i class="o"></i>____ tháng</span></div>
+    <div class="dong" style="margin-bottom:.6mm"><span class="nhan">Công ty tài chính:</span></div>
+    <div class="luoi" data-k="tc3"><span><i class="o"></i>Home Credit</span><span><i class="o"></i>FE Credit</span><span><i class="o"></i>ACS</span><span><i class="o"></i>Shinhan</span><span><i class="o"></i>Mirae Asset</span></div>
+    <div class="hop"><span class="nhan">GÓP MỖI THÁNG:</span><span class="ke"></span><span class="dv">đ</span></div>
+    <div class="dong"><span class="nhan ngay">Chỉ từ</span><span class="ke"></span><span class="dv ngay">đ/ngày</span></div>
+    <div class="dong"><span class="nhan">Phí BH khoản vay:</span><span class="ke"></span><span class="dv">đ</span></div>
+    <div class="loi" data-k="tc4"><div>Chỉ cần CCCD gắn chip</div><div>Trả trước linh hoạt</div><div>Duyệt nhanh tại siêu thị</div><div>Nhận máy ngay trong ngày</div></div>
+    <div class="chan">
+      <div class="dong"><span class="nhan">NV tư vấn:</span><span class="ke"></span><span class="nhan">SĐT:</span><span class="ke"></span></div>
+      <div class="nho"><span data-k="tc5">Khổ A6</span><span data-k="tc6">*Lãi suất, trả trước tùy hồ sơ & chương trình từng thời điểm</span></div>
+    </div>
+  </div>
+</template>
+
+<!-- MẶT SAU – THẾ GIỚI DI ĐỘNG: BẢO HIỂM ICT (theo cẩm nang Thợ ĐMX nhóm ICT, 15/10/2026) -->
+<template id="mau-bh-tgdd">
+  <div class="phieu">
+    <div class="dau">
+      <div class="tren" data-k="a1">THẾ GIỚI DI ĐỘNG • ĐIỆN THOẠI / LAPTOP / TABLET</div>
+      <div class="ten" data-k="a2">AN TÂM SỬ DỤNG THIẾT BỊ MỚI</div>
+      <div class="mo" data-k="a3">Thông tin các gói bảo vệ thiết bị dành riêng cho khách hàng vừa mua máy</div>
+    </div>
+    <div class="goi">
+      <div class="h"><b data-k="a4">1. BẢO HÀNH 1 ĐỔI 1</b><span data-k="a5">Gói 11 tháng</span></div>
+      <div data-k="a6">Đổi máy mới 100% cùng model (tối đa 01 lần) khi phát sinh lỗi nhà sản xuất đủ điều kiện. Hết hàng được chọn model khác cùng hãng giá trị bằng/cao hơn. Hiệu lực sau 30 ngày kể từ ngày mua.</div>
+      <div class="luu" data-k="a7">Thời hạn đăng ký: Trong vòng 14 ngày từ khi mua máy.</div>
+    </div>
+    <div class="goi g2">
+      <div class="h"><b data-k="a8">2. BẢO HÀNH MỞ RỘNG</b><span data-k="a9">Gói 12 / 24 / 36 tháng</span></div>
+      <div data-k="a10">Miễn phí sửa chữa hư hỏng thuộc phạm vi bảo hành chính hãng tại trung tâm ủy quyền; không sửa được thì đổi máy mới 100% cùng model.</div>
+      <div class="luu" data-k="a11">Thời hạn đăng ký: Trong vòng 30 ngày từ khi mua máy.</div>
+    </div>
+    <div class="goi g3">
+      <div class="h"><b data-k="a12">3. SỬA CHỮA RƠI VỠ</b><span data-k="a13">Gói 6 / 12 tháng</span></div>
+      <div data-k="a14">Hỗ trợ chi phí sửa chữa hư hỏng do rơi vỡ hoặc vào nước trong quá trình sử dụng (chỉ sửa chữa, không áp dụng thay máy mới).</div>
+      <div class="luu" data-k="a15">Lưu ý: Chỉ đăng ký được ngay trong ngày mua máy.</div>
+    </div>
+    <div class="ghichu">
+      <div class="h" data-k="a16">GHI CHÚ TƯ VẤN DÀNH CHO QUÝ KHÁCH</div>
+      <div class="dong"><b>Thiết bị / Giá máy:</b><span class="ke"></span></div>
+      <div class="dong"><b>Ngày mua máy:</b><span class="ke"></span></div>
+      <div class="dong"><i class="o dau0"></i>1 đổi 1<span class="ke"></span><i class="o"></i>BHMR ___T<span class="ke"></span></div>
+      <div class="dong"><i class="o dau0"></i>Rơi vỡ ___T<span class="ke"></span><b>Tổng:</b><span class="ke"></span></div>
+      <div class="dong"><b>NV tư vấn / SĐT:</b><span class="ke"></span></div>
+    </div>
+    <div class="chan2"><span data-k="a17">Thế Giới Di Động • Khổ A6</span><span data-k="a18">Mang theo máy & hóa đơn khi đăng ký bổ sung</span></div>
+  </div>
+</template>
+
+<!-- MẶT SAU – ĐIỆN MÁY XANH: BẢO HIỂM CE (TẠM, chờ file bảo hiểm CE) -->
+<template id="mau-bh-dmx">
+  <div class="phieu">
+    <div class="dau">
+      <div class="tren" data-k="d1">THỢ ĐIỆN MÁY XANH • TIVI / TỦ LẠNH / MÁY GIẶT / MÁY LẠNH</div>
+      <div class="ten" data-k="d2">AN TÂM SỬ DỤNG THIẾT BỊ MỚI</div>
+      <div class="mo" data-k="d3">Thông tin các gói bảo vệ thiết bị dành riêng cho khách hàng vừa mua máy</div>
+    </div>
+    <div class="goi">
+      <div class="h"><b data-k="d4">1. BẢO HÀNH 1 ĐỔI 1</b><span data-k="d5">Gói 11 tháng</span></div>
+      <div data-k="d6">Đổi máy mới 100% khi phát sinh lỗi nhà sản xuất, không tốn thêm chi phí. Trải nghiệm 30 ngày, hoàn tiền nếu không phù hợp.</div>
+      <div class="luu" data-k="d7">Thời hạn đăng ký: Trong vòng 14 ngày từ khi mua máy.</div>
+    </div>
+    <div class="goi g2">
+      <div class="h"><b data-k="d8">2. BẢO HÀNH MỞ RỘNG</b><span data-k="d9">Gói 1 / 2 năm</span></div>
+      <div data-k="d10">Hết bảo hành hãng vẫn được sửa chữa miễn phí hư hỏng thuộc phạm vi bảo hành chính hãng.</div>
+      <div class="luu" data-k="d11">Thời hạn đăng ký: Trong vòng 30 ngày từ khi mua máy.</div>
+    </div>
+    <div class="ghichu">
+      <div class="h" data-k="d16">GHI CHÚ TƯ VẤN DÀNH CHO QUÝ KHÁCH</div>
+      <div class="dong"><b>Thiết bị / Giá máy:</b><span class="ke"></span></div>
+      <div class="dong"><b>Ngày mua máy:</b><span class="ke"></span></div>
+      <div class="dong"><i class="o dau0"></i>1 đổi 1<span class="ke"></span><i class="o"></i>BHMR ___ năm<span class="ke"></span></div>
+      <div class="dong"><b>Tổng phí:</b><span class="ke"></span></div>
+      <div class="dong"><b>NV tư vấn / SĐT:</b><span class="ke"></span></div>
+    </div>
+    <div class="chan2"><span data-k="d17">Điện Máy Xanh • Khổ A6</span><span data-k="d18">Mang theo máy & hóa đơn khi đăng ký bổ sung</span></div>
+  </div>
+</template>
+
+<div class="trang" id="mat-truoc"></div>
+<div class="trang" id="mat-sau"></div>
+
+<script>
+  const q = new URLSearchParams(location.search);
+  const KENH = q.get('kenh') === 'dmx' ? 'dmx' : 'tgdd';
+  const TEN_KENH = { tgdd: 'THẾ GIỚI DI ĐỘNG', dmx: 'ĐIỆN MÁY XANH' }[KENH];
+  document.body.classList.add(KENH);
+  if (q.has('dentrang')) document.body.classList.add('dentrang');
+  document.getElementById('n-' + KENH).classList.add('chon');
+  document.title = 'Phiếu A6 – ' + TEN_KENH;
+  const LUU = 'phieuA6_' + KENH;
+  const daLuu = JSON.parse(localStorage.getItem(LUU) || '{}');
+  function dung(idMau, idTrang) {
+    const mau = document.getElementById(idMau).content, trang = document.getElementById(idTrang);
+    for (let i = 0; i < 4; i++) trang.appendChild(mau.cloneNode(true));
+    trang.querySelectorAll('[data-k]').forEach(el => {
+      el.innerHTML = el.innerHTML.replace('{KENH}', TEN_KENH);
+      if (daLuu[el.dataset.k] != null) el.innerHTML = daLuu[el.dataset.k];
+    });
+    trang.firstElementChild.querySelectorAll('[data-k]').forEach(el => {
+      el.contentEditable = true; el.style.outline = '1px dashed #e6c200';
+      el.addEventListener('input', () => {
+        trang.querySelectorAll('[data-k="' + el.dataset.k + '"]').forEach(x => { if (x !== el) x.innerHTML = el.innerHTML; });
+        daLuu[el.dataset.k] = el.innerHTML; localStorage.setItem(LUU, JSON.stringify(daLuu));
+      });
+    });
+  }
+  dung('mau-tc', 'mat-truoc');
+  dung('mau-bh-' + KENH, 'mat-sau');
+</script>
+</body>
+</html>
