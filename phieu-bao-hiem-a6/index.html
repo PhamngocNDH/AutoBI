@@ -59,6 +59,8 @@
   .goi .h span { font-size: 7.2pt; font-weight: 800; color: #1565c0; white-space: nowrap; }
   .goi .luu { font-weight: 700; color: #1565c0; margin-top: .3mm; }
   .goi.g2 { border-left-color: var(--la); } .goi.g2 .h span, .goi.g2 .luu { color: var(--la); }
+  .goi .ds div::before { content: "✓ "; color: #1565c0; font-weight: 800; }
+  .goi.g4 { border-left-color: #f5b800; } .goi.g4 .h b { color: #9a5b00; }
   .goi.g3 { border-left-color: #c62828; } .goi.g3 .h span, .goi.g3 .luu { color: #c62828; }
   .ghichu { border: 0.35mm solid #f5b800; background: #fffaf0; border-radius: 1.4mm; padding: 1.4mm 2.4mm 1.2mm; margin-top: auto; }
   .ghichu .h { color: #9a5b00; font-weight: 800; font-size: 7.6pt; margin-bottom: .6mm; }
@@ -76,7 +78,7 @@
   body.dentrang .the { background: #fff; color: #111; border: 0.25mm solid #777; }
   body.dentrang .goi { background: #fff; border: 0.2mm solid #999; border-left: 0.8mm solid #999; }
   body.dentrang .loi { background: #fff; border: 0.2mm solid #bbb; }
-  body.dentrang .goi .h span, body.dentrang .goi .luu, body.dentrang .loi div::before, body.dentrang .ngay, body.dentrang .hop .nhan { color: #111 !important; }
+  body.dentrang .goi .h span, body.dentrang .goi .luu, body.dentrang .loi div::before, body.dentrang .goi .ds div::before, body.dentrang .goi.g4 .h b, body.dentrang .ngay, body.dentrang .hop .nhan { color: #111 !important; }
   body.dentrang .goi .h span { text-decoration: underline; text-decoration-thickness: .15mm; }
   body.dentrang .hop { border: 0.3mm solid #777; }
   body.dentrang .ghichu { background: #fff; border: 0.25mm dashed #888; }
@@ -169,33 +171,37 @@
   </div>
 </template>
 
-<!-- MẶT SAU – ĐIỆN MÁY XANH: BẢO HIỂM CE (TẠM, chờ file bảo hiểm CE) -->
+<!-- MẶT SAU – ĐIỆN MÁY XANH: BẢO HÀNH CE (theo ảnh "Các gói bảo hành tại Thợ Điện Máy Xanh") -->
 <template id="mau-bh-dmx">
   <div class="phieu">
     <div class="dau">
-      <div class="tren" data-k="d1">THỢ ĐIỆN MÁY XANH • TIVI / TỦ LẠNH / MÁY GIẶT / MÁY LẠNH</div>
-      <div class="ten" data-k="d2">AN TÂM SỬ DỤNG THIẾT BỊ MỚI</div>
-      <div class="mo" data-k="d3">Thông tin các gói bảo vệ thiết bị dành riêng cho khách hàng vừa mua máy</div>
+      <div class="tren" data-k="d1">ĐIỆN MÁY XANH • THỢ ĐIỆN MÁY XANH</div>
+      <div class="ten" data-k="d2">CÁC GÓI BẢO HÀNH TẠI THỢ ĐIỆN MÁY XANH</div>
+      <div class="mo" data-k="d3">An tâm sử dụng lâu dài cho thiết bị của gia đình bạn</div>
     </div>
     <div class="goi">
-      <div class="h"><b data-k="d4">1. BẢO HÀNH 1 ĐỔI 1</b><span data-k="d5">Gói 11 tháng</span></div>
-      <div data-k="d6">Đổi máy mới 100% khi phát sinh lỗi nhà sản xuất, không tốn thêm chi phí. Trải nghiệm 30 ngày, hoàn tiền nếu không phù hợp.</div>
-      <div class="luu" data-k="d7">Thời hạn đăng ký: Trong vòng 14 ngày từ khi mua máy.</div>
+      <div class="h"><b data-k="d4">1. BẢO HÀNH 1 ĐỔI 1</b><span data-k="d5">An tâm năm đầu sử dụng</span></div>
+      <div class="ds" data-k="d6"><div><b>30 ngày đầu</b> theo chính sách ĐMX.</div><div><b>11 tháng</b> bảo hành 1 đổi 1.</div></div>
+      <div class="luu" data-k="d7">Quyền lợi: Được đổi máy mới khi lỗi nhà sản xuất.</div>
     </div>
     <div class="goi g2">
-      <div class="h"><b data-k="d8">2. BẢO HÀNH MỞ RỘNG</b><span data-k="d9">Gói 1 / 2 năm</span></div>
-      <div data-k="d10">Hết bảo hành hãng vẫn được sửa chữa miễn phí hư hỏng thuộc phạm vi bảo hành chính hãng.</div>
-      <div class="luu" data-k="d11">Thời hạn đăng ký: Trong vòng 30 ngày từ khi mua máy.</div>
+      <div class="h"><b data-k="d8">2. BẢO HÀNH MỞ RỘNG</b><span data-k="d9">Gói 12 / 24 / 36 tháng</span></div>
+      <div class="luu" data-k="d10" style="margin-top:0">Quyền lợi: Sau 2 năm bảo hành chính hãng, khách mua thêm gói 12, 24 hoặc 36 tháng.</div>
+      <div class="ds" data-k="d11"><div><b>Miễn phí sửa chữa</b> các lỗi do nhà sản xuất thuộc phạm vi bảo hành.</div></div>
+    </div>
+    <div class="goi g4">
+      <div class="h"><b data-k="d12">SẢN PHẨM ÁP DỤNG</b></div>
+      <div data-k="d13">Tivi · Tủ lạnh (tủ đông, tủ mát) · Máy lạnh · Máy giặt (máy sấy) · Máy rửa chén · Máy lọc nước (máy nước nóng, nóng lạnh) · Thiết bị số (điện thoại, laptop, tablet, Apple Watch)</div>
     </div>
     <div class="ghichu">
       <div class="h" data-k="d16">GHI CHÚ TƯ VẤN DÀNH CHO QUÝ KHÁCH</div>
       <div class="dong"><b>Thiết bị / Giá máy:</b><span class="ke"></span></div>
       <div class="dong"><b>Ngày mua máy:</b><span class="ke"></span></div>
-      <div class="dong"><i class="o dau0"></i>1 đổi 1<span class="ke"></span><i class="o"></i>BHMR ___ năm<span class="ke"></span></div>
-      <div class="dong"><b>Tổng phí:</b><span class="ke"></span></div>
+      <div class="dong"><i class="o dau0"></i>1 đổi 1<span class="ke"></span><i class="o"></i>BHMR ___T<span class="ke"></span></div>
+      <div class="dong"><b>Phí tham khảo / Tổng:</b><span class="ke"></span></div>
       <div class="dong"><b>NV tư vấn / SĐT:</b><span class="ke"></span></div>
     </div>
-    <div class="chan2"><span data-k="d17">Điện Máy Xanh • Khổ A6</span><span data-k="d18">Mang theo máy & hóa đơn khi đăng ký bổ sung</span></div>
+    <div class="chan2"><span data-k="d17">Điện Máy Xanh • Khổ A6</span><span data-k="d18">Quyền lợi theo điều khoản & chứng nhận dịch vụ Thợ ĐMX</span></div>
   </div>
 </template>
 
