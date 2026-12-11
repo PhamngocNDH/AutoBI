@@ -89,6 +89,7 @@
     .huongdan { display: none; }
     .trang { margin: 0; break-after: page; }
     .trang:last-child { break-after: auto; }
+    body.chi-tc #mat-sau, body.chi-bh #mat-truoc { display: none; }
     [contenteditable] { outline: none !important; }
   }
 </style>
@@ -96,11 +97,11 @@
 <body>
 
 <div class="huongdan">
-  <b>Phiếu A6 2 mặt, mỗi tờ A4 in được 4 phiếu.</b> Mặt trước là Trả chậm, mặt sau là Bảo hiểm của từng kênh.<br>
+  <b>Phiếu A6 in 1 mặt, mỗi tờ A4 in được 4 phiếu.</b> Có 2 loại phiếu riêng là Trả chậm và Bảo hiểm của từng kênh, mỗi loại in thành tờ riêng.<br>
   Kênh: <a class="nut" id="n-tgdd" href="?kenh=tgdd">Thế Giới Di Động (ICT)</a><a class="nut" id="n-dmx" href="?kenh=dmx">Điện Máy Xanh (CE)</a>
   <button onclick="document.body.classList.toggle('dentrang')">Đổi màu / đen trắng</button>
-  <button class="chon" onclick="window.print()">In ngay</button><br>
-  • Khi in: khổ <b>A4</b>, tỉ lệ <b>100% (Kích thước thực)</b>, lề <b>Không</b>, <b>In 2 mặt – lật cạnh dài</b>. Cắt theo nét đứt.<br>
+  <button class="chon" onclick="inMat('tc')">In phiếu Trả chậm</button><button class="chon" onclick="inMat('bh')">In phiếu Bảo hiểm</button><br>
+  • Khi in: khổ <b>A4</b>, tỉ lệ <b>100% (Kích thước thực)</b>, lề <b>Không</b>, <b>In 1 mặt</b>. Cắt theo nét đứt.<br>
   • Muốn sửa chữ thì bấm vào chữ trên <b>phiếu đầu tiên</b> của mỗi mặt, các phiếu còn lại tự đổi theo. <button onclick="if(confirm('Trả chữ về mẫu gốc?')){localStorage.removeItem(LUU);location.reload()}">Trả mẫu gốc</button>
 </div>
 
@@ -226,6 +227,10 @@
   }
   dung('mau-tc', 'mat-truoc');
   dung('mau-bh-' + KENH, 'mat-sau');
+  // ?mat=tc | bh: chỉ in một loại phiếu (in 1 mặt)
+  function inMat(m) { document.body.classList.remove('chi-tc', 'chi-bh'); document.body.classList.add('chi-' + m); window.print(); }
+  window.addEventListener('afterprint', () => { if (!q.get('mat')) document.body.classList.remove('chi-tc', 'chi-bh'); });
+  if (q.get('mat') === 'tc' || q.get('mat') === 'bh') document.body.classList.add('chi-' + q.get('mat'));
 </script>
 </body>
 </html>
