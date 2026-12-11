@@ -19,7 +19,9 @@
   .trang { width: 210mm; height: 297mm; background: #fff; margin: 0 auto 8mm; display: grid;
            grid-template-columns: 105mm 105mm; grid-template-rows: 148.5mm 148.5mm; overflow: hidden; }
   .phieu { position: relative; padding: 5.5mm 6mm 4.5mm; border-right: 0.2mm dashed #9aa; border-bottom: 0.2mm dashed #9aa;
-           display: flex; flex-direction: column; font-size: 8pt; line-height: 1.32; overflow: hidden; }
+           font-size: 8pt; line-height: 1.32; overflow: hidden; }
+  /* .noi được phóng to (zoom) tự động cho vừa khít ô phiếu: hết khoảng trống, chữ to nhất có thể */
+  .noi { display: flex; flex-direction: column; }
   .phieu:nth-child(2n) { border-right: 0; }
   .phieu:nth-last-child(-n+2) { border-bottom: 0; }
 
@@ -227,6 +229,23 @@
   }
   dung('mau-tc', 'mat-truoc');
   dung('mau-bh-' + KENH, 'mat-sau');
+
+  // Tự phóng chữ/ô cho đầy phiếu: tìm mức zoom lớn nhất mà nội dung vẫn vừa (chừa ~1,5 mm thở)
+  const MM = 96 / 25.4;
+  function vuaKhit(trang) {
+    const ds = [...trang.querySelectorAll('.phieu')];
+    ds.forEach(p => { if (!p.querySelector(':scope > .noi')) { const n = document.createElement('div'); n.className = 'noi'; while (p.firstChild) n.appendChild(p.firstChild); p.appendChild(n); } });
+    const p0 = ds[0], n0 = p0.querySelector('.noi'), cs = getComputedStyle(p0);
+    const W = p0.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const H = p0.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 1.5 * MM;
+    const vua = z => { n0.style.zoom = z; n0.style.width = (W / z) + 'px'; n0.style.height = 'auto'; return n0.offsetHeight * z <= H; };
+    let lo = 0.8, hi = 1.8;
+    for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (vua(m)) lo = m; else hi = m; }
+    ds.forEach(p => { const n = p.querySelector('.noi'); n.style.zoom = lo; n.style.width = (W / lo) + 'px'; n.style.height = ((H + 1.5 * MM) / lo) + 'px'; });
+  }
+  const canLai = () => { vuaKhit(document.getElementById('mat-truoc')); vuaKhit(document.getElementById('mat-sau')); };
+  canLai();
+  let hen; document.addEventListener('input', () => { clearTimeout(hen); hen = setTimeout(canLai, 300); });
   // ?mat=tc | bh: chỉ in một loại phiếu (in 1 mặt)
   function inMat(m) { document.body.classList.remove('chi-tc', 'chi-bh'); document.body.classList.add('chi-' + m); window.print(); }
   window.addEventListener('afterprint', () => { if (!q.get('mat')) document.body.classList.remove('chi-tc', 'chi-bh'); });
