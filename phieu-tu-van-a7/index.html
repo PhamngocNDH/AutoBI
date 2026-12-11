@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phiếu tư vấn A7 – Trả chậm / BH CE</title>
+<style>
+  /* A4 đứng = 8 phiếu A7 nằm ngang (105 × 74 mm), 2 cột × 4 hàng. Trang 1 mặt trước, trang 2 mặt sau. */
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --xanh: #0b5ed7; --xanhdam: #0a3d8f; --la: #12a150; --cam: #f08c00; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1b1b1b; background: #cfd6de; }
+  .huongdan { width: 210mm; margin: 6mm auto; font-size: 13.5px; line-height: 1.5; background: #fffbe6;
+              border: 1px solid #e6c200; padding: 10px 14px; border-radius: 8px; }
+  .huongdan button { font: inherit; font-weight: 700; padding: 6px 18px; border: 0; border-radius: 6px;
+                     background: var(--xanh); color: #fff; cursor: pointer; margin-right: 8px; }
+  .trang { width: 210mm; height: 297mm; background: #fff; margin: 0 auto 8mm; display: grid;
+           grid-template-columns: 105mm 105mm; grid-template-rows: repeat(4, 74.25mm); overflow: hidden; }
+  .phieu { position: relative; padding: 5mm 5.5mm 4.5mm; border-right: 0.2mm dashed #9aa; border-bottom: 0.2mm dashed #9aa;
+           display: flex; flex-direction: column; font-size: 8.4pt; }
+  .phieu:nth-child(2n) { border-right: 0; }
+  .phieu:nth-last-child(-n+2) { border-bottom: 0; }
+  .dau { display: flex; align-items: center; justify-content: space-between; color: #fff; border-radius: 2mm;
+         padding: 1.3mm 2.6mm; margin-bottom: 2mm; }
+  .dau b { font-size: 10.5pt; letter-spacing: .2px; }
+  .dau span { font-size: 7.4pt; font-weight: 700; background: #fff; border-radius: 4mm; padding: .5mm 2.2mm; }
+  .tc .dau { background: var(--xanh); } .tc .dau span { color: var(--xanh); }
+  .bh .dau { background: var(--la); }   .bh .dau span { color: var(--la); }
+  .dong { display: flex; align-items: flex-end; gap: 1.5mm; margin-bottom: 1.6mm; white-space: nowrap; }
+  .dong .nhan { font-weight: 600; }
+  .ke { flex: 1; border-bottom: 0.25mm dotted #555; height: 3.6mm; }
+  .dv { font-weight: 600; }
+  .o { display: inline-block; width: 2.8mm; height: 2.8mm; border: 0.25mm solid #333; border-radius: .5mm;
+       vertical-align: -0.5mm; margin: 0 .6mm 0 1.6mm; }
+  .o:first-child { margin-left: 0; }
+  .nho { font-size: 7.4pt; }
+  .hop { border: 0.35mm solid; border-radius: 1.6mm; padding: 1.2mm 2.2mm; display: flex; align-items: flex-end; gap: 1.5mm; margin: .4mm 0 1.6mm; }
+  .tc .hop { border-color: var(--xanh); } .bh .hop { border-color: var(--la); }
+  .hop .nhan { font-weight: 800; font-size: 9pt; }
+  .tc .hop .nhan { color: var(--xanhdam); } .bh .hop .nhan { color: #0b6b35; }
+  .hop .ke { height: 5mm; }
+  .ngay { color: var(--cam); font-weight: 800; }
+  .chan { margin-top: auto; display: flex; gap: 3mm; padding-top: 1.4mm; border-top: 0.2mm solid #ccd; font-size: 7.6pt; }
+  .chan .dong { margin: 0; flex: 1; }
+  table.goi { width: 100%; border-collapse: collapse; margin-bottom: 1.6mm; font-size: 8pt; }
+  table.goi th { background: #e8f6ee; color: #0b6b35; font-weight: 700; text-align: left; padding: .7mm 1.4mm; font-size: 7.4pt; }
+  table.goi td { border-bottom: 0.2mm solid #d6e2da; padding: 1mm 1.4mm; vertical-align: bottom; }
+  table.goi td.phi { width: 26mm; border-bottom: 0.25mm dotted #555; }
+  table.goi td.chon { width: 5mm; text-align: center; }
+  table.goi .mo { display: block; font-size: 6.6pt; color: #555; font-weight: 400; }
+  [contenteditable]:focus { outline: 1px dashed var(--cam); }
+  @media print {
+    body { background: #fff; }
+    .huongdan { display: none; }
+    .trang { margin: 0; break-after: page; }
+    .trang:last-child { break-after: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="huongdan">
+  <b>Phiếu tư vấn A7, in 2 mặt: mặt trước Trả chậm, mặt sau BH CE.</b> Mỗi tờ A4 ra 8 phiếu, cắt theo đường nét đứt.<br>
+  • Khi in: khổ <b>A4</b>, tỉ lệ <b>100% (Kích thước thực / Actual size)</b>, KHÔNG chọn "Vừa trang", lề <b>Không</b>, bật <b>In 2 mặt – lật cạnh dài</b>.<br>
+  • Muốn sửa chữ thì bấm thẳng vào chữ trên phiếu mẫu (ô viền vàng) để sửa, các phiếu còn lại tự đổi theo.<br>
+  <button onclick="window.print()">In ngay</button> Máy in không có in 2 mặt thì in trang 1 trước, lật giấy lại rồi in trang 2.
+</div>
+
+<!-- MẪU MẶT TRƯỚC: TRẢ CHẬM -->
+<template id="mau-tc">
+  <div class="phieu tc">
+    <div class="dau"><b data-k="tc1">PHIẾU TƯ VẤN TRẢ CHẬM</b><span data-k="tc2">LÃI 0%</span></div>
+    <div class="dong"><span class="nhan">Sản phẩm:</span><span class="ke"></span></div>
+    <div class="dong"><span class="nhan">Giá bán:</span><span class="ke"></span><span class="dv">đ</span>
+      <span class="nhan">Trả trước:</span><span class="ke"></span><span class="dv">đ</span></div>
+    <div class="dong nho"><span class="nhan">Kỳ hạn:</span>
+      <span><i class="o"></i>3T<i class="o"></i>4T<i class="o"></i>6T<i class="o"></i>8T<i class="o"></i>9T<i class="o"></i>12T<i class="o"></i>____T</span></div>
+    <div class="dong nho"><span class="nhan">Công ty TC:</span>
+      <span data-k="tc3"><i class="o"></i>Home<i class="o"></i>FE<i class="o"></i>ACS<i class="o"></i>Shinhan<i class="o"></i>Mirae</span></div>
+    <div class="hop"><span class="nhan">GÓP MỖI THÁNG:</span><span class="ke"></span><span class="dv">đ</span></div>
+    <div class="dong"><span class="nhan ngay">Chỉ từ</span><span class="ke"></span><span class="dv ngay">đ/ngày</span>
+      <span class="nhan">Phí BHKV:</span><span class="ke"></span><span class="dv">đ</span></div>
+    <div class="dong nho"><span data-k="tc4">Giấy tờ: chỉ cần CCCD gắn chip · Duyệt nhanh tại siêu thị</span></div>
+    <div class="chan">
+      <div class="dong"><span class="nhan">NV tư vấn:</span><span class="ke"></span></div>
+      <div class="dong"><span class="nhan">SĐT:</span><span class="ke"></span></div>
+    </div>
+  </div>
+</template>
+
+<!-- MẪU MẶT SAU: BẢO HÀNH CE -->
+<template id="mau-bh">
+  <div class="phieu bh">
+    <div class="dau"><b data-k="bh1">GÓI BẢO HÀNH THỢ CE</b><span data-k="bh2">AN TÂM SỬ DỤNG</span></div>
+    <table class="goi">
+      <tr><th class="chon">✓</th><th>Gói bảo hành</th><th>Phí</th></tr>
+      <tr><td class="chon"><i class="o"></i></td><td><b data-k="bh3">Bảo hành 1 đổi 1</b><span class="mo" data-k="bh4">Lỗi kỹ thuật → đổi sản phẩm mới</span></td><td class="phi"></td></tr>
+      <tr><td class="chon"><i class="o"></i></td><td><b data-k="bh5">Bảo hành mở rộng 1 năm</b><span class="mo" data-k="bh6">Hết BH hãng vẫn sửa miễn phí</span></td><td class="phi"></td></tr>
+      <tr><td class="chon"><i class="o"></i></td><td><b data-k="bh7">Bảo hành mở rộng 2 năm</b><span class="mo" data-k="bh8">Thêm 2 năm sửa chữa miễn phí</span></td><td class="phi"></td></tr>
+    </table>
+    <div class="hop"><span class="nhan">TỔNG THANH TOÁN:</span><span class="ke"></span><span class="dv">đ</span></div>
+    <div class="dong nho"><span data-k="bh9">Áp dụng: Tivi · Tủ lạnh · Máy giặt · Máy lạnh · Máy lọc nước…</span></div>
+    <div class="chan">
+      <div class="dong"><span class="nhan">Khách hàng:</span><span class="ke"></span></div>
+      <div class="dong"><span class="nhan">SĐT:</span><span class="ke"></span></div>
+    </div>
+  </div>
+</template>
+
+<div class="trang" id="mat-truoc"></div>
+<div class="trang" id="mat-sau"></div>
+
+<script>
+  // Dựng 8 phiếu mỗi mặt; phiếu đầu sửa được, các phiếu khác chép theo.
+  const LUU = 'phieuA7_chu';
+  const daLuu = JSON.parse(localStorage.getItem(LUU) || '{}');
+  function dung(idMau, idTrang) {
+    const mau = document.getElementById(idMau).content, trang = document.getElementById(idTrang);
+    for (let i = 0; i < 8; i++) trang.appendChild(mau.cloneNode(true));
+    trang.querySelectorAll('[data-k]').forEach(el => { if (daLuu[el.dataset.k] != null) el.innerHTML = daLuu[el.dataset.k]; });
+    trang.firstElementChild.querySelectorAll('[data-k]').forEach(el => {
+      el.contentEditable = true; el.style.outline = '1px dashed #e6c200';
+      el.addEventListener('input', () => {
+        trang.querySelectorAll('[data-k="' + el.dataset.k + '"]').forEach(x => { if (x !== el) x.innerHTML = el.innerHTML; });
+        daLuu[el.dataset.k] = el.innerHTML; localStorage.setItem(LUU, JSON.stringify(daLuu));
+      });
+    });
+  }
+  dung('mau-tc', 'mat-truoc');
+  dung('mau-bh', 'mat-sau');
+  window.addEventListener('beforeprint', () => document.querySelectorAll('[contenteditable]').forEach(e => e.style.outline = 'none'));
+  window.addEventListener('afterprint', () => document.querySelectorAll('[contenteditable]').forEach(e => e.style.outline = '1px dashed #e6c200'));
+</script>
+</body>
+</html>
