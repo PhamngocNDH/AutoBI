@@ -222,8 +222,15 @@ function goi(action, args){
     }
     function loiMang(e){ hong(new Error('Mạng chậm hoặc máy chủ lỗi: ' + (e && e.message || e))); }
     if (TRONG_GAS) google.script.run.withSuccessHandler(xong).withFailureHandler(loiMang).api(action, args);
-    else fetch(LINK_APP, { method:'POST', body: JSON.stringify({ action: action, args: args }) })
-      .then(function(r){ return r.json(); }).then(xong, loiMang);
+    else {
+      /* mạng chập chờn (Safari báo "Load failed"): lệnh chỉ đọc tự thử lại 2 lần trước khi báo lỗi */
+      var lan = 0, doc = /^(me|xem|dsUser)$/.test(action);
+      (function thu(){
+        fetch(LINK_APP, { method:'POST', body: JSON.stringify({ action: action, args: args }) })
+          .then(function(r){ return r.json(); })
+          .then(xong, function(e){ if (doc && ++lan <= 2) setTimeout(thu, 1500*lan); else loiMang(e); });
+      })();
+    }
   });
 }
 function so(v, d){ v = Number(v)||0; return v.toLocaleString('vi-VN',{minimumFractionDigits:d||0, maximumFractionDigits:d||0}); }
