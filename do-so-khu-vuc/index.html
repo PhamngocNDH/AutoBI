@@ -296,7 +296,7 @@ $('bChup').onclick=function(){
   var el=document.querySelector('#vMain .xlwrap'), cu=el.style.minHeight; el.style.minHeight='0';
   napH2C().then(function(){
     var w=el.offsetWidth, h=el.scrollHeight, sc=Math.min(2160/w, Math.sqrt(16e6/(w*h)));
-    var an=[].slice.call(el.querySelectorAll('.ghichu')); an.forEach(function(g){ g.dataset.cu=g.style.display; g.style.display='none'; });   // ảnh không kèm dòng ghi chú
+    var an=[].slice.call(el.querySelectorAll('.ghichu,[data-html2canvas-ignore]')); an.forEach(function(g){ g.dataset.cu=g.style.display; g.style.display='none'; });   // ảnh không kèm dòng ghi chú
     w=el.offsetWidth; h=el.scrollHeight;
     var p=html2canvas(el,{scale:sc, backgroundColor:'#ffffff', useCORS:true, logging:false, ignoreElements:function(x){ return !!(x.classList && x.classList.contains('ghichu')); }, windowWidth:w, width:w, height:h, scrollY:-window.scrollY});
     var tra=function(){ an.forEach(function(g){ g.style.display=g.dataset.cu||''; }); };
