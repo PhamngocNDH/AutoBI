@@ -206,7 +206,7 @@ input.kbChinh{width:18px;height:18px}
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 var LINK_APP = 'https://script.google.com/macros/s/AKfycbxK2QS8vs_GLqcv1wxymDoGO0uOTVzqTqVFdfIv9dEI65MQ7F20OWuLQ9ZJFEIlnAKygA/exec';
-var S = { token: localStorage.getItem('dskv_tk') || '', user: null, tab: localStorage.getItem('dskv_tab') || 'RT', st: localStorage.getItem('dskv_st') || '', data: null, file: null, users: [] };
+var S = { token: localStorage.getItem('dskv_tk') || '', user: null, tab: 'RT', st: localStorage.getItem('dskv_st') || '', data: null, file: null, users: [] };
 function $(id){ return document.getElementById(id); }
 function hien(id){ ['vLogin','vMain','vAdm'].forEach(function(v){ $(v).classList.toggle('an', v!==id); }); window.scrollTo(0,0); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
