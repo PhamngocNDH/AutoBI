@@ -65,14 +65,23 @@
   .chan2 { display: flex; justify-content: space-between; font-size: 6.4pt; color: #555; padding-top: 1.2mm; margin-top: 1.4mm; border-top: 0.2mm solid #ccd; }
 
   /* đen trắng */
-  body.dentrang .dau { background: #fff; color: #000; border: 0.4mm solid #000; }
-  body.dentrang .dau .tren, body.dentrang .dau .ten { color: #000; }
-  body.dentrang .the { background: #fff; color: #000; border: 0.3mm solid #000; }
-  body.dentrang .goi, body.dentrang .loi { background: #fff; border: 0.3mm solid #000; }
-  body.dentrang .goi .h span, body.dentrang .goi .luu, body.dentrang .loi div::before, body.dentrang .ngay, body.dentrang .hop .nhan { color: #000 !important; }
-  body.dentrang .hop { border-color: #000; }
-  body.dentrang .ghichu { background: #fff; border: 0.3mm dashed #000; }
-  body.dentrang .ghichu .h { color: #000; }
+  /* đen trắng nhẹ mực: không mảng đen, chỉ viền xám mảnh + nền xám rất nhạt */
+  body.dentrang { color: #111; }
+  body.dentrang .dau { background: #f2f2f2; color: #111; border: 0.25mm solid #777; border-bottom: 0.6mm solid #777; }
+  body.dentrang .dau .tren { color: #444; }
+  body.dentrang .dau .ten { color: #111; }
+  body.dentrang .dau .mo { color: #333; }
+  body.dentrang .the { background: #fff; color: #111; border: 0.25mm solid #777; }
+  body.dentrang .goi { background: #fff; border: 0.2mm solid #999; border-left: 0.8mm solid #999; }
+  body.dentrang .loi { background: #fff; border: 0.2mm solid #bbb; }
+  body.dentrang .goi .h span, body.dentrang .goi .luu, body.dentrang .loi div::before, body.dentrang .ngay, body.dentrang .hop .nhan { color: #111 !important; }
+  body.dentrang .goi .h span { text-decoration: underline; text-decoration-thickness: .15mm; }
+  body.dentrang .hop { border: 0.3mm solid #777; }
+  body.dentrang .ghichu { background: #fff; border: 0.25mm dashed #888; }
+  body.dentrang .ghichu .h { color: #111; }
+  body.dentrang .o { border-color: #666; border-width: .22mm; }
+  body.dentrang .ke { border-bottom-color: #888; }
+  body.dentrang .chan, body.dentrang .chan2 { border-top-color: #bbb; }
 
   [contenteditable]:focus { outline: 1px dashed var(--cam); }
   @media print {
@@ -195,7 +204,7 @@
   const KENH = q.get('kenh') === 'dmx' ? 'dmx' : 'tgdd';
   const TEN_KENH = { tgdd: 'THẾ GIỚI DI ĐỘNG', dmx: 'ĐIỆN MÁY XANH' }[KENH];
   document.body.classList.add(KENH);
-  if (q.has('dentrang')) document.body.classList.add('dentrang');
+  if (!q.has('mau')) document.body.classList.add('dentrang'); // mặc định đen trắng nhẹ mực; ?mau để in màu
   document.getElementById('n-' + KENH).classList.add('chon');
   document.title = 'Phiếu A6 – ' + TEN_KENH;
   const LUU = 'phieuA6_' + KENH;
