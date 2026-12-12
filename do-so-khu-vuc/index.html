@@ -460,6 +460,8 @@ function bangNganh(ds, cls, cot, f, dong){
 }
 function laChinh(o){ return NHOM_CHINH.indexOf(o.k)>=0; }
 /* nhóm phụ chỉ hiện khi siêu thị tick ở Khai báo (kb.chinhThem = danh sách nhóm phụ được hiện) */
+/* bảng NGÀNH HÀNG: 10 ngành chính luôn hiện + ngành ST tích thêm ở Khai báo */
+function hien(o){ return laChinh(o) || hienPhu(o); }
 function hienPhu(o){ var kb=S.data&&S.data.kb; return !laChinh(o) && !!(kb&&kb.chinhThem&&kb.chinhThem.indexOf(o.k)>=0); }
 function tenTu(o){ return esc(o.ten)+(o.tu?' <span class="tu">★</span>':''); }
 function dongDat(ds, f){ return ds.filter(function(o){ return o[f]>=1; }).length; }
@@ -476,7 +478,7 @@ function veRT(R, L, ten){
   if (c.cSSG>=0) s+='<tr><td>SSG</td><td></td><td></td><td class="'+(+r[c.cSSG]>=0?'x-dat':'x-kem')+'">'+(+r[c.cSSG]>=0?'+':'')+pt(r[c.cSSG])+'</td></tr>';
   s+='<tr><td>Hạng Realtime KV</td><td colspan="3"><b>'+(R.cu?'—':R.hang+'/'+R.n)+'</b></td></tr>';
   s+='</table><div class="ghichu">Trả chậm: mục tiêu '+pt(mtTC('RT').v)+' doanh thu, số tiền = % trả chậm × doanh thu.</div>';
-  var ds=gomNhom(R, L).filter(function(o){ return o.ngayN!=null || o.mtN!=null; });
+  var ds=gomNhom(R, L).filter(function(o){ return (o.ngayN!=null || o.mtN!=null) && hien(o); });
   ds.sort(function(a,b){ return (b.ngayN||0)-(a.ngayN||0) || (b.mtN||0)-(a.mtN||0); });
   s+=bangNganh(ds, 'xl rt', ['MT ngày','TH','% HT'], 'ngayN', function(o){
     return [esc(o.ten)+(o.tu||o.tuN?' <span class="tu">★</span>':''), '<td>'+(o.mtN!=null?soG(o.mtN):'—')+'</td><td>'+(o.th!=null?soG(o.th):'—')+'</td>'+oPt(o.ngayN)]; });
@@ -502,7 +504,7 @@ function veLK(R, L, ten){
   s+='<tr><td class="nhan">Dự kiến HT</td>'+oPt(DK)+'<td class="nhan">Cả KV DK</td>'+oPt(L.kv)+'</tr>';
   if (L.hang) s+='<tr><td class="nhan">Hạng KV (DK)</td><td colspan="3"><b>'+L.hang+'/'+L.n+'</b></td></tr>';
   s+='</table><div class="ghichu">Trả chậm: mục tiêu '+pt(mtTC('LK').v)+' doanh thu, số tiền = % trả chậm × lũy kế.</div>';
-  var ds=gomNhom(R, L).filter(function(o){ return o.dk!=null; });
+  var ds=gomNhom(R, L).filter(function(o){ return o.dk!=null && hien(o); });
   ds.forEach(function(o){
     o.tgT = o.mt!=null ? o.mt*n : null;                    // target tháng = target ngày × số ngày tháng
     o.htT = q!=null ? o.dk*q/n : null;                     // % HT lũy kế = DK × ngày qua ÷ số ngày
@@ -522,15 +524,15 @@ function veKB(R, L, ten){
   var ds=gomNhom(R, L, true).filter(function(o){ return o.mt>0; });
   var tt=[].concat.apply([], NHOM_TD.map(function(p){ return p[2]; })), vt=function(k){ var i=tt.indexOf(k); return i<0?999:i; };
   ds.sort(function(a,b){ return vt(a.k)-vt(b.k) || b.mt-a.mt; });   // theo thứ tự CE → ICT → DV như bảng NGÀNH HÀNG
-  s+='<div class="ghichu" style="margin-top:0">Đặt target riêng cho siêu thị (chỉ được bằng hoặc cao hơn target KV). Để trống = theo KV. Áp dụng hết tháng này.</div>';
+  s+='<div class="ghichu" style="margin-top:0">Đặt target riêng cho siêu thị (chỉ được bằng hoặc cao hơn target KV). Cột Hiện: 10 ngành chính luôn hiện, tích thêm ngành khác muốn xem ở Realtime / Lũy kế. Để trống = theo KV. Áp dụng hết tháng này.</div>';
   s+='<table class="xl"><tr><th>Doanh thu tháng</th><th>Target KV</th><th>Target ST</th></tr>';
   s+='<tr class="dam"><td>Doanh thu</td><td>'+so(TmKV)+'</td><td><input class="okb" id="kbDT" inputmode="decimal" value="'+(kb.tgDT?kb.tgDT:'')+'" placeholder="'+so(TmKV)+'"></td></tr>'
     +'<tr><td class="do">Trả chậm (%)</td><td>'+pt(TC_KV)+'</td><td><input class="okb" id="kbTC" inputmode="decimal" value="'+(kb.tc!=null?Math.round(kb.tc*1000)/10:'')+'" placeholder="'+(TC_KV*100)+'"></td></tr></table>'
     +'<div class="ghichu">Trả chậm được tăng hoặc giảm tùy siêu thị, áp cho cả Lũy kế và Realtime.</div>';
-  s+='<table class="xl"><tr><th>Ngành hàng</th><th>Target KV</th><th>Target ST</th></tr>';
+  s+='<table class="xl"><tr><th>Ngành hàng</th><th>Hiện</th><th>Target KV</th><th>Target ST</th></tr>';
   ds.forEach(function(o){
-    var t=kb.nhom&&kb.nhom[o.k];
-    s+='<tr><td>'+esc(o.ten)+'</td><td>'+soG(o.mt*n)+'</td><td><input class="okb kbTg" data-k="'+o.k+'" data-ct="'+esc(o.ct)+'" data-kv="'+(o.mt*n)+'" inputmode="decimal" value="'+(t?t.tg:'')+'" placeholder="'+soG(o.mt*n)+'"></td></tr>';
+    var chinh=laChinh(o), them=kb.chinhThem&&kb.chinhThem.indexOf(o.k)>=0, t=kb.nhom&&kb.nhom[o.k];
+    s+='<tr><td>'+esc(o.ten)+'</td><td style="text-align:center"><input type="checkbox" class="kbChinh" data-k="'+o.k+'"'+(chinh||them?' checked':'')+(chinh?' disabled':'')+'></td><td>'+soG(o.mt*n)+'</td><td><input class="okb kbTg" data-k="'+o.k+'" data-ct="'+esc(o.ct)+'" data-kv="'+(o.mt*n)+'" inputmode="decimal" value="'+(t?t.tg:'')+'" placeholder="'+soG(o.mt*n)+'"></td></tr>';
   });
   s+='</table>';
   var kn=kb.ngay||{}, tgNKV=+R.row[cot(R).cTg], homNay=new Date().toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'});
