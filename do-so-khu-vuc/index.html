@@ -99,6 +99,11 @@ tr.tong td{font-weight:700;background:var(--xanh2)}
 #menu{margin:10px}
 .xltitle.rt{color:#c55a11}
 .xl.rt th{background:#c55a11}
+.xl td.gnh{font-weight:400;text-align:center;vertical-align:middle;font-size:13px;width:40px;padding:4px 3px}
+.xl td.gnh small{display:block;font-weight:600;font-size:10.5px;opacity:.9;margin-top:3px}
+.xl td.g-ce{background:#fce4d6;color:#843c0c}.xl td.g-ict{background:#ddebf7;color:#1f4e79}.xl td.g-dv{background:#e2efda;color:#375623}
+.xl td.tn{text-align:left;white-space:nowrap}
+.xl.nganh{font-size:13px}.xl.nganh th,.xl.nganh td{padding:6px 4px}.xl.nganh td.gnh{width:30px;padding:4px 2px}.xl.nganh td.tn{padding-left:6px;width:1%}
 .xtabs button.on[data-t="RT"]{background:#c55a11}
 .tu{color:#0a58ca;font-weight:700}
 input.okb{padding:5px 6px;text-align:right;font-weight:600;color:#0a58ca;border-radius:4px}
@@ -439,6 +444,20 @@ function dongTC(tl, tien, loai, cotDK){
     +(cotDK?'<td class="'+(ht>=1?'x-dat':'x-kem')+'" style="text-align:center">'+(ht>=1?'Đạt':'Chưa')+'</td>':'')+'</tr>';
 }
 var NHOM_CHINH=['laptop','oppo','vivo','giat','ict','bhall','samsung','tchc','locnuoc','sim'];
+/* bảng NGÀNH HÀNG: 3 nhóm theo khung của sếp (12/12); nhóm lạ chưa có trong danh sách xếp cuối DV */
+var NHOM_TD=[['CE','g-ce',['giat','samsung','tcl','tulanh','dientu','maylanh','locnuoc','hutbui']],['ICT','g-ict',['oppo','vivo','ict','laptop','loa']],['DV','g-dv',['tchc','tc','bhall','bhncc','sim','vay']]];
+function bangNganh(ds, cls, cot, f, dong){
+  if (!ds.length) return '';
+  var da={}, ps=NHOM_TD.map(function(p){ var g=ds.filter(function(o){ return p[2].indexOf(o.k)>=0; }); g.forEach(function(o){ da[o.k]=1; }); return [p[0],p[1],g]; });
+  ps[2][2]=ps[2][2].concat(ds.filter(function(o){ return !da[o.k]; }));
+  var s='<table class="'+cls+' nganh"><tr><th colspan="2">NGÀNH HÀNG</th>'+cot.map(function(c){ return '<th>'+c+'</th>'; }).join('')+'</tr>';
+  s+='<tr class="vang"><td colspan="2">SL nhóm '+ds.length+'</td><td colspan="'+(cot.length-1)+'" style="text-align:center">Đạt</td><td>'+dongDat(ds,f)+'</td></tr>';
+  ps.forEach(function(p){ var g=p[2]; if (!g.length) return;
+    g.forEach(function(o,i){ var d=dong(o);
+      s+='<tr>'+(i?'':'<td class="gnh '+p[1]+'" rowspan="'+g.length+'">'+p[0]+'</td>')
+        +'<td class="tn">'+d[0]+'</td>'+d[1]+'</tr>'; }); });
+  return s+'</table>';
+}
 function laChinh(o){ return NHOM_CHINH.indexOf(o.k)>=0; }
 /* nhóm phụ chỉ hiện khi siêu thị tick ở Khai báo (kb.chinhThem = danh sách nhóm phụ được hiện) */
 function hienPhu(o){ var kb=S.data&&S.data.kb; return !laChinh(o) && !!(kb&&kb.chinhThem&&kb.chinhThem.indexOf(o.k)>=0); }
@@ -459,13 +478,8 @@ function veRT(R, L, ten){
   s+='</table><div class="ghichu">Trả chậm: mục tiêu '+pt(mtTC('RT').v)+' doanh thu, số tiền = % trả chậm × doanh thu.</div>';
   var ds=gomNhom(R, L).filter(function(o){ return o.ngayN!=null || o.mtN!=null; });
   ds.sort(function(a,b){ return (b.ngayN||0)-(a.ngayN||0) || (b.mtN||0)-(a.mtN||0); });
-  [['NHÓM CHÍNH', ds.filter(laChinh)], ['Nhóm phụ', ds.filter(hienPhu)]].forEach(function(p){
-    var g=p[1]; if (!g.length) return;
-    s+='<table class="xl rt"><tr><th>'+p[0]+'</th><th>MT ngày</th><th>TH</th><th>% HT</th></tr>';
-    s+='<tr class="vang"><td>SL nhóm '+g.length+'</td><td colspan="2" style="text-align:center">Đạt</td><td>'+dongDat(g,'ngayN')+'</td></tr>';
-    g.forEach(function(o){ s+='<tr><td>'+esc(o.ten)+(o.tu||o.tuN?' <span class="tu">★</span>':'')+'</td><td>'+(o.mtN!=null?soG(o.mtN):'—')+'</td><td>'+(o.th!=null?soG(o.th):'—')+'</td>'+oPt(o.ngayN)+'</tr>'; });
-    s+='</table>';
-  });
+  s+=bangNganh(ds, 'xl rt', ['MT ngày','TH','% HT'], 'ngayN', function(o){
+    return [esc(o.ten)+(o.tu||o.tuN?' <span class="tu">★</span>':''), '<td>'+(o.mtN!=null?soG(o.mtN):'—')+'</td><td>'+(o.th!=null?soG(o.th):'—')+'</td>'+oPt(o.ngayN)]; });
   if (ds.length) s+='<div class="ghichu">MT/TH: triệu đồng, hoặc số lượng với nhóm thi đua theo cái. ★ = target siêu thị tự đặt (tab Khai báo).</div>';
   return s;
 }
@@ -495,15 +509,8 @@ function veLK(R, L, ten){
     o.thT = (o.tgT!=null && o.htT!=null) ? o.tgT*o.htT : null;
   });
   ds.sort(function(a,b){ return b.dk-a.dk; });
-  [['NHÓM CHÍNH', ds.filter(laChinh)], ['Nhóm phụ', ds.filter(hienPhu)]].forEach(function(p){
-    var g=p[1]; if (!g.length) return;
-    s+='<table class="xl"><tr><th>'+p[0]+'</th><th>Target</th><th>Thực hiện</th><th>% HT</th><th>Dự kiến</th></tr>';
-    s+='<tr class="vang"><td>SL nhóm '+g.length+'</td><td colspan="3" style="text-align:center">Đạt</td><td>'+dongDat(g,'dk')+'</td></tr>';
-    g.forEach(function(o){
-      s+='<tr><td>'+tenTu(o)+'</td><td>'+(o.tgT!=null?soG(o.tgT):'—')+'</td><td>'+(o.thT!=null?soG(o.thT):'—')+'</td><td>'+(o.htT!=null?pt(o.htT):'—')+'</td>'+oPt(o.dk)+'</tr>';
-    });
-    s+='</table>';
-  });
+  s+=bangNganh(ds, 'xl', ['Target','TH','% HT','Dự kiến'], 'dk', function(o){
+    return [tenTu(o), '<td>'+(o.tgT!=null?soG(o.tgT):'—')+'</td><td>'+(o.thT!=null?soG(o.thT):'—')+'</td><td>'+(o.htT!=null?pt(o.htT):'—')+'</td>'+oPt(o.dk)]; });
   if (ds.length) s+='<div class="ghichu">Target tháng = target ngày (file Realtime) × '+n+' ngày. Thực hiện = target × % HT. ★ = target siêu thị tự đặt (tab Khai báo), % tính theo target này.'+(tu?' Target DT KV: '+so(TmKV)+'.':'')+'</div>';
   return s;
 }
@@ -513,17 +520,17 @@ function veKB(R, L, ten){
   if (!R||!R.row||!L||!L.row) return s+'<div class="trong">Cần có đủ file Realtime và Lũy kế mới khai báo được.</div>';
   var kb=S.data.kb||{}, n=S.n, TmKV=+L.row[cot(L).cTg];
   var ds=gomNhom(R, L, true).filter(function(o){ return o.mt>0; });
-  ds.sort(function(a,b){ return (NHOM_CHINH.indexOf(a.k)<0)-(NHOM_CHINH.indexOf(b.k)<0) || b.mt-a.mt; });
-  s+='<div class="ghichu" style="margin-top:0">Đặt target riêng cho siêu thị (chỉ được bằng hoặc cao hơn target KV) và tick nhóm phụ muốn hiện thêm (bảng Nhóm phụ riêng, không tick thì ẩn). Để trống = theo KV. Áp dụng hết tháng này.</div>';
+  var tt=[].concat.apply([], NHOM_TD.map(function(p){ return p[2]; })), vt=function(k){ var i=tt.indexOf(k); return i<0?999:i; };
+  ds.sort(function(a,b){ return vt(a.k)-vt(b.k) || b.mt-a.mt; });   // theo thứ tự CE → ICT → DV như bảng NGÀNH HÀNG
+  s+='<div class="ghichu" style="margin-top:0">Đặt target riêng cho siêu thị (chỉ được bằng hoặc cao hơn target KV). Để trống = theo KV. Áp dụng hết tháng này.</div>';
   s+='<table class="xl"><tr><th>Doanh thu tháng</th><th>Target KV</th><th>Target ST</th></tr>';
   s+='<tr class="dam"><td>Doanh thu</td><td>'+so(TmKV)+'</td><td><input class="okb" id="kbDT" inputmode="decimal" value="'+(kb.tgDT?kb.tgDT:'')+'" placeholder="'+so(TmKV)+'"></td></tr>'
     +'<tr><td class="do">Trả chậm (%)</td><td>'+pt(TC_KV)+'</td><td><input class="okb" id="kbTC" inputmode="decimal" value="'+(kb.tc!=null?Math.round(kb.tc*1000)/10:'')+'" placeholder="'+(TC_KV*100)+'"></td></tr></table>'
     +'<div class="ghichu">Trả chậm được tăng hoặc giảm tùy siêu thị, áp cho cả Lũy kế và Realtime.</div>';
-  s+='<table class="xl"><tr><th>Nhóm thi đua</th><th>Hiện</th><th>Target KV</th><th>Target ST</th></tr>';
+  s+='<table class="xl"><tr><th>Ngành hàng</th><th>Target KV</th><th>Target ST</th></tr>';
   ds.forEach(function(o){
-    var chinh=NHOM_CHINH.indexOf(o.k)>=0, them=kb.chinhThem&&kb.chinhThem.indexOf(o.k)>=0, t=kb.nhom&&kb.nhom[o.k];
-    s+='<tr><td>'+esc(o.ten)+'</td><td style="text-align:center"><input type="checkbox" class="kbChinh" data-k="'+o.k+'"'+(chinh||them?' checked':'')+(chinh?' disabled':'')+'></td>'
-      +'<td>'+soG(o.mt*n)+'</td><td><input class="okb kbTg" data-k="'+o.k+'" data-ct="'+esc(o.ct)+'" data-kv="'+(o.mt*n)+'" inputmode="decimal" value="'+(t?t.tg:'')+'" placeholder="'+soG(o.mt*n)+'"></td></tr>';
+    var t=kb.nhom&&kb.nhom[o.k];
+    s+='<tr><td>'+esc(o.ten)+'</td><td>'+soG(o.mt*n)+'</td><td><input class="okb kbTg" data-k="'+o.k+'" data-ct="'+esc(o.ct)+'" data-kv="'+(o.mt*n)+'" inputmode="decimal" value="'+(t?t.tg:'')+'" placeholder="'+soG(o.mt*n)+'"></td></tr>';
   });
   s+='</table>';
   var kn=kb.ngay||{}, tgNKV=+R.row[cot(R).cTg], homNay=new Date().toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'});
