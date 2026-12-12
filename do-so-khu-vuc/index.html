@@ -436,7 +436,7 @@ function mtTC(loai){ var kb=S.data&&S.data.kb||{}; if (loai==='RT' && kb.ngay &&
 function dongTC(tl, tien, loai, cotDK){
   var m=mtTC(loai), ht=(+tl||0)/m.v;
   return '<tr><td class="do">Trả chậm'+(m.tu?' <span class="tu">★</span>':'')+'</td><td>'+pt(m.v)+'</td><td>'+so(tien,tien<100?1:0)+' tr</td><td class="x-'+mau(ht)+'"><b>'+pt(tl)+'</b></td>'
-    +(cotDK?'<td class="'+(ht>=1?'x-dat':'x-kem')+'">'+(ht>=1?'Đạt':'Chưa')+'</td>':'')+'</tr>';
+    +(cotDK?'<td class="'+(ht>=1?'x-dat':'x-kem')+'" style="text-align:center">'+(ht>=1?'Đạt':'Chưa')+'</td>':'')+'</tr>';
 }
 var NHOM_CHINH=['laptop','oppo','vivo','giat','ict','bhall','samsung','tchc','locnuoc','sim'];
 function laChinh(o){ return NHOM_CHINH.indexOf(o.k)>=0; }
