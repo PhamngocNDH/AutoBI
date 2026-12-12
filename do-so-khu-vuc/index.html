@@ -391,9 +391,9 @@ function ve(){
   $('ttTen').textContent = row ? row[cot(R&&R.row?R:L).cTen] : ten;
   // ngày đã qua: suy từ Lũy kế (DK = LK × n ÷ q ÷ target)
   var nt=ngayThang((R||L||{}).capNhat), n= nt ? new Date(nt.y, nt.m, 0).getDate() : 30, q=null;
-  if (L&&L.row){ var c=cot(L), lk=+L.row[c.cVal], tg=+L.row[c.cTg], dk=+L.row[c.cHT]; if (lk>0&&tg>0&&dk>0) q=Math.max(1,Math.min(n,Math.round(lk*n/(dk*tg)))); }
+  if (L&&L.row){ var c=cot(L), lk=+L.row[c.cVal], tg=+L.row[c.cTg], dk=+L.row[c.cHT]; if (L.q) q=L.q; else if (lk>0&&tg>0&&dk>0) q=Math.max(1,Math.min(n,Math.round(lk*n/(dk*tg)))); }
   S.n=n; S.q=q;
-  $('ttSub').textContent = (R?'Realtime lúc '+R.capNhat.replace(/\/\d{4}$/,''):'Chưa có Realtime')+(L?' · Lũy kế'+(q&&nt?' đến hết '+q+'/'+nt.m:'')+(q?' · đã qua '+q+'/'+n+' ngày':''):' · chưa có Lũy kế');
+  $('ttSub').textContent = (R?(R.cu?'Realtime hôm nay: chờ KV cập nhật số':'Realtime lúc '+R.capNhat.replace(/\/\d{4}$/,'')):'Chưa có Realtime')+(L?' · Lũy kế'+(q&&nt?' đến hết '+q+'/'+nt.m:'')+(q?' · đã qua '+q+'/'+n+' ngày':''):' · chưa có Lũy kế');
   if (!S.data || !S.data.st){ box.innerHTML='<div class="trong">Chưa có số. ADM up file Data hoặc gán siêu thị cho bạn.</div>'; return; }
   if (S.tab==='RT') box.innerHTML = veRT(R, L, ten);
   else if (S.tab==='KB') box.innerHTML = veKB(R, L, ten);
@@ -455,7 +455,7 @@ function veRT(R, L, ten){
   s+='<tr class="dam"><td>Doanh thu'+(tu?' <span class="tu">★</span>':'')+'</td><td>'+so(tg,1)+'</td><td>'+so(th,1)+'</td>'+oPt(ht)+'</tr>';
   if (c.cTC>=0) s+=dongTC(r[c.cTC], th*(+r[c.cTC]||0), 'RT', false);
   if (c.cSSG>=0) s+='<tr><td>SSG</td><td></td><td></td><td class="'+(+r[c.cSSG]>=0?'x-dat':'x-kem')+'">'+(+r[c.cSSG]>=0?'+':'')+pt(r[c.cSSG])+'</td></tr>';
-  s+='<tr><td>Hạng Realtime KV</td><td colspan="3"><b>'+R.hang+'/'+R.n+'</b></td></tr>';
+  s+='<tr><td>Hạng Realtime KV</td><td colspan="3"><b>'+(R.cu?'—':R.hang+'/'+R.n)+'</b></td></tr>';
   s+='</table><div class="ghichu">Trả chậm: mục tiêu '+pt(mtTC('RT').v)+' doanh thu, số tiền = % trả chậm × doanh thu.</div>';
   var ds=gomNhom(R, L).filter(function(o){ return o.ngayN!=null || o.mtN!=null; });
   ds.sort(function(a,b){ return (b.ngayN||0)-(a.ngayN||0) || (b.mtN||0)-(a.mtN||0); });
