@@ -461,7 +461,7 @@ function bangNganh(ds, cls, cot, f, dong){
 function laChinh(o){ return NHOM_CHINH.indexOf(o.k)>=0; }
 /* nhóm phụ chỉ hiện khi siêu thị tick ở Khai báo (kb.chinhThem = danh sách nhóm phụ được hiện) */
 /* bảng NGÀNH HÀNG: 10 ngành chính luôn hiện + ngành ST tích thêm ở Khai báo */
-function hien(o){ return laChinh(o) || hienPhu(o); }
+function hienNH(o){ return laChinh(o) || hienPhu(o); }
 function hienPhu(o){ var kb=S.data&&S.data.kb; return !laChinh(o) && !!(kb&&kb.chinhThem&&kb.chinhThem.indexOf(o.k)>=0); }
 function tenTu(o){ return esc(o.ten)+(o.tu?' <span class="tu">★</span>':''); }
 function dongDat(ds, f){ return ds.filter(function(o){ return o[f]>=1; }).length; }
@@ -478,7 +478,7 @@ function veRT(R, L, ten){
   if (c.cSSG>=0) s+='<tr><td>SSG</td><td></td><td></td><td class="'+(+r[c.cSSG]>=0?'x-dat':'x-kem')+'">'+(+r[c.cSSG]>=0?'+':'')+pt(r[c.cSSG])+'</td></tr>';
   s+='<tr><td>Hạng Realtime KV</td><td colspan="3"><b>'+(R.cu?'—':R.hang+'/'+R.n)+'</b></td></tr>';
   s+='</table><div class="ghichu">Trả chậm: mục tiêu '+pt(mtTC('RT').v)+' doanh thu, số tiền = % trả chậm × doanh thu.</div>';
-  var ds=gomNhom(R, L).filter(function(o){ return (o.ngayN!=null || o.mtN!=null) && hien(o); });
+  var ds=gomNhom(R, L).filter(function(o){ return (o.ngayN!=null || o.mtN!=null) && hienNH(o); });
   ds.sort(function(a,b){ return (b.ngayN||0)-(a.ngayN||0) || (b.mtN||0)-(a.mtN||0); });
   s+=bangNganh(ds, 'xl rt', ['MT ngày','TH','% HT'], 'ngayN', function(o){
     return [esc(o.ten)+(o.tu||o.tuN?' <span class="tu">★</span>':''), '<td>'+(o.mtN!=null?soG(o.mtN):'—')+'</td><td>'+(o.th!=null?soG(o.th):'—')+'</td>'+oPt(o.ngayN)]; });
@@ -504,7 +504,7 @@ function veLK(R, L, ten){
   s+='<tr><td class="nhan">Dự kiến HT</td>'+oPt(DK)+'<td class="nhan">Cả KV DK</td>'+oPt(L.kv)+'</tr>';
   if (L.hang) s+='<tr><td class="nhan">Hạng KV (DK)</td><td colspan="3"><b>'+L.hang+'/'+L.n+'</b></td></tr>';
   s+='</table><div class="ghichu">Trả chậm: mục tiêu '+pt(mtTC('LK').v)+' doanh thu, số tiền = % trả chậm × lũy kế.</div>';
-  var ds=gomNhom(R, L).filter(function(o){ return o.dk!=null && hien(o); });
+  var ds=gomNhom(R, L).filter(function(o){ return o.dk!=null && hienNH(o); });
   ds.forEach(function(o){
     o.tgT = o.mt!=null ? o.mt*n : null;                    // target tháng = target ngày × số ngày tháng
     o.htT = q!=null ? o.dk*q/n : null;                     // % HT lũy kế = DK × ngày qua ÷ số ngày
