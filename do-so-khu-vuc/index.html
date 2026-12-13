@@ -461,7 +461,11 @@ function bangNganh(ds, cls, cot, f, dong){
 function laChinh(o){ return NHOM_CHINH.indexOf(o.k)>=0; }
 /* nhóm phụ chỉ hiện khi siêu thị tick ở Khai báo (kb.chinhThem = danh sách nhóm phụ được hiện) */
 /* bảng NGÀNH HÀNG: 10 ngành chính luôn hiện + ngành ST tích thêm ở Khai báo */
-function hienNH(o){ return laChinh(o) || hienPhu(o); }
+function hienNH(o){ return !anCE(o) && (laChinh(o) || hienPhu(o)); }
+/* siêu thị Thế Giới Di Động (kênh TGD) không bán CE → ẩn cả nhóm CE (13/12) */
+function laTGD(){ var d=S.data||{}, D=(d.RT&&d.RT.row)?d.RT:((d.LK&&d.LK.row)?d.LK:null); if (!D) return false;
+  var c=cot(D), k=idx(D.header,/^\s*kênh\s*$/i); return /^TGD/i.test(String(k>=0?D.row[k]:'')) || /^TGD_/i.test(String(D.row[c.cTen]||'')); }
+function anCE(o){ return laTGD() && NHOM_TD[0][2].indexOf(o.k)>=0; }
 function hienPhu(o){ var kb=S.data&&S.data.kb; return !laChinh(o) && !!(kb&&kb.chinhThem&&kb.chinhThem.indexOf(o.k)>=0); }
 function tenTu(o){ return esc(o.ten)+(o.tu?' <span class="tu">★</span>':''); }
 function dongDat(ds, f){ return ds.filter(function(o){ return o[f]>=1; }).length; }
@@ -521,7 +525,7 @@ function veKB(R, L, ten){
   var s='<div class="xltitle">Khai báo · '+esc(ten)+'</div>';
   if (!R||!R.row||!L||!L.row) return s+'<div class="trong">Cần có đủ file Realtime và Lũy kế mới khai báo được.</div>';
   var kb=S.data.kb||{}, n=S.n, TmKV=+L.row[cot(L).cTg];
-  var ds=gomNhom(R, L, true).filter(function(o){ return o.mt>0; });
+  var ds=gomNhom(R, L, true).filter(function(o){ return o.mt>0 && !anCE(o); });
   var tt=[].concat.apply([], NHOM_TD.map(function(p){ return p[2]; })), vt=function(k){ var i=tt.indexOf(k); return i<0?999:i; };
   ds.sort(function(a,b){ return vt(a.k)-vt(b.k) || b.mt-a.mt; });   // theo thứ tự CE → ICT → DV như bảng NGÀNH HÀNG
   s+='<div class="ghichu" style="margin-top:0">Đặt target riêng cho siêu thị (chỉ được bằng hoặc cao hơn target KV). Cột Hiện: 10 ngành chính luôn hiện, tích thêm ngành khác muốn xem ở Realtime / Lũy kế. Để trống = theo KV. Áp dụng hết tháng này.</div>';
