@@ -262,7 +262,7 @@ table.edit td{padding:4px 6px}
     <details class="panel" id="stMissWrap"><summary class="status" style="cursor:pointer;font-weight:600" id="stMissSum"></summary><p class="note" id="stMiss"></p></details>
     <div class="sticky">
       <span class="status" id="stDlMsg"></span>
-      <span class="row"><button class="big" id="stDlBoth">Tải cả 2 siêu thị</button><button class="primary big" id="stDlBtn">Tải PDF sticker</button></span>
+      <span class="row"><button class="big" id="stDlBoth">Tải tất cả siêu thị</button><button class="primary big" id="stDlBtn">Tải PDF sticker</button></span>
     </div>
   </section>
 
@@ -305,7 +305,7 @@ table.edit td{padding:4px 6px}
       <span class="meta">File AutoBI_TonKho_*.xlsx (AutoBI Kho &amp; Xuất Bán, trạng thái 3 - Trưng bày)</span>
     </div>
     <div class="drop" id="drop">
-      <p>Đã nạp sẵn tồn trưng bày <b>Hải Anh</b> và <b>Trực Cường</b> (09/10 17:17). Tồn thay đổi thì kéo file mới vào đây, chọn được nhiều file cùng lúc. <span id="invSrc" class="status"></span></p>
+      <p>Đã nạp sẵn tồn trưng bày <b>Hải Anh</b> và <b>Trực Cường</b> (09/10 17:17). <b>Phát Diệm</b> chưa có tồn: kéo file tồn của Phát Diệm vào, hoặc tích tay máy đang trưng bày. Tồn thay đổi thì kéo file mới vào đây, chọn được nhiều file cùng lúc. <span id="invSrc" class="status"></span></p>
       <label class="btn primary" style="background:var(--ink);color:var(--ink-fg);border-color:var(--ink)">Cập nhật file tồn
         <input type="file" id="invFile" accept=".xlsx,.xls,.csv" multiple>
       </label>
@@ -346,7 +346,7 @@ Bảo hành chính hãng</textarea>
     </table></div>
     <div class="sticky">
       <span class="status" id="dlMsg"></span>
-      <span class="row"><button class="big" id="dlBoth">Tải cả 2 siêu thị</button><button class="primary big" id="dlBtn">Tải PDF để in</button></span>
+      <span class="row"><button class="big" id="dlBoth">Tải tất cả siêu thị</button><button class="primary big" id="dlBtn">Tải PDF để in</button></span>
     </div>
   </section>
 
@@ -534,6 +534,7 @@ const pct=(a,b)=>a>0?Math.round((1-b/a)*100):0;
 let ctkm=DEFAULT_CTKM;
 const wrapSt=o=>{const out={};for(const[st,v]of Object.entries(o||{})){const ks=Object.keys(v);out[st]=ks.length&&ks.every(k=>/^\d$/.test(k))?v:{"3":v}}return out};
 let inv={label:SAMPLE_INV.label,stores:wrapSt(SAMPLE_INV.stores)}, invIsSample=true;
+if(!inv.stores["Phát Diệm"]) inv.stores["Phát Diệm"]={"3":{}}; // 17/12: thêm ST Phát Diệm, chưa có tồn nạp sẵn → kéo file AutoBI_TonKho hoặc tích tay
 const ST_NAMES={"1":"Mới","2":"Đã sử dụng","3":"Trưng bày"};
 const stSel=new Set(["3"]); // chốt: chỉ nhận hàng Trưng bày
 let curStore=Object.keys(inv.stores)[0];
@@ -630,7 +631,7 @@ Nhóm hàng ghi ở cột đầu và áp dụng cho các dòng liền dưới. G
 function findHeader(rows,need){for(let i=0;i<Math.min(rows.length,15);i++){const r=(rows[i]||[]).map(x=>String(x??"").trim());if(need.every(n=>r.some(c=>c.toLowerCase()===n.toLowerCase())))return i}return -1}
 function parseInventory(wb){
   const stores={}; let label="";
-  const add=(st,code,qty,age,tt)=>{st=String(st||"Siêu thị").trim().replace(/^[A-ZĐ]{2,4}\s*-\s*/,"");const c=normCode(code);if(!c)return;const k=(String(tt||"").match(/^\s*(\d+)/)||[,"3"])[1];const s=stores[st]||(stores[st]={});const g=s[k]||(s[k]={});const x=g[c]||(g[c]=[0,0]);x[0]+=Number(qty)||1;x[1]=Math.max(x[1],Number(age)||0)};
+  const add=(st,code,qty,age,tt)=>{st=String(st||"Siêu thị").trim().replace(/^[0-9A-Za-zĐđ_]+\s*-\s*/,"");const c=normCode(code);if(!c)return;const k=(String(tt||"").match(/^\s*(\d+)/)||[,"3"])[1];const s=stores[st]||(stores[st]={});const g=s[k]||(s[k]={});const x=g[c]||(g[c]=[0,0]);x[0]+=Number(qty)||1;x[1]=Math.max(x[1],Number(age)||0)};
   // Ưu tiên sheet chi tiết IMEI (có cột Siêu thị + Trạng thái)
   for(const name of wb.SheetNames){
     const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:false,defval:""});
@@ -885,7 +886,7 @@ $("#dlBoth").onclick=async()=>{
       const fn=`Popup_${slug(ctkm.name||"CTKM")}_${slug(st)}_${$("#printDate").value}.pdf`;
       await savePdf(buildPages(),fn); done.push(`${st} (${selected().length} popup)`);
     }
-    msg.className="status ok"; msg.textContent=done.length?`Đã tạo 2 file: ${done.join(" · ")}. Mỗi file chỉ gồm mã đang trưng bày của siêu thị đó.`:"Không có mã trưng bày nào.";
+    msg.className="status ok"; msg.textContent=done.length?`Đã tạo ${done.length} file: ${done.join(" · ")}. Mỗi file chỉ gồm mã đang trưng bày của siêu thị đó.`:"Không có mã trưng bày nào.";
   }catch(e){ msg.className="status err"; msg.textContent=e?.code==="declined"||e?.code==="cancelled"?"Đã hủy lưu file.":"Chưa tải được file. Thử bấm lại."; }
   finally{ curStore=keepStore; checked=keepChecked; btn.disabled=false; renderStores(); renderAll(); }
 };
@@ -909,7 +910,7 @@ const SAMPLE_ERP={"Trực Cường":{"time":"09/10/2026 16:50","rows":[["Xiaomi 
 let deal=DEFAULT_DEAL;
 let erp=Object.assign({},SAMPLE_ERP);
 let stStore="Hải Anh";
-const ST_STORES=["Hải Anh","Trực Cường"];
+const ST_STORES=["Hải Anh","Trực Cường","Phát Diệm"];
 let stChecked=null;
 
 const BRANDS=new Set(["samsung","xiaomi","honor","oppo","vivo","realme","motorola","nokia","tecno","infinix","itel","poco","apple"]);
