@@ -522,7 +522,28 @@ async function savePdf(pages,fn){
   pages.forEach((cv,i)=>{if(i)pdf.addPage();pdf.addImage(cv.toDataURL("image/jpeg",.92),"JPEG",0,0,210,297)});
   const blob=pdf.output("blob");
   if(downloads) await downloads.save({filename:fn,data:blob});
+  else if(IOS&&navigator.canShare){const f=new File([blob],fn,{type:"application/pdf"});if(navigator.canShare({files:[f]})){shareQ.push(f);showShare();return}iosOpen(blob)}
+  else if(IOS) iosOpen(blob);
   else {const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();a.remove()}
+}
+/* 17/12: iPhone/iPad không tải file qua thẻ <a download> (Safari mở PDF ra xem) → gom PDF, hiện nút "Lưu / In PDF" mở bảng chia sẻ */
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let shareQ=[];
+function iosOpen(blob){location.href=URL.createObjectURL(blob)}
+document.addEventListener("click",e=>{if(e.target.closest?.("#dlBtn,#dlBoth,#stDlBtn,#stDlBoth")){shareQ=[];const b=document.getElementById("shareBar");if(b)b.hidden=true}},true);
+function showShare(){
+  let bar=document.getElementById("shareBar");
+  if(!bar){bar=document.createElement("div");bar.id="shareBar";
+    bar.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:99;background:var(--ink);color:var(--ink-fg);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 6px 20px rgba(0,0,0,.25);font-weight:600";
+    bar.innerHTML='<span id="shareTxt"></span><span style="display:flex;gap:8px"><button id="shareGo" style="background:var(--hi);color:var(--hi-fg);border:0;font-size:16px;padding:10px 16px">Lưu / In PDF</button><button id="shareX" aria-label="Đóng" style="background:transparent;color:inherit;border:1px solid currentColor;padding:10px 12px">✕</button></span>';
+    document.body.append(bar);
+    bar.querySelector("#shareX").onclick=()=>{shareQ=[];bar.hidden=true};
+    bar.querySelector("#shareGo").onclick=async()=>{
+      try{await navigator.share({files:shareQ});shareQ=[];bar.hidden=true}
+      catch(e){if(e?.name!=="AbortError"){for(const f of shareQ) window.open(URL.createObjectURL(f),"_blank");shareQ=[];bar.hidden=true}}
+    };}
+  bar.hidden=false;
+  bar.querySelector("#shareTxt").textContent=shareQ.length>1?`Đã tạo ${shareQ.length} file PDF`:"Đã tạo PDF";
 }
 const slug=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").replace(/[^A-Za-z0-9]+/g,"");
 let allowOld=false;
