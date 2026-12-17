@@ -1,0 +1,1451 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>In Popup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,600&family=Oswald:wght@500;600;700&display=swap">
+<style>
+/* Layout: một cột công cụ 3 bước (Bảng CTKM → Tồn trưng bày → Chọn & tải PDF), xem trước tờ in ở cuối */
+:root{
+  --bg:#f3f5f1; --surface:#ffffff; --sunken:#e8ece4;
+  --fg:#18231b; --muted:#5b6a5f; --line:#d3dacd;
+  --ink:#235c34; --ink-fg:#ffffff; --ink-soft:#dceadf;
+  --hi:#f2d21b; --hi-fg:#2a2300;
+  --warn:#a14a12; --warn-soft:#fbe9dc;
+  --off:#8a958c;
+  --f-ui:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-num:"Oswald","Arial Narrow","Roboto Condensed",sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121813; --surface:#1a221c; --sunken:#0e130f;
+  --fg:#e5ece6; --muted:#9aa89d; --line:#2e3a31;
+  --ink:#5fbf7c; --ink-fg:#0b1a10; --ink-soft:#1f3326;
+  --hi:#f2d21b; --hi-fg:#2a2300;
+  --warn:#f0a06a; --warn-soft:#3a2416; --off:#6c776e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121813; --surface:#1a221c; --sunken:#0e130f;
+  --fg:#e5ece6; --muted:#9aa89d; --line:#2e3a31;
+  --ink:#5fbf7c; --ink-fg:#0b1a10; --ink-soft:#1f3326;
+  --hi:#f2d21b; --hi-fg:#2a2300;
+  --warn:#f0a06a; --warn-soft:#3a2416; --off:#6c776e; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-ui);font-size:15px;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:16px;padding-block:20px 64px;display:grid;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-family:var(--f-num);font-weight:700;font-size:clamp(28px,5vw,40px);line-height:1;margin:0;letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
+h1 span{background:var(--hi);color:var(--hi-fg);padding:0 .18em}
+.sub{color:var(--muted);margin:6px 0 0;font-size:14px}
+.period{font-family:var(--f-num);font-size:18px;font-weight:600;color:var(--ink);border:2px solid var(--ink);padding:4px 12px;border-radius:999px;white-space:nowrap}
+section.step{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:14px;min-width:0}
+.step-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.num{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--ink-fg);font-family:var(--f-num);font-weight:700;display:grid;place-items:center;flex:none}
+.step-h h2{margin:0;font-size:17px;font-weight:700}
+.step-h .meta{color:var(--muted);font-size:13.5px}
+.step-h .grow{flex:1}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.btn{font:inherit;font-size:14px;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:hover,.btn:hover{border-color:var(--ink)}
+button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+button.primary{background:var(--ink);color:var(--ink-fg);border-color:var(--ink)}
+button.big{font-size:16px;padding:12px 20px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.btn input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.btn{position:relative}
+.drop{border:2px dashed var(--line);border-radius:var(--r);padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--sunken)}
+.drop.over{border-color:var(--ink);background:var(--ink-soft)}
+.drop p{margin:0;min-width:0}
+.drop b{font-weight:700}
+.status{font-size:13.5px;color:var(--muted)}
+.status.ok{color:var(--ink);font-weight:600}
+.status.err{color:var(--warn);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--ink-fg);border-color:var(--ink)}
+textarea{width:100%;min-height:140px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--surface);color:var(--fg)}
+input[type=text],input[type=date],select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--surface);color:var(--fg);min-width:0}
+label.opt{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;flex:1;justify-content:center;padding:7px 10px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--ink-fg)}
+.panel{border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:10px;background:var(--sunken)}
+.summary{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px}
+.summary b{font-family:var(--f-num);font-size:22px;font-weight:600;color:var(--ink);margin-right:4px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--sunken);font-weight:600;position:sticky;top:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.km{font-weight:700;color:var(--ink)}
+td.old{color:var(--muted);text-decoration:line-through}
+tr.grp td{background:var(--ink-soft);font-weight:700;font-size:13px;letter-spacing:.03em;text-transform:uppercase}
+tr.grp label{display:flex;gap:8px;align-items:center;cursor:pointer}
+tr.off td{color:var(--off)}
+tr.off td.km{color:var(--off)}
+td.code{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink);cursor:pointer}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.tag.on{background:var(--ink-soft);color:var(--ink)}
+.tag.no{background:var(--sunken);color:var(--off);border:1px solid var(--line)}
+.tag.age{background:var(--warn-soft);color:var(--warn)}
+.sticky{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);margin:0 -18px -18px;padding:12px 18px;border-radius:0 0 var(--r) var(--r);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.preview figure{margin:0;display:grid;gap:6px}
+.preview canvas{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.preview figcaption{font-size:12.5px;color:var(--muted);text-align:center}
+.note{font-size:13px;color:var(--muted);margin:0}
+.sample-tag{font-size:12px;font-weight:600;background:var(--hi);color:var(--hi-fg);padding:2px 8px;border-radius:4px}
+.modes{display:flex;gap:6px;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.modes button{border:0;border-radius:8px 8px 0 0;background:transparent;font-size:15px;padding:10px 16px;margin-bottom:-2px;border-bottom:3px solid transparent;color:var(--muted)}
+.modes button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink);background:var(--surface)}
+.mode{display:grid;gap:18px}
+details.panel summary{list-style:revert}
+[hidden]{display:none!important}
+.warnbar{margin:0;background:var(--warn-soft);color:var(--warn);border-left:4px solid var(--warn);padding:10px 12px;border-radius:6px;font-size:14px;font-weight:600;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.warnbar.info{background:var(--ink-soft);color:var(--ink);border-left-color:var(--ink);font-weight:500}
+.warnbar button{padding:5px 12px;font-size:13px}
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.tpl{display:grid;gap:6px;padding:10px;border-radius:var(--r);text-align:center;justify-items:center;align-content:start}
+.tpl[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.tpl-th{height:150px;display:grid;place-items:center;width:100%;background:var(--sunken);border-radius:6px}
+.tpl-th canvas{max-width:90%;max-height:140px;width:auto;height:auto;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.tpl-n{font-weight:700;font-size:14px;line-height:1.3}
+.tpl-m{display:grid;font-size:12px;color:var(--muted)}
+.tpl-m b{color:var(--ink);font-size:12.5px}
+table.edit{min-width:720px}
+table.edit td{padding:4px 6px}
+.in{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--surface);color:var(--fg)}
+.in.money{text-align:right;font-variant-numeric:tabular-nums}
+.xbtn{padding:4px 9px;font-size:13px}
+@media (max-width:560px){section.step{padding:14px}.sticky{margin:0 -14px -14px;padding:12px 14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1><span>In Popup</span></h1>
+      <p class="sub">Popup CTKM và sticker điện thoại, chỉ in máy đang trưng bày. Giá lấy thẳng từ bảng, không gõ tay.</p>
+    </div>
+    
+  </header>
+
+  <div class="modes" role="tablist" aria-label="Chọn việc cần in">
+    <button role="tab" id="tabPopup" aria-selected="true">GVGS 18/12 – 20/12</button>
+    <button role="tab" id="tabSticker" aria-selected="false">Sticker điện thoại</button>
+    <button role="tab" id="tabManual" aria-selected="false">Sửa tay</button>
+  </div>
+
+  <div id="modeManual" class="mode" hidden>
+  <section class="step" aria-labelledby="m1">
+    <div class="step-h"><div class="num">1</div><h2 id="m1">Chọn mẫu</h2><span class="meta">Gõ tay giá và tên, in ngay</span></div>
+    <div class="chips" id="mCats" role="tablist" aria-label="Ngành hàng"></div>
+    <div class="tpl-grid" id="mTpls"></div>
+  </section>
+
+  <section class="step" aria-labelledby="m2">
+    <div class="step-h">
+      <div class="num">2</div><h2 id="m2">Nhập nội dung</h2><span class="meta" id="mTplName"></span><span class="grow"></span>
+      <label class="btn" id="mFileBtn" style="background:var(--ink);color:var(--ink-fg);border-color:var(--ink)">Nạp file giá (.xls / .xlsx)<input type="file" id="mFile" accept=".xls,.xlsx"></label>
+      <button id="mFromPopup">Lấy mã đang chọn ở tab GVGS</button>
+      <button id="mFromSticker">Lấy máy đang chọn ở tab Sticker</button>
+    </div>
+    <div class="opts">
+      <label class="opt" id="mTitleWrap">Tiêu đề
+        <select id="mTitle"><option>GIẢM SỐC</option><option>GIÁ RẺ QUÁ</option><option>GIỜ VÀNG GIÁ SỐC</option><option>GIÁ SỐC CUỐI TUẦN</option><option>GIÁ GIẢM SỐC</option><option>MEGA SALE</option><option>DUY NHẤT</option><option>XẢ KHO</option><option>THU CŨ ĐỔI MỚI</option><option>VƯỢT TRỘI DỊCH VỤ</option><option>MÁY HÚT ẨM</option><option>QUẠT HIỆU GIÁ RẺ</option></select>
+      </label>
+      <label class="opt">Dòng cuối bên phải
+        <select id="mFoot"><option value="date">NGÀY IN: (ngày hôm nay)</option><option value="theo">ÁP DỤNG THEO NGÀY</option><option value="none">Để trống</option></select>
+      </label>
+      <label class="opt">Góc phải tiêu đề
+        <select id="mCorner"><option value="none">Để trống</option><option value="pct">% giảm (tự tính)</option></select>
+      </label>
+    </div>
+    <p class="note" id="mHint"></p>
+    <div class="tbl-wrap"><table class="edit">
+      <thead id="mHead"></thead>
+      <tbody id="mBody"></tbody>
+    </table></div>
+    <div class="row">
+      <button id="mAdd">+ Thêm dòng</button>
+      <button id="mPasteToggle">Dán nhiều dòng từ Excel</button>
+      <button id="mClear">Xóa hết dòng</button>
+      <span class="status" id="mMsg"></span>
+    </div>
+    <div class="panel" id="mPastePanel" hidden>
+      <p class="note" id="mPasteHint"></p>
+      <textarea id="mPasteBox"></textarea>
+      <div class="row"><button class="primary" id="mPasteUse">Thêm các dòng này</button><button id="mPasteCancel">Hủy</button></div>
+    </div>
+    <div class="sticky">
+      <span class="status" id="mDlMsg"></span>
+      <button class="primary big" id="mDlBtn">Tải PDF</button>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="m3">
+    <div class="step-h"><h2 id="m3">Xem trước</h2><span class="meta" id="mPvMeta"></span></div>
+    <div class="preview" id="mPreview"></div>
+    <p class="note">Mở file PDF, chọn khổ A4, tỷ lệ 100% (Actual size), rồi cắt theo đường chấm.</p>
+  </section>
+  </div>
+
+  <div id="modeSticker" class="mode" hidden>
+  <section class="step" aria-labelledby="t1">
+    <div class="step-h">
+      <div class="num">1</div><h2 id="t1">Bảng deal tháng</h2>
+      <span class="meta" id="dealMeta"></span><span class="grow"></span>
+      <label class="btn" id="dealImgBtn" hidden>Đọc ảnh bảng deal mới
+        <input type="file" id="dealImg" accept="image/*">
+      </label>
+      <button id="dealPasteToggle">Dán bảng</button>
+      <button id="dealReset" hidden>Về bảng gốc</button>
+    </div>
+    <p class="warnbar" id="dealWarn" hidden></p>
+    <p class="status" id="dealStatus">Đầu tháng có ảnh bảng deal mới thì bấm “Đọc ảnh bảng deal mới”, kiểm lại rồi bấm “Dùng bảng này”.</p>
+    <div class="panel" id="dealPanel" hidden>
+      <p class="note">Mỗi dòng 1 máy: <b>Tên sản phẩm · Giá bán lẻ</b> (cách nhau bằng Tab hoặc dấu |).</p>
+      <div class="opts">
+        <label class="opt">Tên chương trình<input type="text" id="dName" value="Deal đúng ý"></label>
+        <label class="opt">Thời gian<input type="text" id="dPeriod" value="01/10 – 31/10"></label>
+      </div>
+      <textarea id="dealBox"></textarea>
+      <div class="row"><button class="primary" id="dealUse">Dùng bảng này</button><button id="dealCancel">Hủy</button><span class="status" id="dealMsg"></span></div>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="t2">
+    <div class="step-h">
+      <div class="num">2</div><h2 id="t2">Bảng giá bàn trải nghiệm</h2>
+      <span class="meta">File Excel xuất từ màn hình In bảng giá của ERP</span>
+    </div>
+    <details class="panel" open>
+      <summary class="status" style="cursor:pointer;font-weight:700;color:var(--fg)">Hướng dẫn lấy file giá sticker điện thoại</summary>
+      <ol style="margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px">
+        <li><b>Lọc máy trên bàn trải nghiệm.</b> ERP → <b>In bảng giá</b> → tab <b>Sản phẩm</b>. Chọn <b>Kho</b> (vd 5243 - Hải Anh), <b>Ngành hàng</b> = 13 - Điện thoại, <b>Vị trí trưng bày</b> = 1 - Bàn trải nghiệm. Bấm <b>Lọc các sản phẩm cần in</b>.</li>
+        <li><b>In ra màn hình xem trước.</b> <b>Mẫu in</b> = <b>58 - Bảng giá A7 trải nghiệm (2020)</b> → bấm <b>In bảng giá</b>. Chờ hiện các bảng giá A7.</li>
+        <li><b>Xuất Excel.</b> Ở màn hình xem trước, bấm nút <b>Export</b> (biểu tượng lưu file) → <b>Save as type</b> chọn <b>Microsoft Excel Workbook Data-Only (*.xlsx)</b> → đặt tên (vd <i>HA_DT_0910</i>) → <b>Save</b>.</li>
+        <li><b>Nạp vào trang.</b> Chọn đúng siêu thị ở dòng bên dưới, rồi kéo file vừa lưu vào ô “Kéo thả file bảng giá”.</li>
+      </ol>
+      <p class="note">Không dùng nút “Xuất Excel” ở danh sách sản phẩm: file đó không có giá. Phải xuất từ màn hình xem trước của mẫu 58.</p>
+    </details>
+    <div class="row"><span class="status" style="font-weight:600">Siêu thị:</span><div class="chips" id="stStoreChips"></div></div>
+    <div class="drop" id="stDrop">
+      <p>Kéo thả file bảng giá của <b id="stStoreName">Hải Anh</b> vào đây để cập nhật giá mới nhất. <span id="stSrc" class="status"></span></p>
+      <label class="btn" style="background:var(--ink);color:var(--ink-fg);border-color:var(--ink)">Chọn file bảng giá
+        <input type="file" id="stFile" accept=".xlsx,.xls">
+      </label>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="t3">
+    <div class="step-h">
+      <div class="num">3</div><h2 id="t3">Chọn máy và tải sticker</h2><span class="grow"></span>
+      <button id="stSelDeal">Chỉ máy trong bảng deal</button><button id="stSelNone">Bỏ chọn</button>
+    </div>
+    <div class="summary" id="stSummary"></div>
+    <p class="warnbar" id="stAgeWarn" hidden></p>
+    <div class="opts">
+      <label class="opt">Tiêu đề sticker
+        <select id="stTitle"><option>GIẢM SỐC</option><option>DEAL ĐÚNG Ý</option><option>GIÁ SỐC</option><option>GIÁ RẺ QUÁ</option><option>HOT DEAL</option></select>
+      </label>
+      <label class="opt">Thời gian áp dụng<input type="text" id="stPeriod" value="01/10 – 31/10"></label>
+      <label class="opt">Dòng phụ<input type="text" id="stSub" value="TRẢ CHẬM 0% - TRẢ TRƯỚC 0Đ"></label>
+      <label class="opt">Số sticker / tờ A4
+        <select id="stPer"><option value="6">6 (cỡ 9 cm)</option><option value="12">12 (cỡ 6,5 cm)</option></select>
+      </label>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th style="width:36px"></th><th>Máy trên bàn trải nghiệm</th><th>Trong bảng deal</th><th style="text-align:right">Giá gạch</th><th style="text-align:right">Giá bán</th><th>Ghi chú</th></tr></thead>
+      <tbody id="stBody"></tbody>
+    </table></div>
+    <details class="panel" id="stMissWrap"><summary class="status" style="cursor:pointer;font-weight:600" id="stMissSum"></summary><p class="note" id="stMiss"></p></details>
+    <div class="sticky">
+      <span class="status" id="stDlMsg"></span>
+      <span class="row"><button class="big" id="stDlBoth">Tải cả 2 siêu thị</button><button class="primary big" id="stDlBtn">Tải PDF sticker</button></span>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="t4">
+    <div class="step-h"><h2 id="t4">Xem trước sticker</h2><span class="meta" id="stPvMeta"></span></div>
+    <div class="preview" id="stPreview"></div>
+    <p class="note">Mở file PDF, chọn khổ A4, tỷ lệ 100% (Actual size), rồi cắt theo viền sticker.</p>
+  </section>
+  </div>
+
+  <div id="modePopup" class="mode">
+  <!-- BƯỚC 1 -->
+  <section class="step" aria-labelledby="s1">
+    <div class="step-h">
+      <div class="num">1</div><h2 id="s1">Bảng CTKM</h2>
+      <span class="meta" id="ctkmMeta"></span><span class="grow"></span>
+      <label class="btn" id="readImgBtn" hidden>Đọc ảnh CTKM mới
+        <input type="file" id="ctkmImg" accept="image/*">
+      </label>
+      <button id="pasteToggle">Dán bảng</button>
+      <button id="resetCtkm" hidden>Về bảng gốc</button>
+    </div>
+    <p class="warnbar" id="ctkmWarn" hidden></p>
+    <p class="status" id="ctkmStatus">Cuối tuần có ảnh CTKM mới thì bấm “Đọc ảnh CTKM mới”, kiểm lại giá rồi bấm “Dùng bảng này”.</p>
+    <div class="panel" id="pastePanel" hidden>
+      <p class="note">Dán từ Excel (mỗi dòng 1 sản phẩm): <b>Nhóm hàng · Mã SP · Tên sản phẩm · Giá niêm yết · Giá KM</b>. Thiếu cột Nhóm cũng được.</p>
+      <div class="opts">
+        <label class="opt">Tên chương trình<input type="text" id="pName" value="Giờ vàng giá sốc"></label>
+        <label class="opt">Thời gian<input type="text" id="pPeriod" value="18/12 – 20/12"></label>
+      </div>
+      <textarea id="pasteBox" placeholder="TIVI	3041094001913	TCL QD-Mini LED 4K TV 65C6KS	21,990,000	12,990,000"></textarea>
+      <div class="row"><button class="primary" id="usePaste">Dùng bảng này</button><button id="cancelPaste">Hủy</button><span class="status" id="pasteMsg"></span></div>
+    </div>
+  </section>
+
+  <!-- BƯỚC 2 -->
+  <section class="step" aria-labelledby="s2">
+    <div class="step-h">
+      <div class="num">2</div><h2 id="s2">Tồn kho trưng bày</h2>
+      <span class="meta">File AutoBI_TonKho_*.xlsx (AutoBI Kho &amp; Xuất Bán, trạng thái 3 - Trưng bày)</span>
+    </div>
+    <div class="drop" id="drop">
+      <p>Đã nạp sẵn tồn trưng bày <b>Hải Anh</b> và <b>Trực Cường</b> (09/10 17:17). Tồn thay đổi thì kéo file mới vào đây, chọn được nhiều file cùng lúc. <span id="invSrc" class="status"></span></p>
+      <label class="btn primary" style="background:var(--ink);color:var(--ink-fg);border-color:var(--ink)">Cập nhật file tồn
+        <input type="file" id="invFile" accept=".xlsx,.xls,.csv" multiple>
+      </label>
+    </div>
+    <div class="row"><span class="status" style="font-weight:600">Siêu thị:</span><div class="chips" id="storeChips"></div></div>
+  </section>
+
+  <!-- BƯỚC 3 -->
+  <section class="step" aria-labelledby="s3">
+    <div class="step-h">
+      <div class="num">3</div><h2 id="s3">Chọn mã và tải file in</h2><span class="grow"></span>
+      <button id="selOn">Chỉ mã trưng bày</button><button id="selAll">Chọn hết</button><button id="selNone">Bỏ chọn</button>
+    </div>
+    <div class="summary" id="summary"></div>
+    <div class="opts">
+      <label class="opt">Tiêu đề popup
+        <select id="titleSel"><option value="__ctkm">Theo tên CTKM</option><option>GIÁ RẺ QUÁ</option><option>GIỜ VÀNG GIÁ SỐC</option><option>GIÁ SỐC CUỐI TUẦN</option><option>MEGA SALE</option><option>DUY NHẤT</option><option>XẢ KHO</option><option>THU CŨ ĐỔI MỚI</option><option>VƯỢT TRỘI DỊCH VỤ</option><option value="__custom">Tự gõ…</option></select>
+        <input type="text" id="titleCustom" placeholder="Nhập tiêu đề" hidden>
+      </label>
+      <label class="opt">Kiểu popup
+        <select id="kind"><option value="gach">Gạch giá (giá gốc gạch + giá KM)</option><option value="giam">Giảm ngay (số tiền giảm)</option><option value="ggc">Gốc – Giảm – Còn</option><option value="ud">Ưu đãi (3 dòng chương trình)</option></select>
+      </label>
+      <label class="opt">Ngày in<input type="date" id="printDate"></label>
+      <label class="opt">Dòng phụ dưới giá<input type="text" id="subLine" value="+ TRẢ GÓP 0% LÃI SUẤT"></label>
+      <label class="opt">Góc phải trên
+        <select id="corner"><option value="pct">% giảm (vd -25%)</option><option value="none">Để trống</option></select>
+      </label>
+    </div>
+    <label class="opt" id="udWrap" hidden>Nội dung ưu đãi (mỗi dòng 1 ý, tối đa 3 dòng)
+      <textarea id="udText" style="min-height:80px">Tặng phiếu mua hàng 500.000đ
+Trả góp 0% lãi suất
+Bảo hành chính hãng</textarea>
+    </label>
+    <p class="note">Khổ popup chọn theo từng nhóm hàng ở dòng tiêu đề nhóm: <b>A5</b> 2 cái/tờ · <b>A6</b> 4 cái/tờ · <b>A7</b> 8 cái/tờ. Các khổ khác nhau in ra tờ riêng.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th style="width:36px"></th><th>Mã SP</th><th>Tên sản phẩm</th><th style="text-align:right">Niêm yết</th><th style="text-align:right">Giờ vàng</th><th>Trưng bày</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+    <div class="sticky">
+      <span class="status" id="dlMsg"></span>
+      <span class="row"><button class="big" id="dlBoth">Tải cả 2 siêu thị</button><button class="primary big" id="dlBtn">Tải PDF để in</button></span>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="s4">
+    <div class="step-h"><h2 id="s4">Xem trước tờ in</h2><span class="meta" id="pvMeta"></span></div>
+    <div class="preview" id="preview"></div>
+    <p class="note">In ra giấy màu như mọi tuần. Mở file PDF, chọn khổ A4, tỷ lệ 100% (Actual size).</p>
+  </section>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>/* qrcode-generator 1.4.4 (MIT) */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
+<script>
+(()=>{
+/* ---------- Dữ liệu gốc: CTKM Giờ vàng giá sốc 18/12–20/12/2026 (đọc từ ảnh công ty gửi; mã ERP lấy từ file KM/thống kê ngành hàng) ----------
+   Còn 7 mã dạng chữ chưa có mã ERP → không tự khớp tồn, tích tay nếu có trưng bày. */
+const DEFAULT_CTKM={name:"Giờ vàng giá sốc",period:"18/12 – 20/12",items:[
+["TIVI","3041094002167","Tivi Mini LED Samsung 4K 55 inch UA55M8XHA",16900000,12990000],
+["TIVI","3041094002206","TIVI QNED LG 55QNED70BSA",18900000,12990000],
+["TIVI","3041094001913","TCL QD-Mini LED 4K TV 65C6KS",23190000,14990000],
+["TIVI","3041094002205","TIVI QNED LG 65QNED70BSA",24400000,14990000],
+["TIVI","3041094002049","Google Tivi Sony 4K 55 inch K-55S25",21890000,15990000],
+["LOA","NM-X2000","Loa Karaoke Nanomax X-2000",14370000,8690000],
+["TỦ LẠNH / TỦ ĐÔNG","3051097001791","Tủ lạnh Samsung 256 lít RT25M4032BU/SV",9010000,6590000],
+["TỦ LẠNH / TỦ ĐÔNG","LG-LTB33BLG","Tủ lạnh LG 335 lít LTB33BLG",15390000,10290000],
+["TỦ LẠNH / TỦ ĐÔNG","3051097002196","Tủ lạnh Toshiba 409 lít GR-RT535WEA",15670000,11090000],
+["TỦ LẠNH / TỦ ĐÔNG","1751097000009","Tủ lạnh Toshiba 474 lít GR-RF611WI",17630000,14990000],
+["TỦ LẠNH / TỦ ĐÔNG","1751097000264","Tủ lạnh Samsung 655 lít RS70F65Q3TSV",22490000,15490000],
+["TỦ LẠNH / TỦ ĐÔNG","HT-HRSN9563DWGBVN","Tủ lạnh Hitachi 529 lít HRSN9563DWGBVN",19900000,16990000],
+["TỦ LẠNH / TỦ ĐÔNG","3050893000194","Tủ đông Kangaroo 327 lít KG498KX2",10190000,8190000],
+["TỦ LẠNH / TỦ ĐÔNG","SNK-TMVH358K3L","Tủ mát Sanaky 290 lít TM.VH358K3L",13150000,10090000],
+["MÁY GIẶT","HA-HWM120B2698B","Máy giặt Haier 12kg HWM120-B2698B",10290000,7790000],
+["MÁY GIẶT","1751099000178","Máy giặt LG 11kg FX1411N5S",15490000,11290000],
+["MÁY GIẶT","TS-TWT25BZP140MWV","Máy giặt Toshiba 13kg TW-T25BZP140MWV(MG)",16890000,12890000],
+["MÁY GIẶT","1751099000203","Máy giặt Electrolux 11kg EWF1143P5SC",16990000,11390000],
+["MÁY RỬA BÁT","1753859000049","Máy rửa bát Junger DWJ-143-PRO 15 bộ",21990000,14490000],
+["MÁY LỌC NƯỚC","1114171000197","Máy lọc nước RO nóng lạnh tủ đứng Hòa Phát HPN639 12 lõi",11590000,6690000],
+["MÁY LỌC NƯỚC","1114171000193","Máy lọc nước RO nóng lạnh tủ đứng Sunhouse UltraX SHA76601S 11 lõi",12790000,9190000],
+["MÁY LỌC NƯỚC","1114171000192","Máy lọc nước RO nóng nguội lạnh tủ đứng Kangaroo KG11A3 11 lõi",12990000,9290000],
+["MÁY LỌC NƯỚC","1114171000128","Máy lọc nước RO nóng lạnh tủ đứng Karofi KAD-X68 11 lõi",14990000,10990000],
+["GIA DỤNG TOSHIBA","TS-MWPMM20PBK","Lò vi sóng Toshiba MWP-MM20P(BK) 20L",1990000,1450000],
+["GIA DỤNG TOSHIBA","4844147000168","Bếp điện từ Toshiba IC-20S1PV",2290000,1590000],
+["GIA DỤNG TOSHIBA","4844158000193","Nồi cơm điện tử Toshiba RC-18DR2PV(K) 1.8L",2990000,1990000]
+].map(([g,c,n,ny,km])=>({g,c,n,ny,km}))};
+/* Bảng CTKM GVGS 04/12 – 06/12 (cũ, không dùng) */
+const OLD_CTKM_GVGS_0412={name:"Giờ vàng giá sốc",period:"04/12 – 06/12",items:[
+["TIVI","3041094002303","Google Tivi QLED TCL 55 inch 55T6D",14490000,9990000],
+["TIVI","SS-UA65U8500H","Smart Tivi Samsung 4K 65 inch UA65U8500H",16900000,11990000],
+["TIVI","3041094002206","TIVI QNED LG 55QNED70BSA",18900000,12990000],
+["TIVI","3041094002205","TIVI QNED LG 65QNED70BSA",24400000,14990000],
+["TIVI","3041094002048","Google Tivi Sony 4K 65 inch K-65S25",26990000,18990000],
+["LOA","3040880000191","Loa Karaoke Bobos BS-989",19790000,14990000],
+["TỦ LẠNH / TỦ ĐÔNG","3051097001790","Tủ lạnh Samsung RT22M4032BY/SV",8030000,5990000],
+["TỦ LẠNH / TỦ ĐÔNG","3051097002196","Tủ lạnh Toshiba GR-RT535WEA",15670000,10990000],
+["TỦ LẠNH / TỦ ĐÔNG","1751097000121","Tủ lạnh Toshiba GR-RF606WI",17490000,14990000],
+["TỦ LẠNH / TỦ ĐÔNG","1751097000264","Tủ lạnh Samsung RS70F65Q3TSV",22490000,14990000],
+["TỦ LẠNH / TỦ ĐÔNG","1751097000170","Tủ lạnh Hitachi HRSN9563DWDXVN",18900000,15990000],
+["TỦ LẠNH / TỦ ĐÔNG","LG-LFD58BLMA","Tủ lạnh LG LFD58BLMA",34390000,24990000],
+["TỦ LẠNH / TỦ ĐÔNG","3050893000066","Tủ đông Sanaky VH-4099A1",9420000,7690000],
+["TỦ LẠNH / TỦ ĐÔNG","3050893000194","Tủ đông Kangaroo KG498KX2",10190000,8190000],
+["MÁY GIẶT","1751099000206","Máy giặt Toshiba 13kg TW-T33B140UWV(MK)",14990000,9990000],
+["MÁY GIẶT","1751099000203","Máy giặt Electrolux 11kg EWF1143P5SC",16990000,11790000],
+["MÁY GIẶT","1751099000176","Máy giặt Haier 10kg HW100-BD14387GNU1",14990000,10590000],
+["MÁY GIẶT","1751099000123","Máy giặt Samsung 10kg WW10DB7U34GBSV",12990000,8790000],
+["MÁY RỬA BÁT","1753859000049","Máy rửa bát Junger DWJ-143-PRO 15 bộ",21990000,14490000],
+["MÁY LỌC NƯỚC","1114171000197","Máy lọc nước RO nóng lạnh tủ đứng Hòa Phát HPN639 12 lõi",11590000,6690000],
+["MÁY LỌC NƯỚC","1114171000193","Máy lọc nước RO nóng lạnh tủ đứng Sunhouse UltraX SHA76601S 11 lõi",12790000,9190000],
+["MÁY LỌC NƯỚC","1114171000192","Máy lọc nước RO nóng nguội lạnh tủ đứng Kangaroo KG11A3 11 lõi",12990000,9290000],
+["MÁY LỌC NƯỚC","1114171000128","Máy lọc nước RO nóng lạnh tủ đứng Karofi KAD-X68 11 lõi",14990000,10990000],
+["GIA DỤNG BLUESTONE","4840952000138","Bàn ủi khô BlueStone DIB-3726",360000,220000],
+["GIA DỤNG BLUESTONE","4840967000257","Bàn ủi hơi nước BlueStone SIB-3819",699000,490000],
+["GIA DỤNG BLUESTONE","4844159000205","Nồi cơm nắp gài BlueStone RCB-5512 1.2L",840000,590000],
+["GIA DỤNG BLUESTONE","4840965001087","Lò vi sóng BlueStone MOB-7708B 20L",1960000,1390000]
+].map(([g,c,n,ny,km])=>({g,c,n,ny,km}))};
+/* Bảng CTKM Giá sốc cuối tuần 27/11 – 30/11 (cũ, không dùng) */
+const OLD_CTKM_GSCT={name:"Giá sốc cuối tuần",period:"27/11 – 30/11",items:[
+["BÀN ỦI HƠI NƯỚC", "4844140000079", "Bàn ủi hơi nước Philips DST3030/70", 1390000, 1250000],
+["BÀN ỦI HƠI NƯỚC", "4844140000051", "Bàn ủi hơi nước cầm tay Philips STH3010", 1490000, 1230000],
+["BÀN ỦI HƠI NƯỚC", "4844140000114", "Bàn ủi hơi nước cầm tay Philips STH1000/10", 990000, 890000],
+["BẾP ĐIỆN ĐƠN", "4844147000180", "Bếp điện từ đơn Pramie PRMY-1109", 1960000, 1490000],
+["BẾP ĐIỆN ĐƠN", "4844147000168", "Bếp điện từ Toshiba IC-20S1PV", 2290000, 1880000],
+["BẾP ĐIỆN ĐƠN", "4844147000143", "Bếp điện từ Toshiba IC-20R2SV", 1690000, 1360000],
+["LÒ VI SÓNG", "4840958000510", "Lò vi sóng Toshiba MW3-MM25PE(BK)", 2690000, 2190000],
+["LÒ VI SÓNG", "4840958000498", "Lò vi sóng Electrolux EMG20K22B 20lít", 2590000, 2150000],
+["NỒI CƠM CAO TẦN", "4844157000082", "Nồi cơm cao tần Toshiba RC-15IP1UVN(K) 1.5L", 4390000, 3600000],
+["NỒI CƠM ĐIỆN TỬ", "4844158000251", "Nồi cơm điện tử Sharp KS-TH18E2O-RS 1.8L", 3290000, 2590000],
+["NỒI CƠM ĐIỆN TỬ", "4844158000191", "Nồi cơm điện tử Toshiba RC-10NMFVN(WT)", 3390000, 2940000],
+["NỒI CƠM ĐIỆN TỬ", "4844158000217", "Nồi cơm điện tử Toshiba RC-18DR4TVN(W) 1.8L", 3790000, 3390000],
+["NỒI CƠM NẮP GÀI/NẮP RỜI", "4844156000445", "Nồi cơm nắp gài Toshiba RC-10JH1TVN(N) 1L", 890000, 790000],
+["ĐÈN BÀN/ĐÈN SẠC/ĐÈN BẮT MUỖI", "1033191000012", "Đèn pin đội đầu ĐQ PFL13 R BLO", 160000, 130000],
+["ĐÈN BÀN/ĐÈN SẠC/ĐÈN BẮT MUỖI", "4842053000985", "Đèn bàn ĐQ DKL14 B", 460000, 350000],
+["ĐÈN BÀN/ĐÈN SẠC/ĐÈN BẮT MUỖI", "1033191000009", "Đèn bắt muỗi ĐQ EML05L", 540000, 420000],
+["ĐÈN BÀN/ĐÈN SẠC/ĐÈN BẮT MUỖI", "4842053000987", "Đèn bàn ĐQ DKL15", 330000, 250000],
+["Ổ CẮM ĐIỆN/VỢT MUỖI", "4844152000034", "Ổ cắm điện COMET 2USB 3 lỗ 3 chấu 3m CES5303", 280000, 210000],
+["Ổ CẮM ĐIỆN/VỢT MUỖI", "4844152000104", "Ổ cắm điện Điện Quang 3 lỗ 2m ECO ESK 2BR 32", 119000, 85000],
+["Ổ CẮM ĐIỆN/VỢT MUỖI", "1032999000784", "Vợt muỗi Sunhouse SHE-MT1702", 160000, 110000],
+["Ổ CẮM ĐIỆN/VỢT MUỖI", "4844152000054", "Vợt muỗi Sunhouse SHE-MT1695R", 130000, 90000],
+["Ổ CẮM ĐIỆN/VỢT MUỖI", "4844152000050", "Ổ cắm điện Sunhouse 3 lỗ 2.5m SHE-OC2-3R", 235000, 190000],
+["Ổ CẮM ĐIỆN/VỢT MUỖI", "4844152000029", "Vợt muỗi Điện Quang ĐQ EMR02 WR", 150000, 110000],
+["Ổ CẮM ĐIỆN/VỢT MUỖI", "4844152000046", "Ổ cắm điện Điện Quang 6 lỗ 5m ECO ĐQ ESK 5WR 6ECO", 200000, 160000],
+["SẤY TÓC", "4840967000217", "Máy sấy tóc Showsee AP16-W", 1190000, 950000],
+["SẤY TÓC", "4840967000002", "Máy sấy tóc Philips HP8108", 380000, 290000],
+["SẤY TÓC", "4840967000208", "Máy sấy tóc Philips BHD500/00", 1440000, 1190000],
+["SẤY TÓC", "4840967000213", "Máy sấy tóc Showsee A18-GY", 1790000, 1290000],
+["SẤY TÓC", "4840967000233", "Máy sấy tóc Showsee A15-V", 990000, 790000],
+["SẤY TÓC", "4840967000144", "Máy sấy tóc Bluestone HDB-1827", 350000, 250000],
+["SẤY TÓC", "4840967000249", "Máy sấy tóc Rapido RHD-1400LM Đỏ", 790000, 460000],
+["SẤY TÓC", "4840967000210", "Máy sấy tóc Showsee A1-W", 390000, 299000],
+["SẤY TÓC", "4840967000266", "Máy sấy tóc Sunhouse SHD2333", 780000, 550000],
+["SẤY TÓC", "4840967000211", "Máy sấy tóc Showsee A5-G", 550000, 500000],
+["SẤY TÓC", "4840967000209", "Máy sấy tóc Philips BHD510/00", 1710000, 1290000],
+["SẤY TÓC", "4845000000425", "Máy sấy tóc Flyco FH6370VN Trắng", 1490000, 720000],
+["PHỤ KIỆN - CAMERA IP NGOÀI TRỜI", "0164219000069", "Camera IP 360 Độ 2MP TIANDY TC-H322N Trắng", 550000, 480000],
+["PHỤ KIỆN - CAMERA IP NGOÀI TRỜI", "0166479000028", "Camera IP 360 Độ 3MP Dahua DH-H3I Trắng", 690000, 480000],
+["PHỤ KIỆN - CAMERA IP NGOÀI TRỜI", "0166479000005", "Camera IP 360 Độ 3MP EZVIZ TY1 Trắng", 750000, 560000],
+["PHỤ KIỆN - CAMERA IP NGOÀI TRỜI", "0164219000055", "Camera IP Ngoài Trời 360 Độ 2MP Tp-link Tapo C500 Trắng", 1000000, 780000],
+["PHỤ KIỆN - CAMERA IP NGOÀI TRỜI", "0164219000091", "Camera IP Ngoài Trời 360 Độ 3MP Ezviz H8C Pro Trắng", 1500000, 990000],
+["PHỤ KIỆN - CAMERA IP TRONG NHÀ", "0166479000003", "Camera IP 360 Độ 2MP TP-Link Tapo C200C Trắng", 590000, 500000],
+["PHỤ KIỆN - CAMERA IP TRONG NHÀ", "0164219000082", "Camera IP 360 Độ 3MP IMOU TA32CP-L Trắng", 750000, 540000],
+["PHỤ KIỆN - CAMERA IP TRONG NHÀ", "0164219000017", "Camera IP 360 độ 3MP TP-Link Tapo C210 Trắng", 750000, 530000],
+["PHỤ KIỆN - LOA VI TÍNH", "7641351000243", "Loa vi tính 2.1 Enkor S2880 Đen", 1600000, 1300000],
+["PHỤ KIỆN - TAI NGHE BLUETOOTH", "0164540000292", "Tai nghe Bluetooth TWS OPPO ENCO Buds 3 ETEG1 Trắng", 890000, 750000]
+].map(([g,c,n,ny,km])=>({g,c,n,ny,km}))};
+/* Bảng CTKM GVGS 09/10 – 11/10 (cũ, không dùng) */
+const OLD_CTKM_GVGS={name:"Giờ vàng giá sốc",period:"09/10 – 11/10",items:[
+["TIVI","3041094001913","TCL QD-Mini LED 4K TV 65C6KS",21990000,12990000],
+["TIVI","3041094002049","Tivi LED Sony K-55S25 (BRAVIA 2 II)",20590000,13990000],
+["TIVI","3041094002166","Tivi Mini LED Samsung UA65M8XHA",21900000,14990000],
+["TIVI","3041094002206","TIVI QNED LG 55QNED70BSA",18900000,13390000],
+["LOA","3040880000234","Loa Karaoke Dalton PartyPro 215",18700000,13990000],
+["LOA","3040880000094","Loa Karaoke Dalton TS-12G450X",9090000,6990000],
+["TỦ LẠNH / TỦ ĐÔNG","1751097000103","Tủ lạnh Toshiba GR-RS910WI-PMV(06)-MG",23510000,16590000],
+["TỦ LẠNH / TỦ ĐÔNG","3051097001790","Tủ lạnh Samsung RT22M4032BY/SV",8030000,5990000],
+["TỦ LẠNH / TỦ ĐÔNG","3050894000044","Tủ Mát Sanaky TM.VH 308KL",11480000,8990000],
+["TỦ LẠNH / TỦ ĐÔNG","3050893000194","Tủ đông Kangaroo KG498KX2",10190000,7990000],
+["TỦ LẠNH / TỦ ĐÔNG","1751097000108","Tủ lạnh AQUA AQR-MA600XA(WGL)U1",24590000,19790000],
+["TỦ LẠNH / TỦ ĐÔNG","1751097000214","Tủ lạnh Haier HM610AGBVNU1",23190000,19490000],
+["TỦ LẠNH / TỦ ĐÔNG","1751097000158","Tủ lạnh LG F50BG",18990000,15990000],
+["TỦ LẠNH / TỦ ĐÔNG","1751097000170","Tủ lạnh Hitachi HRSN9563DWDXVN",18900000,16190000],
+["TỦ LẠNH / TỦ ĐÔNG","1751097000240","Tủ lạnh Toshiba GR-RS601WE-PMV(06)-MG",13790000,11990000],
+["MÁY GIẶT","1751099000218","Máy giặt Electrolux 11kg EWF1124D3EC",15490000,9990000],
+["MÁY GIẶT","1751099000224","Máy giặt Toshiba TW-T33B130UWV(MK)",13890000,9590000],
+["MÁY GIẶT","1751099000141","Máy giặt Haier HW110-BD14387GNU1",16790000,11790000],
+["MÁY GIẶT","1751099000211","Máy giặt Samsung WA40F12E4LSV",9390000,7190000],
+["MÁY LỌC NƯỚC","1114171000197","Máy lọc nước RO nóng lạnh tủ đứng Hòa Phát HPN639 12 lõi",11590000,6290000],
+["MÁY LỌC NƯỚC","1114171000243","Máy lọc nước RO nóng nguội lạnh tủ đứng Kangaroo KG12S2H4 12 lõi",10990000,7490000],
+["MÁY LỌC NƯỚC","1114171000193","Máy lọc nước RO nóng lạnh tủ đứng Sunhouse UltraX SHA76601S 11 lõi",12590000,8990000],
+["MÁY LỌC NƯỚC","1114171000128","Máy lọc nước RO nóng lạnh tủ đứng Karofi KAD-X68 11 lõi",14990000,10990000],
+["NỒI CƠM - LÒ VI SÓNG - BẾP TỪ","4840958000510","Lò vi sóng Toshiba MW3-MM25PE(BK)",2690000,1590000],
+["NỒI CƠM - LÒ VI SÓNG - BẾP TỪ","4844147000169","Bếp điện từ Toshiba IC-20S4PV",2290000,1390000],
+["NỒI CƠM - LÒ VI SÓNG - BẾP TỪ","4844158000193","Nồi cơm điện tử Toshiba RC-18DR2PV(K) 1.8L",2990000,1890000],
+["NỒI CƠM - LÒ VI SÓNG - BẾP TỪ","4844157000055","Nồi cơm cao tần Toshiba RC-10IP1PV 1L",4190000,2790000],
+["QUẠT TRẦN","1214459000135","Quạt trần Sunhouse Apex APF7676W",4860000,2490000],
+["QUẠT TRẦN","1214459000167","Quạt trần KDK 5 cánh T60DW(GY)",8950000,5490000],
+["QUẠT TRẦN","1214459000118","Quạt trần AC ACF01A563",1570000,990000],
+["QUẠT TRẦN","1214459000098","Quạt trần Panasonic F-48CZL (F-48CZLTBSVV)",4990000,3290000]
+].map(([g,c,n,ny,km])=>({g,c,n,ny,km}))};
+
+/* Tồn trưng bày nạp sẵn Hải Anh + Trực Cường (AutoBI_TonKho 09/10/2026 17:17) — mã SP: [số lượng, tuổi tồn lâu nhất] */
+const SAMPLE_INV={label:"Tồn nạp sẵn lúc 09/10/2026 17:17",stores:{"Hải Anh":{"131491004435":[1,176],"131491004472":[1,601],"131491004494":[1,564],"131491004501":[1,576],"131491004541":[1,541],"131491004629":[1,406],"131491004673":[1,392],"131491004740":[1,445],"131491004752":[1,439],"131491004756":[1,418],"131491004765":[1,411],"131491004789":[1,393],"131491004829":[1,333],"131491004848":[1,384],"131491004852":[1,384],"131491004860":[1,363],"131491004868":[1,352],"131491004872":[1,354],"131491004941":[1,310],"131491004954":[1,286],"131491004965":[1,291],"131491004968":[1,291],"131491005004":[1,283],"131491005017":[1,273],"131491005028":[1,267],"131491005031":[1,254],"131491005112":[1,223],"131491005116":[1,210],"131491005150":[1,205],"131491005167":[1,199],"131491005173":[1,209],"131491005180":[1,189],"131491005201":[1,190],"131491005214":[1,99],"131491005220":[1,175],"131491005224":[1,175],"131491005237":[1,160],"131491005243":[1,135],"131491005258":[1,140],"131491005274":[1,134],"131491005281":[1,102],"131491005295":[1,109],"131491005306":[1,112],"131491005319":[1,107],"131491005327":[1,107],"131491005385":[1,67],"131491005475":[1,46],"131491005479":[1,44],"131491005487":[1,49],"131491005506":[1,43],"131491005540":[1,23],"131491005547":[1,14],"131491005553":[1,20],"131491005558":[1,9],"164540000292":[1,168],"170851000239":[1,0],"232391002573":[1,512],"232391002671":[1,473],"232391003039":[1,8],"234125000051":[1,927],"1032999000762":[1,0],"1032999000784":[1,0],"1033185000019":[1,0],"1033185000020":[1,0],"1033185000106":[1,0],"1033185000111":[1,0],"1033185000118":[1,0],"1033191000001":[1,0],"1033191000002":[1,0],"1033191000003":[1,0],"1033191000009":[1,0],"1033191000010":[1,0],"1033191000011":[1,0],"1033191000012":[1,0],"1033191000013":[1,0],"1033262000055":[1,0],"1033265000818":[1,0],"1033265000943":[1,0],"1033265001101":[1,0],"1033265001109":[1,0],"1033265001119":[1,0],"1033265001120":[1,0],"1033265001122":[1,0],"1033265001132":[1,0],"1033265001133":[1,0],"1033265001135":[1,0],"1033265001149":[1,0],"1033265001150":[1,0],"1033265001156":[1,0],"1033265001157":[1,0],"1113219000060":[1,2506],"1114150000001":[1,862],"1114150000002":[1,862],"1114150000037":[1,490],"1114169000116":[1,0],"1114169000117":[1,0],"1114169000118":[1,0],"1114169000146":[1,0],"1114169000147":[1,0],"1114169000148":[1,0],"1114169000181":[1,0],"1114169000182":[1,0],"1114169000183":[1,0],"1114169000200":[1,0],"1114169000201":[1,0],"1114169000202":[1,0],"1114169000238":[1,0],"1114169000239":[1,0],"1114171000137":[1,1102],"1114171000152":[1,0],"1114171000162":[1,893],"1114171000177":[1,472],"1114171000179":[1,776],"1114171000190":[1,522],"1114171000191":[1,538],"1114171000192":[1,538],"1114171000197":[1,497],"1114171000198":[1,477],"1114171000223":[1,252],"1114171000226":[1,146],"1114171000242":[1,171],"1114171000243":[1,179],"1114172000014":[1,2226],"1114172000015":[1,2226],"1114172000070":[1,667],"1114172000084":[1,561],"1114172000095":[1,326],"1114280000015":[1,0],"1114280000018":[1,0],"1114280000032":[1,0],"1114280000033":[1,0],"1114280000035":[1,0],"1114280000036":[1,0],"1114280000040":[1,0],"1114280000041":[1,0],"1114280000045":[1,0],"1114280000046":[1,0],"1114280000047":[1,0],"1114280000048":[1,0],"1114280000057":[1,0],"1114280000063":[1,0],"1114280000064":[1,0],"1114280000065":[1,0],"1114280000071":[1,0],"1114280000075":[1,109],"1114280000104":[1,0],"1114280000107":[1,0],"1210955000191":[1,1469],"1210955000255":[1,414],"1210955000256":[1,681],"1210955000271":[1,878],"1210955000293":[1,477],"1210955000307":[1,443],"1210955000308":[1,177],"1210955000309":[1,416],"1213779000338":[1,854],"1213779000343":[1,797],"1213779000347":[1,797],"1213779000374":[1,833],"1213779000412":[1,501],"1213779000414":[1,452],"1213779000416":[1,452],"1213779000419":[1,506],"1213779000421":[1,60],"1213779000441":[1,386],"1213779000443":[1,118],"1214144000013":[1,835],"1214144000017":[1,834],"1214144000026":[1,436],"1214144000029":[1,100],"1214144000030":[1,344],"1214144000031":[1,394],"1214144000033":[1,71],"1214144000035":[1,99],"1750893000018":[1,480],"1750893000057":[1,240],"1750911000006":[1,0],"1750911000010":[1,0],"1750911000012":[1,0],"1750911000016":[1,0],"1751097000009":[1,910],"1751097000020":[1,595],"1751097000035":[1,709],"1751097000042":[1,709],"1751097000045":[1,806],"1751097000047":[1,697],"1751097000099":[1,547],"1751097000102":[1,502],"1751097000103":[1,336],"1751097000115":[1,30],"1751097000121":[1,310],"1751097000147":[1,170],"1751097000149":[1,149],"1751097000158":[1,289],"1751097000160":[1,283],"1751097000161":[1,205],"1751097000169":[1,258],"1751097000170":[1,242],"1751097000187":[1,192],"1751097000192":[1,202],"1751097000194":[1,133],"1751097000212":[1,9],"1751097000240":[1,23],"1751097000264":[1,567],"1751098000247":[1,0],"1751098000249":[1,0],"1751098000331":[1,0],"1751098000332":[1,0],"1751098000333":[1,0],"1751099000003":[1,359],"1751099000014":[1,254],"1751099000020":[1,741],"1751099000040":[1,597],"1751099000048":[1,188],"1751099000060":[1,751],"1751099000079":[1,630],"1751099000080":[1,630],"1751099000104":[1,581],"1751099000110":[1,573],"1751099000116":[1,524],"1751099000123":[1,520],"1751099000124":[1,498],"1751099000136":[1,501],"1751099000149":[1,254],"1751099000150":[1,461],"1751099000163":[1,413],"1751099000165":[1,371],"1751099000166":[1,345],"1751099000168":[1,354],"1751099000172":[1,379],"1751099000174":[1,241],"1751099000176":[1,391],"1751099000177":[1,322],"1751099000178":[1,306],"1751099000184":[1,221],"1751099000185":[1,330],"1751099000187":[1,308],"1751099000190":[1,306],"1751099000198":[1,219],"1751099000199":[1,272],"1751099000200":[1,188],"1751099000203":[1,92],"1751099000210":[1,142],"1751099000212":[1,135],"1751099000213":[1,165],"1751099000214":[1,146],"1751099000218":[1,104],"1751099000228":[1,50],"1751099000234":[1,73],"1751099000235":[1,20],"1751099000236":[1,106],"1751099000237":[1,106],"1751099000239":[1,79],"1751099000261":[1,62],"1752959000001":[1,0],"1752959000002":[1,0],"1752959000009":[1,0],"1752959000026":[1,0],"1752959000027":[1,0],"1752959000028":[1,0],"1752959000029":[1,0],"1752959000042":[1,0],"1752959000043":[1,0],"1752959000051":[1,0],"1752959000059":[1,0],"1752959000060":[1,0],"1752959000061":[1,0],"1752959000062":[1,0],"1752959000064":[1,0],"1752959000065":[1,0],"1752959000066":[1,0],"1752959000071":[1,0],"1752959000075":[1,0],"1752959000089":[1,0],"1752959000096":[1,0],"1752959000098":[1,0],"1752959000108":[1,0],"1752959000112":[1,0],"1752959000113":[1,0],"1752959000129":[1,0],"1752959000144":[1,0],"1752959000145":[1,0],"1752959000157":[1,0],"1752959000161":[1,0],"1752959000162":[1,0],"1752959000163":[1,0],"1752959000164":[1,0],"1752959000173":[1,0],"1752959000184":[1,0],"1752959000190":[1,0],"1752959000192":[1,0],"1752959000193":[1,0],"1752959000197":[1,0],"1752959000200":[1,0],"1752959000201":[1,0],"1752959000208":[1,0],"1752959000212":[1,0],"1752959000213":[1,0],"1752959000216":[1,0],"1752959000232":[1,0],"1752959000233":[1,0],"1752959000234":[1,0],"1752959000236":[1,0],"1752959000237":[1,0],"1752959000238":[1,0],"1752959000239":[1,0],"1752959000240":[1,0],"1752959000268":[1,0],"1752959000269":[1,0],"1752959000273":[1,0],"1752959000274":[1,0],"1752959000275":[1,0],"1752959000284":[1,0],"1752959000285":[1,0],"1752959000288":[1,0],"1752959000293":[1,0],"1753659000012":[1,653],"1753659000013":[1,632],"1753659000027":[1,151],"1753859000049":[1,9],"2003122914200":[1,0],"2003122914300":[1,0],"2003122914600":[1,0],"2003122914700":[1,0],"2701122010000":[1,0],"2702122028000":[1,0],"2702122028100":[1,0],"2718018002200":[1,0],"2718018002300":[1,0],"2718018002400":[1,0],"2727122808300":[1,0],"2727122833300":[1,0],"3040875000092":[1,1040],"3040875000388":[1,107],"3040875000396":[1,384],"3040875000398":[1,384],"3040875000413":[1,13],"3040880000074":[1,2190],"3040880000093":[1,2204],"3040880000094":[1,2213],"3040880000124":[1,1572],"3040880000136":[1,1323],"3040880000147":[1,1159],"3040880000152":[1,809],"3040880000166":[1,581],"3040880000175":[1,630],"3040880000176":[1,564],"3040880000189":[1,303],"3040880000192":[1,146],"3040880000233":[1,101],"3040880000244":[1,14],"3040880000252":[1,14],"3040880000268":[1,14],"3041094001422":[1,1569],"3041094001502":[1,941],"3041094001840":[1,871],"3041094001858":[1,483],"3041094001863":[1,736],"3041094001913":[1,559],"3041094001918":[1,264],"3041094001942":[1,538],"3041094001943":[1,538],"3041094001955":[1,277],"3041094001966":[1,428],"3041094001980":[1,512],"3041094001986":[1,517],"3041094002034":[1,445],"3041094002048":[1,55],"3041094002049":[1,468],"3041094002053":[1,465],"3041094002054":[1,465],"3041094002055":[1,465],"3041094002064":[1,389],"3041094002065":[1,382],"3041094002066":[1,434],"3041094002067":[1,434],"3041094002082":[1,386],"3041094002083":[1,386],"3041094002092":[1,365],"3041094002093":[1,368],"3041094002146":[1,167],"3041094002159":[1,43],"3041094002161":[1,169],"3041094002162":[1,147],"3041094002163":[1,121],"3041094002165":[1,151],"3041094002166":[1,165],"3041094002167":[1,174],"3041094002205":[1,178],"3041094002206":[1,135],"3041094002208":[1,173],"3041094002213":[1,173],"3041094002215":[1,79],"3041094002225":[1,163],"3041094002235":[1,121],"3041094002236":[1,72],"3041094002243":[1,169],"3041094002244":[1,167],"3041094002245":[1,169],"3041094002287":[1,111],"3041094002289":[1,114],"3051097001652":[1,2638],"3051097001790":[1,2282],"3051097001791":[1,1197],"3051097001918":[1,87],"3051097002121":[1,1294],"3051097002132":[1,1233],"3051097002133":[1,1240],"3051097002193":[1,928],"3051097002195":[1,409],"3051097002196":[1,910],"3051097002209":[1,562],"3051097002210":[1,84],"3051099001546":[1,1316],"3051099001612":[1,1049],"3051099001636":[1,1087],"3051099001641":[1,778],"3052959000235":[1,0],"3052959000236":[1,0],"3052959000238":[1,0],"3052959000334":[1,0],"3052959000342":[2,0],"3052959000352":[1,0],"3052959000357":[1,0],"3052959000401":[1,1989],"3052959000418":[1,1926],"3052959000431":[1,0],"3052959000435":[1,0],"3052959000440":[1,1809],"3052959000492":[1,0],"3052959000523":[1,0],"3052959000579":[1,0],"3052959000586":[1,0],"3052959000602":[1,0],"3052959000603":[1,0],"4840951000164":[1,0],"4840951000173":[1,0],"4840951000178":[1,0],"4840951000184":[1,0],"4840952000116":[1,0],"4840952000117":[1,0],"4840952000118":[1,0],"4840952000134":[1,0],"4840952000142":[1,0],"4840954000645":[1,834],"4840954000647":[1,835],"4840954000667":[1,1494],"4840954000677":[1,1494],"4840956000353":[1,1166],"4840956000354":[1,1166],"4840956000365":[1,924],"4840956000370":[1,868],"4840956000371":[1,833],"4840956000372":[1,851],"4840956000380":[1,851],"4840956000382":[1,108],"4840956000386":[1,853],"4840956000400":[1,420],"4840956000404":[1,135],"4840956000405":[1,422],"4840956000413":[1,345],"4840957000176":[1,506],"4840957000177":[1,506],"4840957000186":[1,1429],"4840957000202":[1,982],"4840957000203":[1,981],"4840957000205":[1,982],"4840957000207":[1,962],"4840957000208":[1,963],"4840958000102":[1,1808],"4840958000325":[1,833],"4840958000357":[1,850],"4840958000403":[1,865],"4840958000497":[1,1332],"4840958000498":[1,1330],"4840958000499":[1,1330],"4840958000500":[1,1330],"4840958000501":[1,1325],"4840958000506":[1,1231],"4840958000510":[1,895],"4840958000513":[1,469],"4840958000517":[1,449],"4840958000518":[1,254],"4840958000520":[1,850],"4840958000528":[1,862],"4840958000537":[1,846],"4840958000544":[1,449],"4840958000547":[1,476],"4840958000549":[1,476],"4840958000556":[1,286],"4840958000558":[1,135],"4840965000714":[1,833],"4840965000878":[1,834],"4840965000879":[1,834],"4840967000002":[1,0],"4840967000030":[1,0],"4840967000072":[1,0],"4840967000075":[1,0],"4840967000125":[1,0],"4840967000144":[1,0],"4840967000145":[1,0],"4840967000155":[1,0],"4840967000207":[1,0],"4840967000208":[1,0],"4840967000209":[1,0],"4840967000210":[1,0],"4840967000211":[1,0],"4840967000212":[1,0],"4840967000213":[1,0],"4840967000217":[1,0],"4840967000249":[1,0],"4840967000254":[1,0],"4840967000266":[1,0],"4842053000001":[1,0],"4842053000279":[1,0],"4842053000280":[1,0],"4842053000281":[1,0],"4842053000287":[1,0],"4842053000288":[1,0],"4842053000289":[1,0],"4842053000985":[1,0],"4842053001411":[1,127],"4842053001413":[1,169],"4843639000132":[1,834],"4843639000146":[1,378],"4843639000154":[1,827],"4843639000168":[1,821],"4843639000181":[1,833],"4843639000222":[1,139],"4843639000229":[1,508],"4843639000241":[1,385],"4843639000245":[1,218],"4843639000249":[1,57],"4843639000252":[1,401],"4843639000265":[1,353],"4843639000266":[1,363],"4843639000268":[1,354],"4843639000270":[1,374],"4843639000272":[1,294],"4843639000273":[1,294],"4843639000276":[1,377],"4843639000277":[1,354],"4843639000288":[1,332],"4843639000349":[1,60],"4843639000358":[1,60],"4843639000359":[1,60],"4843799000174":[1,728],"4843799000180":[1,739],"4843799000280":[1,1555],"4843799000307":[1,1276],"4843799000336":[1,594],"4843799000337":[1,945],"4843799000342":[1,945],"4843799000345":[1,860],"4843799000346":[1,594],"4843799000347":[1,941],"4843799000348":[1,898],"4843799000357":[1,588],"4843799000359":[1,594],"4843799000361":[1,566],"4843799000362":[1,548],"4843799000380":[1,186],"4843799000383":[1,184],"4844099000155":[1,1143],"4844099000156":[1,1275],"4844099000171":[1,1240],"4844099000195":[1,557],"4844099000233":[1,1311],"4844099000239":[1,557],"4844099000241":[1,1579],"4844099000242":[1,1196],"4844099000254":[1,827],"4844099000255":[1,739],"4844099000257":[1,721],"4844099000276":[1,517],"4844099000278":[1,741],"4844099000280":[1,687],"4844099000281":[1,549],"4844099000283":[1,683],"4844099000284":[1,330],"4844099000286":[1,490],"4844099000289":[1,492],"4844099000319":[1,335],"4844099000328":[1,293],"4844099000329":[1,293],"4844099000338":[1,291],"4844099000339":[1,291],"4844099000341":[2,288],"4844099000347":[1,191],"4844099000348":[1,191],"4844099000365":[1,77],"4844099000375":[1,62],"4844099000383":[2,13],"4844099000384":[1,14],"4844139000003":[1,0],"4844139000034":[1,0],"4844139000048":[1,0],"4844140000001":[1,0],"4844140000045":[1,0],"4844140000051":[1,0],"4844140000069":[1,0],"4844140000079":[1,0],"4844140000106":[1,0],"4844140000107":[1,0],"4844140000108":[1,0],"4844140000114":[1,0],"4844140000115":[1,0],"4844140000130":[1,0],"4844140000133":[1,0],"4844140000163":[1,0],"4844142000026":[1,0],"4844142000042":[1,0],"4844142000043":[1,0],"4844142000044":[1,0],"4844142000118":[1,0],"4844142000155":[1,0],"4844142000202":[1,0],"4844142000203":[1,0],"4844142000211":[1,0],"4844142000214":[1,0],"4844142000221":[1,0],"4844142000223":[1,0],"4844142000224":[1,0],"4844142000226":[1,0],"4844142000227":[1,0],"4844142000229":[1,0],"4844142000232":[1,0],"4844142000233":[1,0],"4844142000235":[1,0],"4844142000236":[1,0],"4844142000239":[1,0],"4844142000242":[1,0],"4844142000243":[1,0],"4844142000245":[1,0],"4844142000246":[1,0],"4844142000257":[1,0],"4844142000269":[1,0],"4844142000270":[1,0],"4844142000271":[1,0],"4844142000272":[1,0],"4844142000273":[1,0],"4844142000282":[1,0],"4844142000303":[1,0],"4844142000308":[1,0],"4844143000024":[1,1080],"4844143000032":[1,420],"4844143000033":[1,420],"4844143000061":[1,101],"4844145000023":[1,1467],"4844145000024":[1,703],"4844145000026":[1,833],"4844145000028":[1,836],"4844145000029":[1,834],"4844145000030":[1,836],"4844146000079":[1,564],"4844146000093":[1,858],"4844146000094":[1,1281],"4844146000097":[1,833],"4844146000109":[1,552],"4844146000110":[1,546],"4844146000111":[1,426],"4844146000112":[1,728],"4844146000113":[1,504],"4844146000114":[1,473],"4844146000115":[1,426],"4844146000116":[1,517],"4844146000117":[1,424],"4844146000118":[1,461],"4844146000119":[1,461],"4844146000120":[1,461],"4844146000121":[1,391],"4844146000122":[1,389],"4844146000124":[1,466],"4844147000101":[1,1122],"4844147000118":[1,1196],"4844147000119":[1,1457],"4844147000120":[1,1464],"4844147000131":[1,1277],"4844147000136":[1,1040],"4844147000139":[1,1147],"4844147000143":[1,954],"4844147000168":[1,833],"4844147000169":[1,834],"4844147000176":[1,858],"4844147000179":[1,640],"4844147000180":[1,682],"4844147000183":[1,426],"4844147000184":[1,568],"4844147000198":[1,133],"4844147000211":[1,277],"4844147000212":[1,269],"4844147000236":[1,106],"4844147000237":[1,106],"4844147000240":[1,60],"4844147000243":[1,25],"4844147000244":[1,25],"4844147000248":[1,17],"4844149000040":[1,1075],"4844149000041":[1,1469],"4844149000047":[1,589],"4844149000050":[1,834],"4844149000051":[1,881],"4844149000052":[1,864],"4844149000061":[1,385],"4844150000031":[1,1761],"4844150000032":[1,1761],"4844150000047":[1,440],"4844151000172":[1,1469],"4844151000173":[1,1459],"4844151000175":[1,1462],"4844151000176":[1,597],"4844151000177":[1,1459],"4844151000179":[1,1462],"4844151000180":[1,1459],"4844151000217":[1,860],"4844151000220":[1,428],"4844151000238":[1,851],"4844151000245":[1,848],"4844151000257":[1,424],"4844151000263":[1,428],"4844151000315":[1,115],"4844151000316":[1,52],"4844151000317":[1,52],"4844151000343":[1,277],"4844151000344":[1,164],"4844152000002":[1,0],"4844152000029":[1,0],"4844152000034":[1,0],"4844152000035":[1,0],"4844152000042":[1,0],"4844152000045":[1,0],"4844152000046":[1,0],"4844152000050":[1,0],"4844152000054":[1,0],"4844153000206":[1,1647],"4844153000222":[1,1482],"4844153000224":[1,1466],"4844153000238":[1,450],"4844153000240":[1,480],"4844153000250":[1,476],"4844153000296":[1,836],"4844153000297":[1,834],"4844153000298":[1,836],"4844153000301":[1,834],"4844153000302":[1,895],"4844153000303":[1,833],"4844153000304":[1,836],"4844153000315":[1,837],"4844153000325":[1,834],"4844153000326":[1,834],"4844153000328":[1,837],"4844153000340":[1,409],"4844153000341":[1,471],"4844153000342":[1,539],"4844153000346":[1,420],"4844153000347":[1,479],"4844153000348":[1,372],"4844153000350":[1,455],"4844153000352":[1,399],"4844153000356":[1,462],"4844153000362":[1,333],"4844153000366":[1,275],"4844153000389":[1,269],"4844153000393":[1,193],"4844153000394":[1,193],"4844153000395":[1,132],"4844153000396":[1,158],"4844153000397":[1,158],"4844154000179":[1,1243],"4844154000183":[1,1177],"4844154000191":[1,1334],"4844154000277":[1,318],"4844154000278":[1,478],"4844154000279":[1,476],"4844154000280":[1,480],"4844154000281":[1,473],"4844154000283":[1,480],"4844154000294":[1,482],"4844154000296":[1,837],"4844154000305":[1,853],"4844154000313":[1,847],"4844154000347":[1,419],"4844154000376":[1,345],"4844154000377":[1,139],"4844154000390":[1,160],"4844154000417":[1,221],"4844154000429":[1,167],"4844155000095":[1,1081],"4844155000096":[1,1091],"4844155000126":[1,136],"4844155000128":[1,833],"4844155000137":[1,135],"4844155000160":[1,465],"4844155000178":[1,200],"4844155000179":[1,86],"4844155000199":[1,167],"4844155000208":[1,197],"4844155000212":[1,133],"4844155000221":[1,179],"4844155000227":[1,44],"4844155000230":[1,17],"4844156000267":[1,1871],"4844156000285":[1,417],"4844156000287":[1,749],"4844156000288":[1,1582],"4844156000314":[1,1114],"4844156000315":[1,1420],"4844156000316":[1,1422],"4844156000319":[1,1422],"4844156000320":[1,1422],"4844156000328":[1,1490],"4844156000329":[1,1114],"4844156000330":[1,1469],"4844156000332":[1,1066],"4844156000336":[1,1472],"4844156000337":[1,1106],"4844156000338":[1,1490],"4844156000358":[1,1298],"4844156000367":[1,1277],"4844156000368":[1,1276],"4844156000384":[1,1201],"4844156000386":[1,1278],"4844156000388":[1,1277],"4844156000389":[1,1276],"4844156000390":[1,1278],"4844156000391":[1,1278],"4844156000394":[1,1276],"4844156000395":[1,1276],"4844156000408":[1,1276],"4844156000421":[1,1276],"4844156000422":[1,1278],"4844156000426":[1,1114],"4844156000427":[1,1155],"4844156000428":[1,1114],"4844156000431":[1,417],"4844156000432":[1,842],"4844156000433":[1,714],"4844156000437":[1,588],"4844156000438":[1,669],"4844156000439":[1,422],"4844156000441":[1,651],"4844156000445":[1,560],"4844156000446":[1,546],"4844156000447":[1,518],"4844156000448":[2,483],"4844156000451":[1,417],"4844156000452":[1,479],"4844156000457":[1,298],"4844156000462":[1,354],"4844156000463":[1,8],"4844156000464":[1,130],"4844156000465":[1,253],"4844157000052":[1,557],"4844157000056":[1,1276],"4844157000057":[1,1276],"4844157000062":[1,1276],"4844157000072":[1,469],"4844157000074":[1,422],"4844157000075":[1,510],"4844157000082":[1,415],"4844157000086":[1,139],"4844157000096":[1,273],"4844158000112":[1,1589],"4844158000113":[1,417],"4844158000138":[1,1451],"4844158000142":[1,863],"4844158000145":[1,1212],"4844158000151":[1,1281],"4844158000191":[1,1276],"4844158000192":[1,1276],"4844158000193":[1,1276],"4844158000194":[1,1276],"4844158000201":[1,1239],"4844158000203":[1,284],"4844158000206":[1,673],"4844158000207":[1,897],"4844158000208":[1,1084],"4844158000209":[1,714],"4844158000210":[1,837],"4844158000211":[1,669],"4844158000212":[1,420],"4844158000216":[1,417],"4844158000217":[1,692],"4844158000219":[1,422],"4844158000220":[1,417],"4844158000221":[1,417],"4844158000227":[1,381],"4844158000229":[1,381],"4844158000231":[1,381],"4844158000251":[1,391],"4844158000253":[1,219],"4844158000278":[1,174],"4844159000095":[1,627],"4844159000100":[1,422],"4844159000101":[1,935],"4844159000102":[1,867],"4844159000105":[1,833],"4844159000127":[1,843],"4844159000128":[1,836],"4844159000129":[1,841],"4844159000137":[1,457],"4844159000140":[1,455],"4844159000155":[1,479],"4844159000205":[1,206],"4844159000206":[1,206],"4844159000207":[1,206],"4844160000041":[1,1589],"4844160000042":[1,1509],"4844160000044":[1,911],"4844160000051":[1,539],"4844160000065":[1,836],"4844160000066":[1,836],"4844160000067":[1,839],"4844160000068":[1,839],"4844160000080":[1,447],"4844160000083":[1,294],"4844160000088":[1,206],"4844160000089":[1,206],"4844160000100":[1,102],"4844161000053":[1,704],"4844161000055":[1,835],"4844161000057":[1,578],"4844161000063":[1,206],"4844161000064":[1,197],"4844262000039":[1,0],"4844439000123":[1,129],"4844439000156":[1,104],"4844439000161":[1,113],"4844439000165":[1,155],"4844439000167":[1,177],"4844439000171":[1,111],"4844439000196":[1,21],"4844439000213":[1,15],"4844660000015":[1,805],"4844660000024":[1,836],"4844660000026":[1,836],"4844660000031":[1,206],"4844660000032":[1,197],"4844743000007":[1,718],"4844743000020":[1,720],"4844743000025":[1,943],"4844743000027":[1,188],"4844743000030":[1,718],"4844743000031":[1,727],"4844743000032":[1,350],"4844743000037":[1,368],"4844743000046":[1,337],"4844743000047":[1,378],"4844743000048":[1,378],"4844743000049":[1,378],"4844743000050":[1,316],"4844743000051":[1,368],"4844743000052":[1,316],"4845000000425":[1,0],"4845000000426":[1,0],"4846000000017":[1,1166],"4846000000018":[1,1236],"4846000000019":[1,307],"4846000000020":[1,505],"4846000000021":[1,476],"4846000000026":[1,853],"4846000000034":[1,392],"4846000000048":[1,836],"4846000000056":[1,834],"4846000000063":[1,442],"4846000000064":[1,479],"4846000000067":[1,399],"4846000000075":[1,143],"4846000000091":[1,309],"4846000000092":[1,375],"4846000000093":[1,264],"4846000000094":[1,264],"4846000000103":[1,28],"4847099000008":[1,123],"4847099000011":[1,165]},"Trực Cường":{"131491004494":[1,564],"131491004501":[1,576],"131491004756":[1,419],"131491004789":[1,393],"131491004830":[1,364],"131491004848":[1,383],"131491004852":[1,383],"131491004964":[1,291],"131491004968":[1,291],"131491005004":[1,283],"131491005054":[1,53],"131491005068":[1,161],"131491005112":[1,223],"131491005150":[1,205],"131491005167":[1,199],"131491005201":[1,190],"131491005214":[1,98],"131491005243":[1,135],"131491005258":[1,139],"131491005306":[1,112],"131491005325":[1,107],"131491005385":[1,66],"131491005479":[1,44],"131491005487":[1,47],"131491005506":[1,43],"131491005547":[1,15],"131491005553":[1,20],"131491005558":[1,9],"164219000017":[1,0],"164219000055":[1,0],"164219000069":[1,0],"164219000082":[1,0],"164219000091":[1,0],"166479000003":[1,0],"166479000005":[1,0],"166479000028":[1,0],"1032999000762":[1,0],"1032999000784":[1,0],"1033185000019":[1,0],"1033185000020":[1,0],"1033185000106":[1,0],"1033185000111":[1,0],"1033185000118":[1,0],"1033191000007":[1,0],"1033191000008":[1,0],"1033191000009":[1,0],"1033191000010":[1,0],"1033191000013":[1,0],"1033262000055":[1,0],"1033265000943":[1,0],"1033265001101":[1,0],"1033265001120":[1,0],"1033265001132":[1,0],"1033265001133":[1,0],"1033265001149":[1,0],"1033265001150":[1,0],"1114169000116":[2,0],"1114169000118":[1,0],"1114169000181":[1,0],"1114169000182":[1,0],"1114169000183":[1,0],"1114169000200":[1,0],"1114169000201":[1,0],"1114169000202":[1,0],"1114169000248":[1,0],"1114169000249":[1,0],"1114169000250":[1,0],"1114171000137":[1,1050],"1114171000162":[1,906],"1114171000177":[1,331],"1114171000179":[1,790],"1114171000190":[1,553],"1114171000191":[1,202],"1114171000197":[1,528],"1114171000198":[1,483],"1114280000018":[1,0],"1114280000032":[1,0],"1114280000045":[1,0],"1114280000063":[1,0],"1114280000068":[1,0],"1213779000347":[1,49],"1213779000412":[1,560],"1213779000419":[1,548],"1750911000006":[1,0],"1750911000010":[1,0],"1750911000012":[1,0],"1750911000016":[1,0],"1751097000009":[1,564],"1751097000020":[1,498],"1751097000042":[1,709],"1751097000045":[1,708],"1751097000047":[1,569],"1751097000104":[1,476],"1751097000147":[1,219],"1751097000149":[1,219],"1751097000159":[1,17],"1751097000187":[1,184],"1751097000190":[1,55],"1751097000192":[1,198],"1751097000240":[1,10],"1751098000247":[1,0],"1751098000249":[1,0],"1751098000331":[1,0],"1751099000020":[1,725],"1751099000036":[1,567],"1751099000040":[1,685],"1751099000059":[1,639],"1751099000123":[1,512],"1751099000137":[1,471],"1751099000165":[1,324],"1751099000172":[1,379],"1751099000199":[1,189],"1751099000200":[1,188],"1751099000203":[1,72],"1751099000213":[1,141],"1751099000214":[1,126],"1751099000227":[1,23],"1751099000234":[1,85],"1751099000235":[1,20],"1751099000237":[1,105],"1751099000239":[1,85],"1752959000009":[1,0],"1752959000025":[1,0],"1752959000026":[1,0],"1752959000027":[1,0],"1752959000029":[1,0],"1752959000042":[1,0],"1752959000043":[1,0],"1752959000059":[1,0],"1752959000060":[1,0],"1752959000061":[1,0],"1752959000071":[1,0],"1752959000075":[1,0],"1752959000096":[1,0],"1752959000145":[1,0],"1752959000157":[1,0],"1752959000184":[1,0],"1752959000192":[1,0],"1752959000193":[1,0],"1752959000197":[1,0],"1752959000200":[2,0],"1752959000201":[1,0],"1752959000212":[1,0],"1752959000213":[1,0],"1752959000216":[1,0],"1752959000218":[1,0],"1752959000219":[1,0],"1752959000232":[1,0],"1752959000234":[1,0],"1752959000236":[1,0],"1752959000237":[1,0],"1752959000238":[1,0],"1752959000239":[1,0],"1752959000240":[1,0],"1752959000268":[1,0],"1752959000269":[1,0],"1752959000274":[1,0],"1752959000275":[1,0],"1752959000293":[1,0],"2003122914300":[1,0],"2003122914700":[1,0],"2702122028000":[1,0],"2702122028100":[1,0],"2718018002200":[1,0],"2718018002300":[1,0],"2727122808300":[1,0],"2727122833300":[1,0],"3040875000092":[1,1040],"3040880000074":[1,2087],"3040880000093":[1,2086],"3040880000094":[1,2087],"3040880000124":[1,1572],"3040880000147":[1,1158],"3040880000152":[1,809],"3040880000166":[1,573],"3040880000175":[1,580],"3040880000176":[1,564],"3041094001502":[1,466],"3041094001943":[1,538],"3041094001966":[1,428],"3041094001986":[1,515],"3041094002019":[1,357],"3041094002049":[1,55],"3041094002053":[1,465],"3041094002064":[1,389],"3041094002065":[1,382],"3041094002066":[1,434],"3041094002082":[1,386],"3041094002083":[1,357],"3041094002092":[1,357],"3041094002093":[1,357],"3041094002146":[1,167],"3041094002162":[1,34],"3041094002163":[1,76],"3041094002165":[1,151],"3041094002166":[1,168],"3041094002167":[1,168],"3041094002205":[1,149],"3041094002206":[1,81],"3041094002208":[1,169],"3041094002243":[1,168],"3041094002245":[1,168],"3041094002289":[1,104],"3051097001652":[1,2093],"3051097001790":[1,2090],"3051097002121":[1,1294],"3051097002132":[1,1254],"3051097002193":[1,930],"3051099001306":[1,427],"3051099001599":[1,1157],"3051099001623":[1,1099],"3052959000235":[1,0],"3052959000236":[1,0],"3052959000238":[1,0],"3052959000334":[1,0],"3052959000342":[1,0],"3052959000352":[1,0],"3052959000357":[1,0],"3052959000431":[1,0],"3052959000435":[1,0],"3052959000492":[1,0],"3052959000579":[1,0],"3052959000602":[1,0],"4840951000178":[1,0],"4840951000184":[1,0],"4840952000116":[1,0],"4840952000134":[1,0],"4840952000142":[1,0],"4840954000645":[1,834],"4840954000647":[1,835],"4840954000667":[1,552],"4840954000677":[1,1494],"4840958000325":[1,833],"4840958000510":[1,564],"4840958000520":[1,850],"4840965000714":[1,833],"4840965000878":[1,834],"4840967000002":[1,0],"4840967000030":[1,0],"4840967000072":[1,0],"4840967000075":[1,0],"4840967000125":[1,0],"4840967000144":[1,0],"4840967000145":[1,0],"4840967000210":[1,0],"4840967000211":[1,0],"4840967000233":[1,0],"4842053000279":[1,0],"4842053000281":[1,0],"4842053000287":[1,0],"4842053000288":[1,0],"4842053000987":[1,0],"4842053001413":[1,108],"4843639000146":[1,377],"4843639000154":[1,173],"4843639000222":[1,139],"4843639000265":[1,331],"4843639000266":[1,363],"4843639000268":[1,354],"4843639000270":[1,374],"4843639000277":[1,354],"4843639000349":[1,59],"4843799000180":[1,350],"4843799000280":[1,1555],"4843799000336":[1,188],"4843799000337":[1,188],"4843799000342":[1,945],"4843799000345":[1,595],"4843799000347":[1,941],"4843799000357":[1,587],"4843799000359":[1,190],"4844099000155":[1,727],"4844099000156":[1,742],"4844099000171":[1,706],"4844099000195":[1,1276],"4844099000242":[1,441],"4844099000254":[1,484],"4844099000255":[1,510],"4844099000256":[1,592],"4844099000257":[1,483],"4844099000276":[1,445],"4844099000278":[1,742],"4844099000280":[1,468],"4844099000284":[1,330],"4844099000289":[1,482],"4844099000328":[1,167],"4844099000338":[1,144],"4844099000339":[1,108],"4844099000342":[1,130],"4844139000048":[1,0],"4844140000069":[1,0],"4844140000110":[1,0],"4844140000115":[1,0],"4844140000135":[1,0],"4844140000136":[1,0],"4844140000162":[1,0],"4844142000026":[1,0],"4844142000042":[1,0],"4844142000043":[1,0],"4844142000044":[1,0],"4844142000118":[1,0],"4844142000202":[1,0],"4844142000211":[1,0],"4844142000223":[1,0],"4844142000226":[1,0],"4844142000227":[1,0],"4844142000229":[1,0],"4844142000232":[1,0],"4844142000233":[1,0],"4844142000235":[1,0],"4844142000239":[1,0],"4844142000242":[1,0],"4844142000243":[1,0],"4844142000272":[1,0],"4844142000303":[1,0],"4844145000023":[1,1467],"4844145000026":[2,833],"4844145000028":[2,836],"4844145000029":[2,834],"4844145000030":[2,836],"4844146000094":[1,1281],"4844146000097":[1,833],"4844146000109":[1,576],"4844146000112":[1,559],"4844146000113":[1,504],"4844146000116":[1,517],"4844146000118":[1,461],"4844146000119":[1,461],"4844147000101":[1,1036],"4844147000119":[1,1457],"4844147000120":[1,1464],"4844147000131":[1,497],"4844147000136":[1,1040],"4844147000143":[1,506],"4844147000169":[1,834],"4844147000180":[1,568],"4844147000183":[1,133],"4844147000184":[1,568],"4844147000211":[1,116],"4844147000212":[1,52],"4844147000236":[1,106],"4844147000240":[1,60],"4844147000244":[1,25],"4844149000040":[1,1462],"4844149000047":[1,504],"4844149000051":[1,881],"4844151000172":[1,1469],"4844151000175":[1,1462],"4844151000177":[1,555],"4844151000180":[1,497],"4844151000209":[1,554],"4844151000217":[1,55],"4844151000220":[1,557],"4844151000260":[1,55],"4844151000262":[1,555],"4844151000263":[1,557],"4844151000315":[1,115],"4844152000034":[1,0],"4844152000042":[1,0],"4844152000045":[1,0],"4844152000046":[1,0],"4844152000050":[1,0],"4844152000054":[1,0],"4844152000097":[1,0],"4844152000098":[1,0],"4844152000104":[1,0],"4844153000206":[1,1647],"4844153000240":[1,473],"4844153000296":[1,458],"4844153000297":[1,834],"4844153000298":[1,836],"4844153000302":[1,895],"4844153000303":[1,833],"4844153000304":[1,836],"4844153000325":[1,834],"4844153000326":[1,834],"4844153000328":[1,837],"4844153000348":[1,318],"4844153000356":[1,483],"4844153000358":[1,339],"4844153000366":[1,254],"4844154000179":[1,896],"4844154000183":[1,1177],"4844154000276":[1,927],"4844154000277":[1,318],"4844154000278":[1,882],"4844154000279":[1,340],"4844154000280":[1,450],"4844154000281":[1,340],"4844154000283":[1,473],"4844154000374":[1,339],"4844154000375":[1,344],"4844154000390":[1,160],"4844154000429":[1,130],"4844155000126":[1,136],"4844155000141":[1,492],"4844155000150":[1,497],"4844156000267":[1,1871],"4844156000287":[1,493],"4844156000314":[1,1264],"4844156000315":[1,1420],"4844156000316":[1,1422],"4844156000319":[1,1422],"4844156000320":[1,1422],"4844156000328":[1,753],"4844156000329":[1,753],"4844156000330":[1,753],"4844156000332":[2,564],"4844156000336":[1,1472],"4844156000337":[1,753],"4844156000338":[1,1490],"4844156000358":[1,1008],"4844156000386":[1,1278],"4844156000394":[1,1276],"4844156000395":[1,1276],"4844156000408":[1,1276],"4844156000427":[1,571],"4844156000431":[1,498],"4844156000432":[1,669],"4844156000433":[1,601],"4844156000437":[1,547],"4844156000439":[1,606],"4844156000441":[1,651],"4844156000445":[1,560],"4844156000446":[1,546],"4844156000447":[1,571],"4844156000448":[1,595],"4844156000452":[1,478],"4844156000464":[1,130],"4844156000465":[1,253],"4844158000138":[1,1451],"4844158000142":[1,673],"4844158000151":[1,543],"4844158000192":[1,1276],"4844158000193":[1,671],"4844158000206":[1,1143],"4844158000208":[1,1143],"4844158000209":[1,552],"4844158000211":[1,669],"4844158000212":[1,562],"4844158000221":[1,560],"4844158000229":[1,352],"4844159000102":[1,867],"4844159000105":[1,833],"4844159000123":[1,835],"4844159000127":[1,843],"4844159000128":[1,836],"4844159000206":[1,206],"4844160000041":[1,1589],"4844160000066":[1,836],"4844160000070":[1,836],"4844160000073":[1,430],"4844160000089":[1,206],"4844161000056":[1,578],"4844161000057":[1,578],"4844161000063":[1,206],"4844262000039":[1,0],"4844439000196":[1,20],"4844660000023":[1,836],"4844660000026":[1,836],"4844660000031":[1,197],"4844660000032":[1,197],"4844743000007":[1,350],"4844743000025":[1,943],"4844743000030":[1,337],"4844743000037":[1,368],"4844743000047":[1,378],"4844743000050":[1,316],"4844743000051":[1,368],"4846000000018":[1,1236],"4846000000020":[1,423],"4846000000021":[1,476],"4846000000026":[1,853],"4846000000064":[1,479],"4846000000067":[1,399],"7641351000243":[1,0]}}};
+
+const $=s=>document.querySelector(s);
+const NOW=new Date();
+function parsePeriod(p){const m=String(p||"").match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\D+(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/);if(!m)return null;
+  const y=NOW.getFullYear();const st=new Date(+(m[3]||y),m[2]-1,+m[1]);const en=new Date(+(m[6]||y),m[5]-1,+m[4],23,59,59);if(en<st)en.setFullYear(en.getFullYear()+1);return{st,en}}
+function parseVnTime(t){const m=String(t||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);return m?new Date(+m[3],m[2]-1,+m[1],+(m[4]||0),+(m[5]||0)):null}
+async function savePdf(pages,fn){
+  const pdf=new jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});
+  pages.forEach((cv,i)=>{if(i)pdf.addPage();pdf.addImage(cv.toDataURL("image/jpeg",.92),"JPEG",0,0,210,297)});
+  const blob=pdf.output("blob");
+  if(downloads) await downloads.save({filename:fn,data:blob});
+  else {const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();a.remove()}
+}
+const slug=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").replace(/[^A-Za-z0-9]+/g,"");
+let allowOld=false;
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const normCode=v=>String(v??"").replace(/\D/g,"").replace(/^0+/,"");
+const fmt=n=>Math.round(n).toLocaleString("de-DE"); // 5.990.000
+const pct=(a,b)=>a>0?Math.round((1-b/a)*100):0;
+
+let ctkm=DEFAULT_CTKM;
+const wrapSt=o=>{const out={};for(const[st,v]of Object.entries(o||{})){const ks=Object.keys(v);out[st]=ks.length&&ks.every(k=>/^\d$/.test(k))?v:{"3":v}}return out};
+let inv={label:SAMPLE_INV.label,stores:wrapSt(SAMPLE_INV.stores)}, invIsSample=true;
+const ST_NAMES={"1":"Mới","2":"Đã sử dụng","3":"Trưng bày"};
+const stSel=new Set(["3"]); // chốt: chỉ nhận hàng Trưng bày
+let curStore=Object.keys(inv.stores)[0];
+let checked=new Set();
+const SIZES={A5:2,A6:4,A7:8};
+let sizeMap=store.get("popup.sizes")||{};
+const defaultSize=g=>/NỒI|LÒ|BẾP|GIA DỤNG|PHỤ KIỆN|ẤM|MÁY XAY/i.test(g)?"A7":/QUẠT/i.test(g)?"A6":"A5";
+const sizeOf=g=>sizeMap[g]||defaultSize(g);
+
+/* ---------- Bước 1: CTKM ---------- */
+function renderCtkmHead(){
+  const ab=String(ctkm.name||"CTKM").trim().split(/\s+/).map(w=>w[0]||"").join("").toUpperCase();
+  $("#tabPopup").textContent=`${ab} ${ctkm.period||""}`.trim();
+  $("#ctkmMeta").textContent=`${ctkm.items.length} sản phẩm · ${ctkm.period||""}`;
+  $("#resetCtkm").hidden=ctkm===DEFAULT_CTKM;
+  $("#pName").value=ctkm.name||""; $("#pPeriod").value=ctkm.period||"";
+  const w=$("#ctkmWarn"), pr=parsePeriod(ctkm.period); w.hidden=true; w.className="warnbar";
+  if(pr&&NOW>pr.en){ w.hidden=false; w.innerHTML=`<span>⚠ Bảng CTKM ${ctkm.period} đã hết hạn. Nạp bảng CTKM mới trước khi in để không in nhầm giá cũ.</span>`;
+    if(!allowOld){const b=document.createElement("button");b.textContent="Vẫn in bảng này";b.onclick=()=>{allowOld=true;renderCtkmHead();renderSummary()};w.append(b)} }
+  else if(pr&&NOW<pr.st){ w.hidden=false; w.classList.add("info"); w.textContent=`Bảng CTKM này áp dụng từ ${ctkm.period}, chưa tới ngày bắt đầu.`; }
+}
+const ctkmBlocked=()=>{const pr=parsePeriod(ctkm.period);return !!(pr&&NOW>pr.en&&!allowOld)};
+function setCtkm(c,msg){
+  ctkm=c; renderCtkmHead(); autoCheck(); renderAll();
+  const s=$("#ctkmStatus"); s.textContent=msg; s.className="status ok";
+}
+$("#pasteToggle").onclick=()=>{
+  const p=$("#pastePanel"); p.hidden=!p.hidden;
+  if(!p.hidden&&!$("#pasteBox").value) $("#pasteBox").value=ctkm.items.map(i=>[i.g,i.c,i.n,fmt(i.ny),fmt(i.km)].join("\t")).join("\n");
+};
+$("#cancelPaste").onclick=()=>{$("#pastePanel").hidden=true};
+$("#resetCtkm").onclick=()=>setCtkm(DEFAULT_CTKM,`Đã về bảng gốc ${DEFAULT_CTKM.period}.`);
+function toNum(s){const d=String(s).replace(/[^\d]/g,"");return d?Number(d):NaN}
+function parsePaste(text){
+  const out=[];let lastG="KHÁC";
+  for(const raw of text.split(/\r?\n/)){
+    if(!raw.trim())continue;
+    const cells=raw.split(/\t|\s*\|\s*|;/).map(s=>s.trim()).filter(Boolean);
+    const ci=cells.findIndex(s=>/^\d{10,14}$/.test(s.replace(/\s/g,"")));
+    if(ci<0){ if(cells.length===1) lastG=cells[0]; continue; }
+    const code=cells[ci].replace(/\s/g,"");
+    const nums=[],texts=[];
+    cells.forEach((s,i)=>{ if(i===ci)return; const n=toNum(s); if(/^[\d.,\s]+(đ|d|vnđ)?$/i.test(s)&&n>=1000) nums.push(n); else if(!/^\d+%$/.test(s)) texts.push({s,i}); });
+    if(nums.length<2) continue;
+    const before=texts.filter(t=>t.i<ci), after=texts.filter(t=>t.i>ci);
+    if(before.length) lastG=before[before.length-1].s;
+    const name=(after[0]||before[before.length-1]||{s:code}).s;
+    out.push({g:lastG,c:code,n:name,ny:Math.max(nums[0],nums[1]),km:Math.min(nums[0],nums[1])});
+  }
+  return out;
+}
+$("#usePaste").onclick=()=>{
+  const items=parsePaste($("#pasteBox").value);
+  if(!items.length){$("#pasteMsg").textContent="Chưa đọc được dòng nào. Mỗi dòng cần có Mã SP và 2 cột giá.";$("#pasteMsg").className="status err";return}
+  $("#pastePanel").hidden=true;
+  setCtkm({name:$("#pName").value.trim()||"Giờ vàng giá sốc",period:$("#pPeriod").value.trim(),items},`Đã nạp ${items.length} sản phẩm từ bảng dán.`);
+};
+
+/* Đọc ảnh CTKM bằng Claude (khi trang mở trong Claude) */
+(async()=>{
+  if(!window.claude?.use) return;
+  const sample=await window.claude.use("sample").catch(()=>null);
+  if(!sample) return;
+  const lim=await sample.limits().catch(()=>null);
+  if(!lim?.images) return;
+  $("#readImgBtn").hidden=false;
+  $("#ctkmImg").onchange=async e=>{
+    const f=e.target.files[0]; e.target.value=""; if(!f) return;
+    const s=$("#ctkmStatus"); s.className="status"; s.textContent="Claude đang đọc ảnh CTKM… (thường mất 20–60 giây)";
+    try{
+      const data=await sample.json(
+`Ảnh là bảng chương trình khuyến mãi (CTKM) của siêu thị điện máy. Đọc CHÍNH XÁC từng dòng sản phẩm.
+Trả về DUY NHẤT một JSON dạng:
+{"name":"tên chương trình in trên tiêu đề, bỏ chữ CTKM, vd Giờ vàng giá sốc","period":"dd/mm – dd/mm","items":[{"g":"NHÓM HÀNG","c":"mã sản phẩm 13 số","n":"tên sản phẩm, bỏ chữ (imei)/(IMEI)","ny":giá niêm yết dạng số nguyên,"km":giá khuyến mãi dạng số nguyên}]}
+Nhóm hàng ghi ở cột đầu và áp dụng cho các dòng liền dưới. Giữ đúng thứ tự trong ảnh. Không bỏ sót dòng nào.`,
+        {images:[f],modelTier:"complex",cache:false});
+      const items=(data?.items||[]).map(i=>({g:String(i.g||"KHÁC").toUpperCase(),c:String(i.c||"").replace(/\D/g,""),n:String(i.n||"").replace(/\s*\((imei|IMEI|Imei)\)\s*/g," ").trim(),ny:Number(i.ny)||0,km:Number(i.km)||0})).filter(i=>i.c&&i.ny&&i.km);
+      if(!items.length) throw {code:"empty"};
+      // Cho kiểm lại trước khi dùng: đổ vào ô dán
+      $("#pName").value=data.name||"Giờ vàng giá sốc"; $("#pPeriod").value=data.period||"";
+      $("#pasteBox").value=items.map(i=>[i.g,i.c,i.n,fmt(i.ny),fmt(i.km)].join("\t")).join("\n");
+      $("#pastePanel").hidden=false;
+      s.className="status ok"; s.textContent=`Đọc được ${items.length} sản phẩm. Kiểm lại giá trong ô bên dưới (sửa trực tiếp được), rồi bấm “Dùng bảng này”.`;
+    }catch(err){
+      s.className="status err";
+      s.textContent=err?.code==="not_granted"?"Chưa cho phép Claude đọc ảnh. Có thể dán bảng thay thế.":
+        err?.code==="rate_limited"?"Đang gửi quá nhiều, đợi 1 phút rồi thử lại.":
+        "Chưa đọc được ảnh này. Thử ảnh rõ hơn (chụp thẳng, đủ sáng) hoặc dán bảng.";
+    }
+  };
+})();
+
+/* ---------- Bước 2: tồn kho ---------- */
+function findHeader(rows,need){for(let i=0;i<Math.min(rows.length,15);i++){const r=(rows[i]||[]).map(x=>String(x??"").trim());if(need.every(n=>r.some(c=>c.toLowerCase()===n.toLowerCase())))return i}return -1}
+function parseInventory(wb){
+  const stores={}; let label="";
+  const add=(st,code,qty,age,tt)=>{st=String(st||"Siêu thị").trim().replace(/^[A-ZĐ]{2,4}\s*-\s*/,"");const c=normCode(code);if(!c)return;const k=(String(tt||"").match(/^\s*(\d+)/)||[,"3"])[1];const s=stores[st]||(stores[st]={});const g=s[k]||(s[k]={});const x=g[c]||(g[c]=[0,0]);x[0]+=Number(qty)||1;x[1]=Math.max(x[1],Number(age)||0)};
+  // Ưu tiên sheet chi tiết IMEI (có cột Siêu thị + Trạng thái)
+  for(const name of wb.SheetNames){
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:false,defval:""});
+    const h=findHeader(rows,["Mã SP","Siêu thị"]);
+    if(h<0) continue;
+    const hd=rows[h].map(x=>String(x).trim().toLowerCase());
+    const iSt=hd.indexOf("siêu thị"),iC=hd.indexOf("mã sp"),iTT=hd.indexOf("trạng thái"),iSL=hd.indexOf("sl"),iAge=hd.findIndex(x=>x.startsWith("tuổi"));
+    const body=rows.slice(h+1).filter(r=>r[iC]);
+    for(const r of body) add(r[iSt],r[iC],iSL>=0?r[iSL]:1,iAge>=0?r[iAge]:0,iTT>=0?r[iTT]:"3");
+    label=`sheet ${name}`; if(Object.keys(stores).length) return {stores,label};
+  }
+  // Dự phòng: sheet theo sản phẩm (cột từng siêu thị)
+  for(const name of wb.SheetNames){
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:false,defval:""});
+    const h=findHeader(rows,["Mã SP","Tên sản phẩm"]);
+    if(h<0) continue;
+    const hd=rows[h].map(x=>String(x).trim());
+    const iC=hd.findIndex(x=>x.toLowerCase()==="mã sp"),iN=hd.findIndex(x=>x.toLowerCase()==="tên sản phẩm");
+    const stopAt=hd.findIndex((x,i)=>i>iN&&/^sl tồn|^\d+ - |giá trị/i.test(x));
+    const stCols=[];for(let i=iN+1;i<(stopAt<0?hd.length:stopAt);i++) if(hd[i]) stCols.push(i);
+    const ttl=String(rows[0]?.[0]||""), tt=/Mới/i.test(ttl)&&!/Trưng bày/i.test(ttl)?"1":"3";
+    for(const r of rows.slice(h+1)) for(const i of stCols){const q=Number(String(r[i]).replace(/[^\d]/g,""));if(q>0) add(hd[i],r[iC],q,0,tt)}
+    if(Object.keys(stores).length) return {stores,label:`sheet ${name}`};
+  }
+  return {stores,label};
+}
+function titleTime(wb){
+  for(const n of wb.SheetNames){const v=wb.Sheets[n]["A1"]?.v;const m=String(v||"").match(/Tồn lúc ([\d/: ]+)/);if(m)return m[1].trim()}
+  return "";
+}
+async function loadInvFiles(files){
+  const st=$("#invSrc"); st.className="status"; st.textContent="Đang đọc…";
+  const done=[],bad=[];
+  for(const f of files){
+    try{
+      const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
+      const r=parseInventory(wb); const names=Object.keys(r.stores);
+      if(!names.length) throw 0;
+      if(invIsSample){inv={stores:{...inv.stores}};invIsSample=false}
+      names.forEach(n=>inv.stores[n]=r.stores[n]); // thay số siêu thị có trong file, giữ siêu thị khác
+      done.push(`${names.join(", ")}${titleTime(wb)?" (tồn lúc "+titleTime(wb)+")":""}`);
+      if(!names.includes(curStore)&&done.length===1) curStore=names[0];
+    }catch(e){bad.push(f.name)}
+  }
+  inv.label=done.length?`Đang dùng file ${done.join(" · ")} — chỉ trên máy này, lần mở này. Muốn cả nhóm dùng thì gửi file cho quản lý cập nhật lên trang.`:inv.label;
+  st.className=bad.length?"status err":"status ok";
+  st.textContent=(done.length?inv.label:"")+(bad.length?` Không đọc được: ${bad.join(", ")} (cần file AutoBI_TonKho_*.xlsx có cột “Mã SP”).`:"");
+  renderStores(); autoCheck(); renderAll();
+}
+$("#invFile").onchange=e=>{const fs=[...e.target.files];e.target.value="";if(fs.length)loadInvFiles(fs)};
+const drop=$("#drop");
+["dragenter","dragover"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>{const fs=[...e.dataTransfer.files];if(fs.length)loadInvFiles(fs)});
+function renderStores(){
+  const box=$("#storeChips"); box.innerHTML="";
+  for(const n of Object.keys(inv.stores)){
+    const b=document.createElement("button"); b.className="chip"; b.textContent=n; b.setAttribute("aria-pressed",n===curStore);
+    b.onclick=()=>{curStore=n;renderStores();autoCheck();renderAll()}; box.append(b);
+  }
+  if(invIsSample){const t=document.createElement("span");t.className="sample-tag";t.textContent=inv.label;box.append(t)}
+}
+
+/* ---------- Bước 3: chọn ---------- */
+function onDisplay(c){const st=inv.stores[curStore];if(!st)return null;const k=normCode(c);let q=0,a=0,parts=[];
+  for(const t of stSel){const x=st[t]?.[k];if(x){q+=x[0];a=Math.max(a,x[1]);parts.push(ST_NAMES[t]||t)}}
+  return q?[q,a,parts.join(" · ")]:null}
+function autoCheck(){checked=new Set(ctkm.items.filter(i=>onDisplay(i.c)).map(i=>i.c))}
+$("#selOn").onclick=()=>{autoCheck();renderAll()};
+$("#selAll").onclick=()=>{checked=new Set(ctkm.items.map(i=>i.c));renderAll()};
+$("#selNone").onclick=()=>{checked.clear();renderAll()};
+function renderTable(){
+  const tb=$("#tbody"); tb.innerHTML="";
+  const groups=[...new Set(ctkm.items.map(i=>i.g))];
+  for(const g of groups){
+    const its=ctkm.items.filter(i=>i.g===g);
+    const on=its.filter(i=>checked.has(i.c)).length;
+    const tr=document.createElement("tr"); tr.className="grp";
+    tr.innerHTML=`<td colspan="6"><div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><label><input type="checkbox"> <span class="gname"></span> <span class="status" style="text-transform:none;font-weight:500">· ${on}/${its.length}</span></label><span class="status" style="text-transform:none;font-weight:500">Khổ <select class="gsize" aria-label="Khổ popup nhóm"><option value="A5">A5 · 2/tờ</option><option value="A6">A6 · 4/tờ</option><option value="A7">A7 · 8/tờ</option></select></span></div></td>`;
+    tr.querySelector(".gname").textContent=g;
+    const ss=tr.querySelector(".gsize"); ss.value=sizeOf(g);
+    ss.onchange=()=>{sizeMap[g]=ss.value;store.set("popup.sizes",sizeMap);renderSummary();renderPreview()};
+    const cb=tr.querySelector("input"); cb.checked=on===its.length; cb.indeterminate=on>0&&on<its.length;
+    cb.onchange=()=>{its.forEach(i=>cb.checked?checked.add(i.c):checked.delete(i.c));renderAll()};
+    tb.append(tr);
+    for(const i of its){
+      const d=onDisplay(i.c); const r=document.createElement("tr"); if(!d) r.className="off";
+      const tags=d?`<span class="tag on">Trưng bày</span>${d[1]>=180?` <span class="tag age" title="Tuổi tồn lâu nhất">Tồn ${d[1]} ngày</span>`:""}`:`<span class="tag no">Không trưng bày</span>`;
+      r.innerHTML=`<td><input type="checkbox" id="c-${i.c}" aria-label="Chọn ${i.n}"></td><td class="code">${i.c}</td><td></td><td class="n old">${fmt(i.ny)}</td><td class="n km">${fmt(i.km)}</td><td>${tags}</td>`;
+      r.children[2].textContent=i.n;
+      const c=r.querySelector("input"); c.checked=checked.has(i.c);
+      c.onchange=()=>{c.checked?checked.add(i.c):checked.delete(i.c);renderAll()};
+      tb.append(r);
+    }
+  }
+}
+function renderSummary(){
+  const on=ctkm.items.filter(i=>onDisplay(i.c)).length;
+  const sel=selected().length, sheets=sheetCount();
+  $("#summary").innerHTML=`<span><b>${on}</b>/${ctkm.items.length} mã có trưng bày tại ${curStore}</span><span><b>${sel}</b>popup đã chọn</span><span><b>${sheets}</b>tờ A4</span>`;
+  $("#dlBtn").textContent=ctkmBlocked()?"Bảng CTKM đã hết hạn":sel?`Tải PDF ${curStore} (${sel} popup · ${sheets} tờ)`:"Chọn ít nhất 1 mã";
+  $("#dlBtn").disabled=!sel||ctkmBlocked(); $("#dlBoth").disabled=ctkmBlocked(); $("#dlBoth").hidden=Object.keys(inv.stores).length<2;
+}
+const selected=()=>ctkm.items.filter(i=>checked.has(i.c));
+function bySize(){const m={A5:[],A6:[],A7:[]};selected().forEach(i=>m[sizeOf(i.g)].push(i));return m}
+function sheetCount(){const m=bySize();return Object.keys(m).reduce((t,k)=>t+Math.ceil(m[k].length/SIZES[k]),0)}
+
+/* ---------- Vẽ popup ---------- */
+const NF='Oswald,"Arial Narrow",Arial,sans-serif', UF='"Be Vietnam Pro",Arial,sans-serif';
+const PX_MM=6; // ~152 dpi
+const A4W=210*PX_MM, A4H=297*PX_MM;
+function fitFont(ctx,text,weight,family,maxW,maxPx,minPx){let s=maxPx;do{ctx.font=`${weight} ${s}px ${family}`;if(ctx.measureText(text).width<=maxW)return s;s-=1}while(s>minPx);return minPx}
+function drawGift(ctx,x,y,s){ // hộp quà đơn giản
+  ctx.save();ctx.lineWidth=s*.06;ctx.strokeStyle="#111";ctx.fillStyle="#fff";
+  const bw=s*.78,bx=x+(s-bw)/2,by=y+s*.38,bh=s*.55;
+  ctx.fillRect(bx,by,bw,bh);ctx.strokeRect(bx,by,bw,bh);
+  ctx.fillRect(bx-s*.05,by-s*.14,bw+s*.1,s*.16);ctx.strokeRect(bx-s*.05,by-s*.14,bw+s*.1,s*.16);
+  ctx.fillStyle="#111";ctx.fillRect(x+s/2-s*.06,by-s*.14,s*.12,bh+s*.14);
+  ctx.beginPath();ctx.ellipse(x+s/2-s*.14,by-s*.24,s*.13,s*.08,-.5,0,Math.PI*2);ctx.stroke();
+  ctx.beginPath();ctx.ellipse(x+s/2+s*.14,by-s*.24,s*.13,s*.08,.5,0,Math.PI*2);ctx.stroke();
+  [[.22,.06],[.72,.02],[.86,.2]].forEach(([a,b])=>{ctx.beginPath();const cx=x+s*a,cy=y+s*b,r=s*.05;for(let k=0;k<10;k++){const ang=k*Math.PI/5-Math.PI/2,rr=k%2?r*.45:r;ctx.lineTo(cx+rr*Math.cos(ang),cy+rr*Math.sin(ang))}ctx.closePath();ctx.fill()});
+  ctx.restore();
+}
+function drawPopup(ctx,x,y,w,h,it,o){
+  const u=w/210; const m=8*u; const L=x+m,T=y+m,W=w-2*m,H=h-2*m;
+  ctx.save();ctx.fillStyle="#fff";ctx.fillRect(x,y,w,h);
+  ctx.strokeStyle="#111";ctx.fillStyle="#111";ctx.textBaseline="alphabetic";
+  // Khung ngoài
+  ctx.lineWidth=1.4*u;ctx.strokeRect(L,T,W,H);
+  // Dải tiêu đề
+  const hh=26*u; ctx.lineWidth=1.1*u; ctx.beginPath();ctx.moveTo(L,T+hh);ctx.lineTo(L+W,T+hh);ctx.stroke();
+  ctx.strokeRect(L+3*u,T+3*u,hh-6*u,hh-6*u); drawGift(ctx,L+5*u,T+4*u,hh-9*u);
+  const title=(o.title||"GIỜ VÀNG GIÁ SỐC").toUpperCase();
+  const cornerW=o.corner==="pct"?30*u:0;
+  const tx=L+hh+4*u, tw=W-hh-8*u-cornerW;
+  const ts=fitFont(ctx,title,700,NF,tw,15*u,6*u); ctx.font=`700 ${ts}px ${NF}`;ctx.textAlign="left";
+  ctx.fillText(title,tx+(tw-ctx.measureText(title).width)/2,T+hh/2+ts*.36);
+  if(o.corner==="pct"){const p=pct(it.ny,it.km);if(p>0){
+    const cx=L+W-cornerW-1*u, cy=T+3*u, cw=cornerW-2*u, ch=hh-6*u;
+    ctx.fillRect(cx,cy,cw,ch);ctx.fillStyle="#fff";ctx.textAlign="center";
+    const s=fitFont(ctx,`-${p}%`,700,NF,cw-3*u,13*u,6*u);ctx.font=`700 ${s}px ${NF}`;ctx.fillText(`-${p}%`,cx+cw/2,cy+ch/2+s*.36);ctx.fillStyle="#111"}}
+  const cx=L+W/2; ctx.textAlign="center";
+  const bh=13*u, by=T+H-bh-4*u; // hộp tên SP ở đáy
+  const top=T+hh, avail=by-top; // vùng giữa
+  if(o.kind==="gach"){
+    const old=fmt(it.ny); ctx.font=`600 ${17*u}px ${NF}`; const ow=ctx.measureText(old).width;
+    const oy=top+23*u; ctx.fillText(old,cx,oy);
+    ctx.lineWidth=1.3*u;ctx.beginPath();ctx.moveTo(cx-ow/2-28*u,oy-6*u);ctx.lineTo(cx+ow/2+28*u,oy-6*u);ctx.stroke();
+    const nw=fmt(it.km); const ns=fitFont(ctx,nw,700,NF,W-20*u,46*u,20*u); ctx.font=`700 ${ns}px ${NF}`;
+    const ny=oy+8*u+ns*.82; ctx.fillText(nw,cx,ny);
+    if(o.sub){const fs=fitFont(ctx,o.sub,600,UF,W-16*u,8.5*u,4*u);ctx.font=`600 ${fs}px ${UF}`;ctx.fillText(o.sub,cx,ny+12*u)}
+  } else if(o.kind==="giam"){
+    const ly=top+19*u; ctx.font=`700 ${15*u}px ${NF}`; ctx.fillText("GIẢM NGAY",cx,ly);
+    const nw=fmt(Math.max(0,it.ny-it.km)); const ns=fitFont(ctx,nw,700,NF,W-20*u,46*u,20*u); ctx.font=`700 ${ns}px ${NF}`;
+    const ny=ly+6*u+ns*.82; ctx.fillText(nw,cx,ny);
+    {const t=[`Giá còn ${fmt(it.km)}đ`,o.sub].filter(Boolean).join("  ·  ");const fs=fitFont(ctx,t,600,UF,W-16*u,8.5*u,4*u);ctx.font=`600 ${fs}px ${UF}`;ctx.fillText(t,cx,ny+12*u);}
+  } else if(o.kind==="ggc"){
+    const rows=[["GIÁ GỐC",fmt(it.ny),13,true],["GIẢM",fmt(Math.max(0,it.ny-it.km)),13,false],["CÒN",fmt(it.km),26,false]];
+    const lx=L+14*u, rx=L+W-14*u; let y=top+6*u;
+    rows.forEach(([lb,v,sz,strike])=>{
+      y+=sz*u+3*u; ctx.textAlign="left"; ctx.font=`700 ${Math.min(13,sz)*u}px ${NF}`; ctx.fillText(lb,lx,y);
+      ctx.textAlign="right"; const vs=fitFont(ctx,v,700,NF,W-60*u,sz*u,8*u); ctx.font=`700 ${vs}px ${NF}`; ctx.fillText(v,rx,y);
+      if(strike){const vw=ctx.measureText(v).width;ctx.lineWidth=1.2*u;ctx.beginPath();ctx.moveTo(rx-vw-2*u,y-vs*.35);ctx.lineTo(rx+2*u,y-vs*.35);ctx.stroke()}
+    });
+    ctx.textAlign="center"; if(o.sub){const fs=fitFont(ctx,o.sub,600,UF,W-20*u,7.5*u,4*u);ctx.font=`600 ${fs}px ${UF}`;ctx.fillText(o.sub,cx,Math.min(y+10*u,by-3*u))}
+  } else { // ưu đãi
+    const lines=o.ud.slice(0,3); ctx.font=`700 ${16*u}px ${NF}`; let y=top+20*u; ctx.fillText("ƯU ĐÃI",cx,y);
+    const step=Math.min(17*u,(avail-30*u)/Math.max(1,lines.length));
+    lines.forEach(t=>{y+=step; const fs=fitFont(ctx,"• "+t,600,UF,W-24*u,10*u,5*u); ctx.font=`600 ${fs}px ${UF}`; ctx.fillText("• "+t,cx,y)});
+  }
+  // Hộp tên SP + ngày in
+  const dateW=50*u, gap=3*u, nameW=W-8*u-dateW-gap;
+  ctx.lineWidth=1*u; ctx.strokeRect(L+4*u,by,nameW,bh); ctx.strokeRect(L+4*u+nameW+gap,by,dateW,bh);
+  const nm=it.n; let fs=fitFont(ctx,nm,"italic 600",UF,nameW-6*u,7.5*u,4*u);
+  ctx.font=`italic 600 ${fs}px ${UF}`; ctx.fillText(nm,L+4*u+nameW/2,by+bh/2+fs*.36);
+  const dt=`NGÀY IN: ${o.date}`; const dsz=fitFont(ctx,dt,600,UF,dateW-4*u,6.4*u,3*u); ctx.font=`600 ${dsz}px ${UF}`; ctx.fillText(dt,L+4*u+nameW+gap+dateW/2,by+bh/2+dsz*.36);
+  ctx.restore();
+}
+function opts(){
+  const d=$("#printDate").value; const [Y,M,D]=(d||"").split("-");
+  const ts=$("#titleSel").value;
+  const title=ts==="__ctkm"?ctkm.name:ts==="__custom"?($("#titleCustom").value.trim()||ctkm.name):ts;
+  const kind=$("#kind").value;
+  return {title,kind,sub:$("#subLine").value.trim(),corner:$("#corner").value,date:d?`${D}/${M}/${Y}`:"",
+    ud:$("#udText").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)};
+}
+function buildPages(){
+  const groups=bySize(), o=opts(), pages=[];
+  const cut=(ctx,lines)=>{ctx.save();ctx.strokeStyle="#999";ctx.setLineDash([6,6]);ctx.lineWidth=1;ctx.beginPath();lines.forEach(([a,b,c,d])=>{ctx.moveTo(a,b);ctx.lineTo(c,d)});ctx.stroke();ctx.restore()};
+  for(const size of ["A5","A6","A7"]){
+    const its=groups[size], per=SIZES[size];
+    for(let p=0;p<its.length;p+=per){
+      const cv=document.createElement("canvas"); cv.width=A4W; cv.height=A4H;
+      const ctx=cv.getContext("2d"); ctx.fillStyle="#fff"; ctx.fillRect(0,0,A4W,A4H);
+      its.slice(p,p+per).forEach((it,k)=>{
+        if(size==="A5") drawPopup(ctx,0,k*A4H/2,A4W,A4H/2,it,o);
+        else if(size==="A6"){ const col=k%2,row=Math.floor(k/2), sw=A4W/2, sh=A4H/2;
+          ctx.save(); ctx.translate(col*sw+sw,row*sh); ctx.rotate(Math.PI/2); drawPopup(ctx,0,0,sh,sw,it,o); ctx.restore(); }
+        else { const col=k%2,row=Math.floor(k/2), sw=A4W/2, sh=A4H/4; drawPopup(ctx,col*sw,row*sh,sw,sh,it,o); }
+      });
+      if(size==="A5") cut(ctx,[[0,A4H/2,A4W,A4H/2]]);
+      else if(size==="A6") cut(ctx,[[0,A4H/2,A4W,A4H/2],[A4W/2,0,A4W/2,A4H]]);
+      else cut(ctx,[[A4W/2,0,A4W/2,A4H],[0,A4H/4,A4W,A4H/4],[0,A4H/2,A4W,A4H/2],[0,3*A4H/4,A4W,3*A4H/4]]);
+      cv.dataset.size=size; pages.push(cv);
+    }
+  }
+  return pages;
+}
+let pvTimer;
+function renderPreview(){
+  clearTimeout(pvTimer);
+  pvTimer=setTimeout(async()=>{
+    await fontsReady;
+    const pages=buildPages(), box=$("#preview"); box.innerHTML="";
+    $("#pvMeta").textContent=pages.length?`${pages.length} tờ A4`:"Chưa chọn mã nào";
+    pages.forEach((cv,i)=>{const f=document.createElement("figure");f.append(cv);const c=document.createElement("figcaption");c.textContent=`Tờ ${i+1} · khổ ${cv.dataset.size}`;f.append(c);box.append(f)});
+  },120);
+}
+function renderAll(){renderTable();renderSummary();renderPreview()}
+
+/* ---------- Tùy chọn ---------- */
+$("#printDate").value=new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
+const savedOpt=store.get("popup.opts")||{};
+["titleSel","titleCustom","kind","corner","udText"].forEach(id=>{if(savedOpt[id]!=null)$("#"+id).value=savedOpt[id]});
+function syncOpt(){
+  $("#titleCustom").hidden=$("#titleSel").value!=="__custom";
+  $("#udWrap").hidden=$("#kind").value!=="ud";
+  const so={};["titleSel","titleCustom","kind","corner","udText"].forEach(id=>so[id]=$("#"+id).value);store.set("popup.opts",so);
+}
+syncOpt();
+["#printDate","#subLine","#corner","#titleSel","#titleCustom","#kind","#udText"].forEach(s=>$(s).addEventListener("input",()=>{syncOpt();renderPreview()}));
+const savedSub=store.get("popup.sub"); if(savedSub!=null) $("#subLine").value=savedSub;
+$("#subLine").addEventListener("change",()=>store.set("popup.sub",$("#subLine").value));
+
+/* ---------- Tải PDF ---------- */
+let downloads=null;
+if(window.claude?.use) window.claude.use("downloads").then(d=>downloads=d).catch(()=>{});
+$("#dlBtn").onclick=async()=>{
+  const btn=$("#dlBtn"), msg=$("#dlMsg"); btn.disabled=true; msg.className="status"; msg.textContent="Đang tạo PDF…";
+  try{ await fontsReady; const fn=`Popup_${slug(ctkm.name||"CTKM")}_${slug(curStore)}_${$("#printDate").value}.pdf`;
+    await savePdf(buildPages(),fn); msg.className="status ok"; msg.textContent=`Đã tạo ${fn}`;
+  }catch(e){ msg.className="status err"; msg.textContent=e?.code==="declined"||e?.code==="cancelled"?"Đã hủy lưu file.":"Chưa tải được file. Thử bấm lại."; }
+  finally{ btn.disabled=false; renderSummary(); }
+};
+$("#dlBoth").onclick=async()=>{
+  const btn=$("#dlBoth"), msg=$("#dlMsg"); btn.disabled=true; msg.className="status";
+  const keepStore=curStore, keepChecked=new Set(checked), done=[];
+  try{ await fontsReady;
+    for(const st of Object.keys(inv.stores)){
+      curStore=st; autoCheck(); if(!selected().length) continue;
+      msg.textContent=`Đang tạo PDF ${st}…`;
+      const fn=`Popup_${slug(ctkm.name||"CTKM")}_${slug(st)}_${$("#printDate").value}.pdf`;
+      await savePdf(buildPages(),fn); done.push(`${st} (${selected().length} popup)`);
+    }
+    msg.className="status ok"; msg.textContent=done.length?`Đã tạo 2 file: ${done.join(" · ")}. Mỗi file chỉ gồm mã đang trưng bày của siêu thị đó.`:"Không có mã trưng bày nào.";
+  }catch(e){ msg.className="status err"; msg.textContent=e?.code==="declined"||e?.code==="cancelled"?"Đã hủy lưu file.":"Chưa tải được file. Thử bấm lại."; }
+  finally{ curStore=keepStore; checked=keepChecked; btn.disabled=false; renderStores(); renderAll(); }
+};
+
+const fontsReady=Promise.race([Promise.all([document.fonts.load('700 40px Oswald'),document.fonts.load('600 40px Oswald'),document.fonts.load('600 20px "Be Vietnam Pro"'),document.fonts.load('italic 600 20px "Be Vietnam Pro"')]),new Promise(r=>setTimeout(r,4000))]).catch(()=>{});
+renderCtkmHead(); renderStores(); autoCheck(); renderAll();
+/* ================= STICKER ĐIỆN THOẠI ================= */
+const DEFAULT_DEAL={name:"Deal đúng ý",period:"01/10 – 31/10",items:[
+["Xiaomi Redmi Pad 2 9.7 Wifi (4+128G)",5490000],["Samsung Galaxy A17 4-128",5690000],["Xiaomi Redmi 17 (4+128G)",5990000],["Xiaomi Redmi 17 (4+256G)",6690000],
+["realme C100x (4-128GB)",6990000],["OPPO A6x 4+128GB",7090000],["Xiaomi Redmi 17 5G (4+256G)",7290000],["realme C100x (6-128GB)",7790000],
+["vivo Y31d 4-128",7990000],["realme C100 (8-128GB)",8290000],["Samsung Galaxy A26 8-256",8390000],["vivo Y31d 6-128",8990000],
+["HONOR X8d 8-256GB",8990000],["Motorola Edge 60 Fusion (8+256GB)",8990000],["realme C100 (8-256GB)",9490000],["OPPO A6 6+128",9990000],
+["vivo Y31d 8-128",10090000],["OPPO Pad SE 4G (8GB/256GB)",10290000],["HONOR 600 Lite 5G 8-256GB",10990000],["Xiaomi Redmi Note 15 Pro 5G (12+512G)",12490000],
+["Xiaomi Redmi Note 17 Pro 5G (8+256G)",12490000],["OPPO A7 Pro 5G 8+128",13490000],["Xiaomi Redmi Note 17 Pro 5G (12+256G)",13490000],["OPPO A7 Pro 5G 6+256",14490000],
+["OPPO Reno16 F 5G 8+128",14990000],["Xiaomi Redmi Note 17 Pro Max 5G (8+256G)",15990000],["Samsung Galaxy S25 FE 8-128",16690000],["Xiaomi Redmi Note 17 Pro Max 5G (12+256G)",16990000],
+["HONOR 600 5G 8-256GB",17990000],["Xiaomi 17T (12+256G)",20090000],["Xiaomi 17T Pro (12+256G)",23990000],["OPPO Reno16 Pro 5G 12+256",25990000]
+].map(([n,p])=>({n,p}))};
+/* Bảng giá bàn trải nghiệm Hải Anh (ERP, xuất 09/10/2026 16:34): [tên, mã SP, giá gạch, giá bán] */
+const SAMPLE_ERP={"Trực Cường":{"time":"09/10/2026 16:50","rows":[["Xiaomi Redmi 15C (6+128G) Cam","0131491004830",4990000,4890000],["Xiaomi Redmi A7 Pro (4+64G) Xanh dương","0131491005201",4490000,4400000],["OPPO A6 Pro 5G 8+256 Hồng","0131491004852",10990000,10770000],["Galaxy S26+ 12-256G Xanh dương","0131491005054",33990000,22290000],["Redmi 17 (4+128G) Tím","0131491005385",5990000,5470000],["Galaxy A57 (8G+256G) Xanh","0131491005150",15490000,11610000],["Xiaomi 17T 5G (12+256G) Trắng","0131491005258",20090000,17480000],["OPPO Reno15 F 5G 12+256GB X.nhạt","0131491004968",12990000,12730000],["OPPO Reno15 5G 8+256 Trắng","0131491004964",15990000,15670000],["Galaxy A08 4-128","0131491005547",5590000,5010000],["OPPO A6 8-128 Vàng","0131491005112",10990000,10770000],["Galaxy A17 4-128","0131491004789",5690000,5000000],["Xiaomi Redmi Note 17 Pro 5G (8+256G) Xanh dương","0131491005506",12490000,11940000],["Galaxy A17 5G (8G+256G) Xám","0131491004756",7990000,7590000],["Galaxy A07s 4-64","0131491005553",4190000,3680000],["Galaxy A27 8-128","0131491005306",10190000,8480000],["Galaxy A37 (6G+128G) Tím","0131491005167",11190000,9330000],["OPPO A6 Pro 8+128 xanh","0131491004848",8290000,8120000],["Galaxy A06 5G (6G+128GB) X.Nhạt","0131491004494",0,4110000],["OPPO A6x 4+128GB Xanh","0131491005004",7090000,6940000],["OPPO Reno16 F 5G 8+128GB Trắng","0131491005325",14990000,14690000],["Galaxy S26 Ultra 12-256GB Tím","0131491005068",40990000,28940000],["Galaxy A56 5G (8G+256G) Xanh","0131491004501",0,10790000],["Xiaomi Redmi Note 17 (6+128G) Tím","0131491005487",7690000,7530000],["Galaxy S26 FE (8+256GB) Xanh Lá","0131491005479",21990000,18890000],["Galaxy A07 5G (6G+128G) Tím","0131491005243",6990000,5140000],["OPPO A7 Pro 5G 8+128 Xanh","0131491005558",13490000,13220000],["Xiaomi POCO C71 (4+64G) Vàng","0131491005214",3990000,3710000]]},"Hải Anh":{"time":"09/10/2026 16:34","rows":[["vivo Y39 5G (8+128GB) Xanh","0131491004629",7360000,7210000],["Honor X6c (6+256GB) Trắng","0131491004673",4990000,4890000],["vivo Y05 (4+128GB) xanh","0131491005224",5990000,5870000],["realme C100 (6-128GB) - Nâu","0131491005180",8290000,7700000],["realme C85 6-128GB Xanh","0131491004954",5690000,5400000],["realme C100i (4-64GB) - Tím","0131491005237",5290000,5020000],["Xiaomi Redmi A7 Pro (4+64G) Xanh dương","0131491005201",4490000,4400000],["OPPO A6 Pro 5G 8+256 Hồng","0131491004852",10990000,10770000],["Honor 600 Lite 5G (8+256GB) Vàng","0131491005281",10990000,9770000],["Redmi 17 (4+128G) Tím","0131491005385",5990000,5470000],["OPPO Reno16 F 5G 8+128GB Tím nhạt","0131491005327",14990000,14690000],["Redmi A5 (3+64G) Vàng","0131491004541",0,2740000],["Galaxy A57 (8G+256G) Xanh","0131491005150",15490000,11610000],["Xiaomi 17T 5G (12+256G) Trắng","0131491005258",20090000,17480000],["OPPO Reno15 F 5G 12+256GB X.nhạt","0131491004968",12990000,12730000],["OPPO A5 (8+128GB) Xanh lá","0131491004752",6290000,6160000],["Galaxy A08 4-128","0131491005547",5590000,5010000],["OPPO A6 8-128 Vàng","0131491005112",10990000,10770000],["Vivo V80 Lite 5G (6+128GB) xanh","0131491005540",12990000,12730000],["realme 16T 5G 8-128GB Đen","0131491005274",10290000,9770000],["vivo V70 FE 5G (8+256GB) Tím","0131491005173",13990000,13710000],["Galaxy A17 4-128","0131491004789",5690000,5000000],["Honor X5c Plus (4+64GB) Xanh","0131491005028",3690000,3610000],["Xiaomi Redmi Note 17 Pro 5G (8+256G) Xanh dương","0131491005506",12490000,11940000],["vivo Y11d (6+128GB) bạch kim","0131491005220",7290000,7140000],["Galaxy A17 5G (8G+256G) Xám","0131491004756",7990000,7590000],["Honor X7d (8+256GB) Vàng","0131491004872",7190000,6840000],["realme 16 5G 8-256GB Đen","0131491005031",11490000,10910000],["Galaxy A07s 4-64","0131491005553",4190000,3680000],["OPPO Reno15 5G 8+256 Xanh dương","0131491004965",15990000,15670000],["Honor X9d 5G (12GB+256GB) Vàng","0131491004941",13490000,13220000],["OPPO Reno16 5G 8+256 Trắng","0131491005319",18990000,18610000],["vivo Y29 (8-128GB) Trắng","0131491004472",0,6380000],["Galaxy A27 8-128","0131491005306",10190000,8480000],["Galaxy A37 (6G+128G) Tím","0131491005167",11190000,9330000],["Galaxy A07 4-64","0131491004765",3890000,3690000],["OPPO A6 Pro 8+128 xanh","0131491004848",8290000,8120000],["Galaxy A06 5G (6G+128GB) X.Nhạt","0131491004494",0,4110000],["OPPO A6x 4+128GB Xanh","0131491005004",7090000,6940000],["vivo Y31d (6+128GB) đen","0131491005017",8990000,8810000],["vivo V60 Lite 5G (8+256GB) Hồng","0131491004860",10490000,9440000],["Galaxy A56 5G (8G+256G) Xanh","0131491004501",0,10790000],["realme Note 70 4-64GB Vàng","0131491004740",0,3090000],["Xiaomi Redmi 15C (6+128G)X.dương","0131491004829",4990000,4890000],["Xiaomi Redmi Note 17 (6+128G) Tím","0131491005487",7690000,7530000],["Galaxy S26 FE (8+256GB) Xanh Lá","0131491005479",21990000,18890000],["Galaxy A07 5G (6G+128G) Tím","0131491005243",6990000,5140000],["Galaxy S25 (12G+256G) Xanh Dương","0131491004435",22580000,18360000],["vivo Y05e (4+64GB) xanh","0131491005475",4490000,4400000],["OPPO A7 Pro 5G 8+128 Xanh","0131491005558",13490000,13220000],["Xiaomi POCO C71 (4+64G) Vàng","0131491005214",3990000,3710000],["realme C85 Pro 8-128GB Tím","0131491004868",6990000,6500000],["realme Note 80 (4-64GB) - Đen","0131491005116",4690000,4150000],["realme C100x 4-128GB Xanh","0131491005295",6990000,6850000]]}};
+
+let deal=DEFAULT_DEAL;
+let erp=Object.assign({},SAMPLE_ERP);
+let stStore="Hải Anh";
+const ST_STORES=["Hải Anh","Trực Cường"];
+let stChecked=null;
+
+const BRANDS=new Set(["samsung","xiaomi","honor","oppo","vivo","realme","motorola","nokia","tecno","infinix","itel","poco","apple"]);
+const SPECRE=/\(?\s*(\d+)\s*(?:gb?)?\s*[+\-\/]\s*(\d+)\s*(?:gb?|t)?\s*\)?/i;
+function pkey(n){
+  n=String(n||"").toLowerCase().replace(/đ/g,"d");
+  const m=n.match(SPECRE); if(!m) return null;
+  const toks=(n.slice(0,m.index).match(/[a-z0-9.]+/g)||[]).filter(t=>!BRANDS.has(t));
+  return {toks,spec:m[1]+"+"+m[2],head:n.slice(0,m.index)};
+}
+const sameArr=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+function matchDeal(){
+  const rows=(erp[stStore]?.rows||[]).map(([n,c,g,km])=>({n,c,g,km,k:pkey(n)}));
+  const dk=deal.items.map(d=>({...d,k:pkey(d.n)}));
+  const res=[], usedDeal=new Set();
+  for(const r of rows){
+    let hit=null;
+    if(r.k){
+      const rb=r.k.toks.filter(t=>t!=="5g"), r5=r.k.toks.includes("5g");
+      for(const d of dk){
+        if(!d.k||d.k.spec!==r.k.spec) continue;
+        const db=d.k.toks.filter(t=>t!=="5g"), d5=d.k.toks.includes("5g");
+        if(!sameArr(db,rb)) continue;
+        if(d5&&!r5) continue;
+        if(!d5&&r5&&dk.some(x=>x!==d&&x.k&&x.k.spec===d.k.spec&&x.k.toks.includes("5g")&&sameArr(x.k.toks.filter(t=>t!=="5g"),db))) continue;
+        hit=d; break;
+      }
+    }
+    if(hit) usedDeal.add(hit);
+    res.push({...r,deal:hit});
+  }
+  return {rows:res,missing:dk.filter(d=>!usedDeal.has(d))};
+}
+const shortName=n=>{const k=pkey(n);if(!k)return n;const m=String(n).match(SPECRE);return (String(n).slice(0,m.index).trim()+" ("+k.spec.replace("+","+")+")").replace(/\s+/g," ")};
+
+/* ----- giao diện ----- */
+function stRenderHead(){
+  $("#dealMeta").textContent=`${deal.items.length} máy · ${deal.period||""}`;
+  $("#dealReset").hidden=deal===DEFAULT_DEAL;
+  $("#dName").value=deal.name||""; $("#dPeriod").value=deal.period||"";
+  const w=$("#dealWarn"), pr=parsePeriod(deal.period); w.hidden=!(pr&&NOW>pr.en);
+  if(!w.hidden) w.textContent=`⚠ Bảng deal ${deal.period} đã hết hạn. Nạp bảng deal tháng mới trước khi in.`;
+}
+function stRenderStores(){
+  const box=$("#stStoreChips"); box.innerHTML="";
+  for(const n of [...new Set([...ST_STORES,...Object.keys(erp)])]){
+    const b=document.createElement("button"); b.className="chip"; b.setAttribute("aria-pressed",n===stStore);
+    b.textContent=n+(erp[n]?` · ${erp[n].time}`:" · chưa có file");
+    b.onclick=()=>{stStore=n;stChecked=null;stRenderStores();stRenderAll()}; box.append(b);
+  }
+  $("#stStoreName").textContent=stStore;
+}
+function stRenderAll(){
+  const {rows,missing}=matchDeal();
+  if(!stChecked) stChecked=new Set(rows.filter(r=>r.deal&&r.g>r.km).map(r=>r.c));
+  const tb=$("#stBody"); tb.innerHTML="";
+  const sorted=[...rows].sort((a,b)=>(!!b.deal-!!a.deal)||((b.g>b.km)-(a.g>a.km)));
+  let lastHdr=null;
+  for(const r of sorted){
+    const hdr=r.deal?"Có trong bảng deal":(r.g>r.km?"Máy khác đang giảm giá (không có trong bảng deal)":"Không giảm giá");
+    if(hdr!==lastHdr){const h=document.createElement("tr");h.className="grp";h.innerHTML=`<td colspan="6"></td>`;h.firstChild.textContent=hdr;tb.append(h);lastHdr=hdr}
+    const tr=document.createElement("tr"); if(!r.deal) tr.className="off";
+    let note="";
+    if(r.deal&&r.g&&r.deal.p!==r.g) note=`<span class="tag age">Giá gạch khác bảng deal (${fmt(r.deal.p)})</span>`;
+    else if(r.deal) note=`<span class="tag on">Khớp giá bảng deal</span>`;
+    if(!(r.g>r.km)) note=`<span class="tag no">Không có giá gạch</span>`;
+    tr.innerHTML=`<td><input type="checkbox" aria-label="Chọn"></td><td></td><td></td><td class="n old">${r.g?fmt(r.g):"—"}</td><td class="n km">${fmt(r.km)}</td><td>${note}</td>`;
+    tr.children[1].innerHTML=`<div></div><div class="code"></div>`; tr.children[1].firstChild.textContent=r.n; tr.children[1].lastChild.textContent=r.c;
+    tr.children[2].textContent=r.deal?r.deal.n:"—";
+    const cb=tr.querySelector("input"); cb.checked=stChecked.has(r.c); cb.disabled=!(r.g>r.km);
+    cb.onchange=()=>{cb.checked?stChecked.add(r.c):stChecked.delete(r.c);stRenderSummary();stRenderPreview()};
+    tb.append(tr);
+  }
+  if(!rows.length){const h=document.createElement("tr");h.innerHTML=`<td colspan="6" class="status">Chưa có bảng giá bàn trải nghiệm của ${stStore}. Xuất file từ ERP rồi kéo vào bước 2.</td>`;tb.append(h)}
+  $("#stMissSum").textContent=`${missing.length} máy trong bảng deal không có trên bàn trải nghiệm ${stStore}`;
+  $("#stMiss").textContent=missing.map(d=>d.n).join(" · ");
+  stRenderSummary(); stRenderPreview();
+}
+const stSelected=()=>matchDeal().rows.filter(r=>stChecked.has(r.c));
+function stRenderAge(){
+  const w=$("#stAgeWarn"), e=erp[stStore], t=e&&parseVnTime(e.time); w.className="warnbar";
+  if(!e){w.hidden=true;return}
+  const days=t?Math.floor((NOW-t)/864e5):0; w.hidden=false;
+  if(days>=2) w.textContent=`⚠ Giá ${stStore} lấy từ file ngày ${e.time} (${days} ngày trước). Giá máy đổi hằng ngày — xuất file mẫu 58 mới rồi kéo vào bước 2 trước khi in.`;
+  else { w.classList.add("info"); w.textContent=`Giá ${stStore} lấy từ file ngày ${e.time}.`; }
+}
+function stRenderSummary(){
+  stRenderAge();
+  const {rows}=matchDeal(); const inDeal=rows.filter(r=>r.deal).length;
+  const n=stSelected().length, per=+$("#stPer").value, sh=Math.ceil(n/per);
+  $("#stSummary").innerHTML=`<span><b>${inDeal}</b>/${rows.length} máy trên bàn có trong bảng deal</span><span><b>${n}</b>sticker đã chọn</span><span><b>${sh}</b>tờ A4</span>`;
+  $("#stDlBtn").textContent=n?`Tải PDF ${stStore} (${n} cái · ${sh} tờ)`:"Chọn ít nhất 1 máy"; $("#stDlBtn").disabled=!n;
+  $("#stDlBoth").hidden=Object.keys(erp).length<2;
+}
+$("#stSelDeal").onclick=()=>{stChecked=null;stRenderAll()};
+$("#stSelNone").onclick=()=>{stChecked=new Set();stRenderAll()};
+["#stTitle","#stPeriod","#stSub","#stPer"].forEach(s=>$(s).addEventListener("input",()=>{store.set("sticker.opts",{t:$("#stTitle").value,p:$("#stPeriod").value,s:$("#stSub").value,n:$("#stPer").value});stRenderSummary();stRenderPreview()}));
+(()=>{const o=store.get("sticker.opts");if(!o)return;$("#stTitle").value=o.t;$("#stPeriod").value=o.p;$("#stSub").value=o.s;$("#stPer").value=o.n})();
+
+/* ----- bảng deal: dán / đọc ảnh ----- */
+$("#dealPasteToggle").onclick=()=>{const p=$("#dealPanel");p.hidden=!p.hidden;if(!p.hidden&&!$("#dealBox").value)$("#dealBox").value=deal.items.map(i=>i.n+"\t"+fmt(i.p)).join("\n")};
+$("#dealCancel").onclick=()=>{$("#dealPanel").hidden=true};
+$("#dealReset").onclick=()=>{deal=DEFAULT_DEAL;stRenderHead();stChecked=null;stRenderAll()};
+$("#dealUse").onclick=()=>{
+  const items=$("#dealBox").value.split(/\r?\n/).map(l=>{const c=l.split(/\t|\s*\|\s*/).map(s=>s.trim()).filter(Boolean);if(c.length<2)return null;const p=toNum(c[c.length-1]);const n=c.slice(0,-1).filter(x=>!/^\d{1,2}$/.test(x)).join(" ");return n&&p>=100000?{n,p}:null}).filter(Boolean);
+  if(!items.length){$("#dealMsg").textContent="Chưa đọc được dòng nào. Mỗi dòng cần Tên và Giá.";$("#dealMsg").className="status err";return}
+  deal={name:$("#dName").value.trim()||"Deal",period:$("#dPeriod").value.trim(),items};
+  $("#dealPanel").hidden=true; $("#stPeriod").value=deal.period||$("#stPeriod").value; stRenderHead(); stChecked=null; stRenderAll();
+  $("#dealStatus").className="status ok"; $("#dealStatus").textContent=`Đã nạp ${items.length} máy.`;
+};
+(async()=>{
+  if(!window.claude?.use) return;
+  const sample=await window.claude.use("sample").catch(()=>null); if(!sample) return;
+  const lim=await sample.limits().catch(()=>null); if(!lim?.images) return;
+  $("#dealImgBtn").hidden=false;
+  $("#dealImg").onchange=async e=>{
+    const f=e.target.files[0]; e.target.value=""; if(!f) return;
+    const s=$("#dealStatus"); s.className="status"; s.textContent="Claude đang đọc ảnh bảng deal… (thường mất 20–60 giây)";
+    try{
+      const data=await sample.json(`Ảnh là bảng giá deal điện thoại hằng tháng của chuỗi bán lẻ. Đọc CHÍNH XÁC mọi dòng trong bảng (cột Sản phẩm và Giá bán lẻ), giữ nguyên tên kể cả dung lượng RAM/ROM, bỏ ghi chú như "(Từ 09/10)".
+Trả về DUY NHẤT JSON: {"name":"tên chương trình, vd Deal đúng ý","period":"dd/mm – dd/mm (thời gian áp dụng ghi ở cuối ảnh)","items":[{"n":"tên sản phẩm","p":giá bán lẻ dạng số nguyên}]}. Giữ đúng thứ tự STT.`,{images:[f],modelTier:"complex",cache:false});
+      const items=(data?.items||[]).map(i=>({n:String(i.n||"").trim(),p:Number(i.p)||0})).filter(i=>i.n&&i.p);
+      if(!items.length) throw {code:"empty"};
+      $("#dName").value=data.name||"Deal"; $("#dPeriod").value=data.period||"";
+      $("#dealBox").value=items.map(i=>i.n+"\t"+fmt(i.p)).join("\n"); $("#dealPanel").hidden=false;
+      s.className="status ok"; s.textContent=`Đọc được ${items.length} máy. Kiểm lại trong ô bên dưới rồi bấm “Dùng bảng này”.`;
+    }catch(err){ s.className="status err"; s.textContent=err?.code==="not_granted"?"Chưa cho phép Claude đọc ảnh. Có thể dán bảng thay thế.":"Chưa đọc được ảnh này. Thử ảnh rõ hơn hoặc dán bảng."; }
+  };
+})();
+
+/* ----- file bảng giá ERP ----- */
+function parseErp(wb){
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:""});
+  const out=[]; let time="";
+  const num=v=>{const d=String(v??"").replace(/[^\d]/g,"");return d?Number(d):0};
+  for(const r of rows){
+    const ci=r.findIndex(v=>/^0?\d{12,13}$/.test(String(v).trim()));
+    if(ci<0) continue;
+    const gi=r.findIndex(v=>/^giá\s*:?$/i.test(String(v).trim()));
+    const prices=r.map((v,i)=>({i,v:String(v).trim()})).filter(x=>x.i>(gi<0?ci:gi)&&/^[\d.,]+\s*đ?$/.test(x.v)&&num(x.v)>=100000);
+    if(!prices.length) continue;
+    const km=num(prices[prices.length-1].v);
+    const g=gi>=0&&String(r[gi+1]).trim()&&prices[0].i===gi+1&&prices.length>1?num(prices[0].v):0;
+    out.push([String(r[0]).trim(),String(r[ci]).trim(),g,km]);
+    if(!time){const d=r.find(v=>v instanceof Date||typeof v==="number"&&v>40000&&v<60000);if(d){const dt=d instanceof Date?d:new Date(Math.round((d-25569)*864e5));const z=n=>String(n).padStart(2,"0");time=`${dt.getFullYear()}-${z(dt.getMonth()+1)}-${z(dt.getDate())} ${z(dt.getHours())}:${z(dt.getMinutes())}`}}
+  }
+  return {rows:out,time};
+}
+async function loadErp(f){
+  const st=$("#stSrc"); st.className="status"; st.textContent="Đang đọc…";
+  try{
+    const wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:true});
+    const r=parseErp(wb); if(!r.rows.length) throw 0;
+    const t=r.time?(()=>{const [d,h]=r.time.split(" ");const [Y,M,D]=d.split("-");return `${D}/${M}/${Y} ${h}`})():new Date().toLocaleString("vi-VN");
+    erp[stStore]={time:t,rows:r.rows};
+    st.className="status ok"; st.textContent=`Đang dùng file mới (${r.rows.length} máy) cho ${stStore} — chỉ trên máy này, lần mở này. Muốn cả nhóm dùng thì gửi file cho quản lý cập nhật lên trang.`;
+    stChecked=null; stRenderStores(); stRenderAll();
+  }catch(e){ st.className="status err"; st.textContent="Không đọc được file này. Cần file Excel xuất từ màn hình In bảng giá (có cột mã sản phẩm và giá)."; }
+}
+$("#stFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)loadErp(f)};
+const sd=$("#stDrop");
+["dragenter","dragover"].forEach(t=>sd.addEventListener(t,e=>{e.preventDefault();sd.classList.add("over")}));
+["dragleave","drop"].forEach(t=>sd.addEventListener(t,e=>{e.preventDefault();sd.classList.remove("over")}));
+sd.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)loadErp(f)});
+
+/* ----- vẽ sticker bát giác ----- */
+function octPath(ctx,cx,cy,r){ctx.beginPath();for(let k=0;k<8;k++){const a=Math.PI/8+k*Math.PI/4;ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a))}ctx.closePath()}
+function drawSticker(ctx,cx,cy,R,it,o){
+  const u=R/100; ctx.save(); ctx.textAlign="center"; ctx.textBaseline="alphabetic";
+  octPath(ctx,cx,cy,R); ctx.fillStyle="#fff"; ctx.fill(); ctx.lineWidth=3.2*u; ctx.strokeStyle="#111"; ctx.stroke();
+  octPath(ctx,cx,cy,R*0.92); ctx.lineWidth=1.2*u; ctx.stroke();
+  ctx.fillStyle="#111";
+  // ngôi sao nhỏ trên đỉnh
+  ctx.beginPath(); ctx.arc(cx,cy-R*0.7,8*u,0,Math.PI*2); ctx.lineWidth=1.4*u; ctx.stroke();
+  ctx.beginPath(); for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,rr=k%2?2.4*u:5.6*u;ctx.lineTo(cx+rr*Math.cos(a),cy-R*0.7+rr*Math.sin(a))} ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#111";
+  const W=R*1.5;
+  let s=fitFont(ctx,o.title,700,NF,W,22*u,10*u); ctx.font=`700 ${s}px ${NF}`; ctx.fillText(o.title,cx,cy-R*0.43);
+  const nm=shortName(it.n); s=fitFont(ctx,nm,700,UF,R*1.48,13*u,6*u); ctx.font=`700 ${s}px ${UF}`; ctx.fillText(nm,cx,cy-R*0.25);
+  const bare=!o.sub&&!o.period, oy=bare?cy+R*0.02:cy-R*0.04;
+  if(it.g){const old=fmt(it.g)+"đ"; s=fitFont(ctx,old,600,NF,R*1.3,19*u,9*u); ctx.font=`600 ${s}px ${NF}`; ctx.fillText(old,cx,oy);
+  const ow=ctx.measureText(old).width; ctx.lineWidth=2*u; ctx.beginPath(); ctx.moveTo(cx-ow/2-4*u,oy-s*.33); ctx.lineTo(cx+ow/2+4*u,oy-s*.33); ctx.stroke();}
+  const nw=fmt(it.km)+"đ"; s=fitFont(ctx,nw,700,NF,R*1.42,(bare?40:36)*u,14*u); ctx.font=`700 ${s}px ${NF}`; ctx.fillText(nw,cx,bare?cy+R*0.42:cy+R*0.3);
+  if(o.sub){ const bw=R*1.36,bh=13*u,by=cy+R*0.38; ctx.lineWidth=1.4*u; ctx.strokeRect(cx-bw/2,by,bw,bh);
+    s=fitFont(ctx,o.sub,700,UF,bw-6*u,8.5*u,4*u); ctx.font=`700 ${s}px ${UF}`; ctx.fillText(o.sub,cx,by+bh/2+s*.36); }
+  if(o.period){ ctx.font=`700 ${7.5*u}px ${UF}`; ctx.fillText("THỜI GIAN ÁP DỤNG:",cx,cy+R*0.62);
+  s=fitFont(ctx,o.period,700,UF,R*1.0,8.5*u,4*u); ctx.font=`700 ${s}px ${UF}`; ctx.fillText(o.period,cx,cy+R*0.73); }
+  ctx.restore();
+}
+function stBuildPages(){
+  const its=stSelected(), per=+$("#stPer").value, pages=[];
+  const o={title:$("#stTitle").value,period:$("#stPeriod").value.trim(),sub:$("#stSub").value.trim()};
+  const cols=per===6?2:3, rows=per===6?3:4, cw=A4W/cols, ch=A4H/rows, R=Math.min(cw,ch)/2*0.9/Math.cos(Math.PI/8);
+  for(let p=0;p<its.length;p+=per){
+    const cv=document.createElement("canvas"); cv.width=A4W; cv.height=A4H; const ctx=cv.getContext("2d");
+    ctx.fillStyle="#fff"; ctx.fillRect(0,0,A4W,A4H);
+    its.slice(p,p+per).forEach((it,k)=>{const c=k%cols,r=Math.floor(k/cols);drawSticker(ctx,c*cw+cw/2,r*ch+ch/2,R,it,o)});
+    pages.push(cv);
+  }
+  return pages;
+}
+let stPvT;
+function stRenderPreview(){clearTimeout(stPvT);stPvT=setTimeout(async()=>{await fontsReady;const pages=stBuildPages(),box=$("#stPreview");box.innerHTML="";$("#stPvMeta").textContent=pages.length?`${pages.length} tờ A4`:"Chưa chọn máy nào";pages.forEach((cv,i)=>{const f=document.createElement("figure");f.append(cv);const c=document.createElement("figcaption");c.textContent=`Tờ ${i+1}`;f.append(c);box.append(f)})},120)}
+$("#stDlBtn").onclick=async()=>{
+  const btn=$("#stDlBtn"),msg=$("#stDlMsg"); btn.disabled=true; msg.className="status"; msg.textContent="Đang tạo PDF…";
+  try{ await fontsReady; const fn=`Sticker_DT_${slug(stStore)}_${new Date().toISOString().slice(0,10)}.pdf`;
+    await savePdf(stBuildPages(),fn); msg.className="status ok"; msg.textContent=`Đã tạo ${fn}`;
+  }catch(e){ msg.className="status err"; msg.textContent=e?.code==="declined"||e?.code==="cancelled"?"Đã hủy lưu file.":"Chưa tải được file. Thử bấm lại."; }
+  finally{ btn.disabled=false; stRenderSummary(); }
+};
+$("#stDlBoth").onclick=async()=>{
+  const btn=$("#stDlBoth"),msg=$("#stDlMsg"); btn.disabled=true; msg.className="status";
+  const keepStore=stStore, keepChecked=stChecked, done=[];
+  try{ await fontsReady;
+    for(const st of Object.keys(erp)){
+      stStore=st; stChecked=new Set(matchDeal().rows.filter(r=>r.deal&&r.g>r.km).map(r=>r.c)); const n=stSelected().length; if(!n) continue;
+      msg.textContent=`Đang tạo PDF ${st}…`;
+      await savePdf(stBuildPages(),`Sticker_DT_${slug(st)}_${new Date().toISOString().slice(0,10)}.pdf`); done.push(`${st} (${n} cái)`);
+    }
+    msg.className="status ok"; msg.textContent=done.length?`Đã tạo: ${done.join(" · ")}. Mỗi file gồm máy có trong bảng deal của siêu thị đó.`:"Không có máy nào trong bảng deal.";
+  }catch(e){ msg.className="status err"; msg.textContent=e?.code==="declined"||e?.code==="cancelled"?"Đã hủy lưu file.":"Chưa tải được file. Thử bấm lại."; }
+  finally{ stStore=keepStore; stChecked=keepChecked; btn.disabled=false; stRenderStores(); stRenderAll(); }
+};
+
+/* ----- chuyển chế độ ----- */
+function setMode(m){
+  $("#modePopup").hidden=m!=="popup"; $("#modeSticker").hidden=m!=="sticker"; $("#modeManual").hidden=m!=="manual";
+  $("#tabPopup").setAttribute("aria-selected",m==="popup"); $("#tabSticker").setAttribute("aria-selected",m==="sticker"); $("#tabManual").setAttribute("aria-selected",m==="manual");
+  store.set("mode",m);
+  if(m==="sticker") stRenderPreview(); else if(m==="manual") renderMPreview(); else renderPreview();
+}
+$("#tabPopup").onclick=()=>setMode("popup"); $("#tabSticker").onclick=()=>setMode("sticker"); $("#tabManual").onclick=()=>setMode("manual");
+stRenderHead(); stRenderStores(); stRenderAll();
+/* ================= SỬA TAY (mẫu giống trang in vùng) ================= */
+const FIELD={
+  ten:{l:"Tên sản phẩm",w:"34%",t:"text"}, goc:{l:"Giá gốc",t:"money"}, km:{l:"Giá bán",t:"money"},
+  giam:{l:"Số tiền giảm",t:"money"}, pct:{l:"% giảm",t:"text"}, sub:{l:"Dòng phụ",t:"text"},
+  d1:{l:"Ưu đãi 1",t:"text"}, d2:{l:"Ưu đãi 2",t:"text"}, d3:{l:"Ưu đãi 3",t:"text"},
+  l1:{l:"Dòng 1",t:"text"}, l2:{l:"Dòng 2",t:"text"}, v1:{l:"Số 1",t:"text"}, l3:{l:"Dòng 3",t:"text"}, v2:{l:"Số 2",t:"text"}, note:{l:"Ghi chú",t:"text"}
+};
+const GRIDS={A7:{c:2,r:4,rot:1,lb:"A7 · 8/tờ"},A6P:{c:2,r:2,rot:0,lb:"A6 · 4/tờ"},A6L:{c:2,r:2,rot:1,lb:"A6 ngang · 4/tờ"},A5:{c:1,r:2,rot:0,lb:"A5 ngang · 2/tờ"},LED:{c:2,r:5,rot:0,lb:"LED · 10/tờ"},A4:{c:1,r:1,rot:0,lb:"A4 · 1/tờ"}};
+const money=v=>{const n=toNum(v);return n?fmt(n):""};
+const giamOf=r=>toNum(r.giam)||(toNum(r.goc)&&toNum(r.km)?toNum(r.goc)-toNum(r.km):0);
+const kmOf=r=>toNum(r.km)||(toNum(r.goc)&&toNum(r.giam)?toNum(r.goc)-toNum(r.giam):0);
+const pctOf=r=>{if(r.pct)return String(r.pct).replace(/[^\d]/g,"")+"%";const g=toNum(r.goc),k=kmOf(r);return g&&k?Math.round((1-k/g)*100)+"%":""};
+// khối nội dung: [loại, chữ, tỉ lệ cao, tuỳ chọn]
+const B=(t,w,o={})=>({t,w,...o});
+const TPLS=[
+ {id:"btn-giam",cat:"ICT",name:"Bàn trải nghiệm",kind:"Giá giảm",size:"A7",nameTop:1,fields:["ten","giam","goc","km","sub"],sub:"+ TRẢ GÓP 0%",
+  body:r=>[B("GIẢM NGAY",1,{f:"num"}),B(money(giamOf(r)),2.2,{f:"num",b:1}),B(r.sub,.7)]},
+ {id:"btn-gach",cat:"ICT",name:"Bàn trải nghiệm",kind:"Gạch giá",size:"A7",nameTop:1,fields:["ten","goc","km","sub"],sub:"+ TRẢ GÓP 0%",
+  body:r=>[B(money(r.goc),1.1,{f:"num",s:1}),B(money(kmOf(r)),2.2,{f:"num",b:1}),B(r.sub,.7)]},
+ {id:"led-giam",cat:"ICT",name:"LED điện thoại",kind:"Giá giảm",size:"LED",nameTop:1,fields:["ten","giam","goc","km","sub"],sub:"+ TRẢ GÓP 0%",
+  body:r=>[B("GIẢM NGAY",.9,{f:"num"}),B(money(giamOf(r)),2,{f:"num",b:1}),B(r.sub,.7)]},
+ {id:"led-gach",cat:"ICT",name:"LED điện thoại",kind:"Gạch giá",size:"LED",nameTop:1,fields:["ten","goc","km","sub"],sub:"+ TRẢ GÓP 0%",foot:"theo",
+  body:r=>[B(money(r.goc),1,{f:"num",s:1}),B(money(kmOf(r)),2,{f:"num",b:1}),B(r.sub,.7)]},
+ {id:"laptop",cat:"ICT",name:"Laptop",kind:"HSSV",size:"A4",noHead:1,noFoot:1,fields:["l1","l2","v1","l3","v2"],
+  def:{l1:"TOÀN BỘ LAPTOP",l2:"GIẢM THÊM ĐẾN",v1:"300 K",l3:"HS-SV GIẢM THÊM ĐẾN",v2:"1.000.000Đ"},
+  body:r=>[B(r.l1,.9,{b:1}),B(r.l2,.8,{b:1}),B(r.v1,3,{f:"num",b:1}),B("",.2,{line:1}),B(r.l3,.8,{b:1}),B(r.v2,2.4,{f:"num",b:1})]},
+ {id:"pk",cat:"ICT",name:"Phụ kiện",kind:"Phần trăm",size:"A7",nameTop:1,fields:["ten","pct","goc","km"],
+  body:r=>[B("GIẢM NGAY",1,{f:"num"}),B(pctOf(r),3,{f:"num",b:1})]},
+ {id:"ce-giam",cat:"CE",name:"Tivi · Tủ lạnh · Máy lạnh · Máy giặt",kind:"Giá giảm",size:"A5",sizes:["A5","A6L"],fields:["ten","giam","goc","km","sub"],sub:"+ TRẢ GÓP 0% LÃI SUẤT",
+  body:r=>[B("GIẢM NGAY",1,{f:"num"}),B(money(giamOf(r)),2.6,{f:"num",b:1}),B(r.sub,.7)]},
+ {id:"ce-gach",cat:"CE",name:"Tivi · Tủ lạnh · Máy lạnh · Máy giặt",kind:"Gạch giá",size:"A5",sizes:["A5","A6L"],fields:["ten","goc","km","sub"],sub:"+ TRẢ GÓP 0% LÃI SUẤT",
+  body:r=>[B(money(r.goc),1.1,{f:"num",s:1}),B(money(kmOf(r)),2.6,{f:"num",b:1}),B(r.sub,.7)]},
+ {id:"ce-ud",cat:"CE",name:"Tivi · Tủ lạnh · Máy lạnh · Máy giặt",kind:"Ưu đãi",size:"A5",sizes:["A5","A6L"],fields:["ten","d1","d2","d3"],
+  def:{d1:"Chương trình khuyến mãi 1",d2:"Chương trình khuyến mãi 2",d3:"Chương trình khuyến mãi 3"},
+  body:r=>[B("ƯU ĐÃI TỐT",1.2,{f:"num",b:1}),...["d1","d2","d3"].filter(k=>r[k]).map(k=>B("• "+r[k],.75,{b:1}))]},
+ {id:"mln",cat:"MLN",name:"Máy lọc nước",kind:"Giảm + Gạch",size:"A6P",nameTop:1,noFoot:1,fields:["ten","goc","km","giam","sub"],sub:"+ HỖ TRỢ TRẢ GÓP 0%",
+  body:r=>[B("GIẢM NGAY",.9,{f:"num"}),B(money(giamOf(r))+"đ",1.8,{f:"num",b:1}),B("",.15,{line:1}),B("",.9,{kv:["GIÁ",money(r.goc)+"đ",1]}),B("",1.2,{kv:["CÒN",money(kmOf(r))+"đ"]}),B(r.sub,.6)]},
+ {id:"mln-full",cat:"MLN",name:"Máy lọc nước",kind:"Giảm + Gạch",size:"A4",nameTop:1,noFoot:1,fields:["ten","goc","km","giam","sub"],sub:"+ HỖ TRỢ TRẢ GÓP 0%",
+  body:r=>[B("GIẢM NGAY",.9,{f:"num"}),B(money(giamOf(r))+"đ",1.8,{f:"num",b:1}),B("",.15,{line:1}),B("",.9,{kv:["GIÁ",money(r.goc)+"đ",1]}),B("",1.2,{kv:["CÒN",money(kmOf(r))+"đ"]}),B(r.sub,.6)]},
+ {id:"mln-full2",cat:"MLN",name:"Máy lọc nước",kind:"Giá sốc · %",size:"A4",noHead:1,noFoot:1,fields:["ten","goc","km","pct","note"],def:{note:"Khuyến mãi hoặc áp dụng theo ngày"},
+  body:r=>[B("MÁY LỌC NƯỚC",1,{f:"num",b:1}),B("GIÁ SỐC",1.6,{f:"num",b:1}),B(pctOf(r)?"-"+pctOf(r):"",1.4,{f:"num",b:1,inv:1}),B(r.ten,.8,{b:1}),B(money(r.goc)+"đ",1,{f:"num",s:1}),B(money(kmOf(r))+"đ",2.2,{f:"num",b:1}),B(r.note,.55)]},
+ {id:"gd-giam",cat:"GIA DỤNG",name:"Gia dụng",kind:"Giá giảm",size:"A7",sizes:["A7","A6P"],nameTop:1,fields:["ten","giam","goc","km","sub"],sub:"+ TRẢ GÓP 0%",
+  body:r=>[B("GIẢM NGAY",1,{f:"num"}),B(money(giamOf(r)),2.2,{f:"num",b:1}),B(r.sub,.7)]},
+ {id:"gd-gach",cat:"GIA DỤNG",name:"Gia dụng",kind:"Gạch giá",size:"A7",sizes:["A7","A6P"],nameTop:1,fields:["ten","goc","km","sub"],sub:"+ TRẢ GÓP 0%",
+  body:r=>[B(money(r.goc),1.1,{f:"num",s:1}),B(money(kmOf(r)),2.2,{f:"num",b:1}),B(r.sub,.7)]},
+ {id:"gd-ggc",cat:"GIA DỤNG",name:"Gia dụng",kind:"Gốc – Giảm – Còn",size:"A7",sizes:["A7","A6P"],nameTop:1,fields:["ten","goc","km","giam"],
+  body:r=>[B("",1,{kv:["GIÁ GỐC:",money(r.goc),1]}),B("",1,{kv:["GIẢM:",money(giamOf(r))]}),B("",1.8,{kv:["CÒN:",money(kmOf(r))],big:1})]},
+ {id:"qdh",cat:"GIA DỤNG",name:"Quạt điều hòa",kind:"Gạch giá",size:"A4",nameTop:1,fields:["ten","goc","km","sub"],sub:"+ TRẢ GÓP 0%",
+  body:r=>[B(money(r.goc),1.2,{f:"num",s:1}),B(money(kmOf(r)),2.6,{f:"num",b:1}),B(r.sub,.6)]},
+];
+TPLS.push({id:"sticker-gs",cat:"STICKER",name:"Sticker bát giác",kind:"Giảm sốc",size:"S1",sizes:["S1","S2","S6","S12"],title:"GIẢM SỐC",fields:["ten","goc","km","tg","sub"],
+  draw:(ctx,x,y,w,h,r,o)=>{const R=Math.min(w,h)/2*0.94/Math.cos(Math.PI/8);drawSticker(ctx,x+w/2,y+h/2,R,{n:r.ten||"",g:toNum(r.goc),km:kmOf(r)},{title:o.title,period:(r.tg||"").trim(),sub:(r.sub||"").trim()})}});
+FIELD.tg={l:"Thời gian áp dụng",t:"text"}; FIELD.ma={l:"Mã SP (làm QR)",t:"text",w:"17%"};
+
+/* ----- Sticker tròn: giá giảm + QR mã SP để nhân viên bắn ----- */
+function qrMatrix(text){try{const q=qrcode(0,"M");q.addData(text,/^\d+$/.test(text)?"Numeric":"Byte");q.make();return {n:q.getModuleCount(),dark:(a,b)=>q.isDark(a,b)}}catch(e){return null}}
+function rrect(ctx,x,y,w,h,r){r=Math.min(r,h/2,w/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function trunc(ctx,t,maxW){if(ctx.measureText(t).width<=maxW)return t;while(t.length>1&&ctx.measureText(t+"…").width>maxW)t=t.slice(0,-1);return t.trim()+"…"}
+function wrap2(ctx,text,wt,fam,maxW,maxPx,minPx){
+  const words=String(text).split(/\s+/).filter(Boolean); if(!words.length)return {s:minPx,lines:[]};
+  const split=()=>{let best=null;for(let k=1;k<words.length;k++){const a=words.slice(0,k).join(" "),b=words.slice(k).join(" ");const m=Math.max(ctx.measureText(a).width,ctx.measureText(b).width);if(!best||m<best.m)best={m,lines:[a,b]}}return best};
+  for(let s=Math.round(maxPx);s>=minPx;s--){ctx.font=`${wt} ${s}px ${fam}`;
+    if(ctx.measureText(words.join(" ")).width<=maxW)return {s,lines:[words.join(" ")]};
+    const b=split(); if(b&&b.m<=maxW)return {s,lines:b.lines}}
+  ctx.font=`${wt} ${minPx}px ${fam}`; const b=split();
+  return {s:minPx,lines:b?b.lines.map(t=>trunc(ctx,t,maxW)):[trunc(ctx,words.join(" "),maxW)]};
+}
+function drawRoundQR(ctx,cx,cy,R,r,o){
+  const u=R/100, g=toNum(r.goc)||0, km=kmOf(r)||0, disc=g&&km&&g>km?g-km:0, pct=disc?Math.round(disc/g*100):0;
+  ctx.save(); ctx.textAlign="center"; ctx.textBaseline="alphabetic";
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.fillStyle="#fff"; ctx.fill(); ctx.lineWidth=3*u; ctx.strokeStyle="#111"; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx,cy,R*.92,0,Math.PI*2); ctx.lineWidth=1.2*u; ctx.stroke();
+  ctx.fillStyle="#111";
+  // tiêu đề
+  let s=fitFont(ctx,o.title,700,NF,R*.95,20*u,9*u); ctx.font=`700 ${s}px ${NF}`; ctx.fillText(o.title,cx,cy-R*.64);
+  // tên sản phẩm (tối đa 2 dòng)
+  const nm=wrap2(ctx,r.ten||"",700,UF,R*1.42,11*u,6*u); ctx.font=`700 ${nm.s}px ${UF}`;
+  const ny=nm.lines.length>1?cy-R*.51:cy-R*.45; nm.lines.forEach((t,i)=>ctx.fillText(t,cx,ny+i*nm.s*1.18));
+  // giá gốc gạch + % giảm
+  if(disc){ const old=fmt(g)+"đ"; const so=fitFont(ctx,old,600,NF,R*.75,15*u,8*u); ctx.font=`600 ${so}px ${NF}`; const ow=ctx.measureText(old).width;
+    const bt="-"+pct+"%", bs=so*.8; ctx.font=`700 ${bs}px ${NF}`; const bw=ctx.measureText(bt).width+bs*.8, bh=bs*1.35, gap=so*.45, x0=cx-(ow+gap+bw)/2, by=cy-R*.19;
+    ctx.font=`600 ${so}px ${NF}`; ctx.textAlign="left"; ctx.fillText(old,x0,by);
+    ctx.lineWidth=Math.max(1,so*.07); ctx.beginPath(); ctx.moveTo(x0-so*.1,by-so*.33); ctx.lineTo(x0+ow+so*.1,by-so*.33); ctx.stroke();
+    rrect(ctx,x0+ow+gap,by-so*.33-bh/2,bw,bh,bh*.3); ctx.fill(); ctx.fillStyle="#fff"; ctx.font=`700 ${bs}px ${NF}`; ctx.textAlign="center"; ctx.fillText(bt,x0+ow+gap+bw/2,by-so*.33+bs*.36); ctx.fillStyle="#111"; }
+  // giá bán (to nhất)
+  if(km){ const nw=fmt(km)+"đ"; s=fitFont(ctx,nw,700,NF,R*1.5,34*u,14*u); ctx.font=`700 ${s}px ${NF}`; ctx.fillText(nw,cx,cy+(disc?R*.15:R*.09)); }
+  // số tiền giảm
+  if(disc){ const pt="GIẢM "+fmt(disc)+"đ"; const ps=fitFont(ctx,pt,700,NF,R*1.1,12*u,6*u); ctx.font=`700 ${ps}px ${NF}`; const pw=ctx.measureText(pt).width+ps*1.4, ph=ps*1.6, py=cy+R*.2;
+    rrect(ctx,cx-pw/2,py,pw,ph,ph/2); ctx.fill(); ctx.fillStyle="#fff"; ctx.fillText(pt,cx,py+ph/2+ps*.36); ctx.fillStyle="#111"; }
+  // QR
+  const side=R*.40, qx=cx-side/2, qy=cy+R*.43, code=String(r.ma||"").trim(), q=code?qrMatrix(code):null;
+  ctx.fillStyle="#fff"; ctx.fillRect(qx,qy,side,side);
+  if(q){ const mod=side/(q.n+2); ctx.fillStyle="#000";
+    for(let a=0;a<q.n;a++)for(let b=0;b<q.n;b++) if(q.dark(a,b)){const x1=Math.round((b+1)*mod),x2=Math.round((b+2)*mod),y1=Math.round((a+1)*mod),y2=Math.round((a+2)*mod);ctx.fillRect(qx+x1,qy+y1,x2-x1,y2-y1)} }
+  else { ctx.setLineDash([3*u,2*u]); ctx.lineWidth=1*u; ctx.strokeRect(qx+2*u,qy+2*u,side-4*u,side-4*u); ctx.setLineDash([]); ctx.font=`600 ${5*u}px ${UF}`; ctx.fillText("THIẾU MÃ SP",cx,qy+side/2+2*u); }
+  ctx.fillStyle="#111"; const my=qy+side/2;
+  // bên trái QR: BẮN MÃ
+  s=fitFont(ctx,"BẮN MÃ",700,NF,R*.3,9*u,5*u); ctx.font=`700 ${s}px ${NF}`; const lx=cx-R*.42;
+  ctx.fillText("BẮN",lx,my-s*.1); ctx.fillText("MÃ",lx,my+s*1.05);
+  // bên phải QR: mã SP bằng chữ
+  if(code){ const rx=cx+R*.42, h2=Math.ceil(code.length/2), l1=code.slice(0,h2), l2=code.slice(h2);
+    const cs=Math.min(fitFont(ctx,l2.length>l1.length?l2:l1,700,NF,R*.3,7*u,4*u),7*u);
+    ctx.font=`600 ${Math.max(4*u,cs*.75)}px ${UF}`; ctx.fillText("MÃ SP",rx,my-cs*1.25);
+    ctx.font=`700 ${cs}px ${NF}`; ctx.fillText(l1,rx,my-cs*.05); ctx.fillText(l2,rx,my+cs*1.1); }
+  ctx.restore();
+}
+TPLS.push({id:"sticker-tron",cat:"STICKER",name:"Sticker tròn QR",kind:"QR + giá giảm",size:"S6",sizes:["S6","S12"],title:"GIẢM SỐC",fields:["ten","ma","goc","km"],
+  draw:(ctx,x,y,w,h,r,o)=>drawRoundQR(ctx,x+w/2,y+h/2,Math.min(w,h)/2*.95,r,o)});
+
+Object.assign(GRIDS,{S1:{c:1,r:1,rot:0,lb:"To · 1/tờ (~19 cm)"},S2:{c:1,r:2,rot:0,lb:"Vừa · 2/tờ (~14 cm)"},S6:{c:2,r:3,rot:0,lb:"Nhỏ · 6/tờ (~9 cm)"},S12:{c:3,r:4,rot:0,lb:"Mini · 12/tờ (~6,5 cm)"}});
+const CATS=["ICT","CE","MLN","GIA DỤNG","STICKER"];
+let mCat=store.get("man.cat")||"CE"; let mTpl=TPLS.find(t=>t.id===store.get("man.tpl"))||TPLS.find(t=>t.cat===mCat); mCat=mTpl.cat;
+let mRows=store.get("man.rows."+mTpl.id)||[];
+let mSize=(store.get("man.size")||{});
+
+function drawCard(ctx,x,y,w,h,tpl,r,o){
+  const u=Math.min(w,h)/100; const m=3.2*u; const L=x+m,T=y+m,W=w-2*m,H=h-2*m;
+  ctx.save(); ctx.fillStyle="#fff"; ctx.fillRect(x,y,w,h); ctx.strokeStyle="#111"; ctx.fillStyle="#111"; ctx.textAlign="center"; ctx.textBaseline="alphabetic";
+  ctx.lineWidth=.9*u; ctx.strokeRect(L,T,W,H);
+  let top=T, bot=T+H;
+  if(!tpl.noHead){
+    const hh=Math.min(H*.2,W*.24); ctx.beginPath();ctx.moveTo(L,T+hh);ctx.lineTo(L+W,T+hh);ctx.stroke();
+    const g=hh-3*u; ctx.lineWidth=.6*u; ctx.strokeRect(L+1.5*u,T+1.5*u,g,g); drawGift(ctx,L+2.5*u,T+2.2*u,g-2.4*u);
+    const cw=o.corner==="pct"&&pctOf(r)?hh*1.25:0;
+    if(cw){ctx.fillRect(L+W-cw-1.5*u,T+1.5*u,cw,g);ctx.fillStyle="#fff";const t="-"+pctOf(r);const s=fitFont(ctx,t,700,NF,cw-2*u,g*.7,4);ctx.font=`700 ${s}px ${NF}`;ctx.fillText(t,L+W-1.5*u-cw/2,T+1.5*u+g/2+s*.36);ctx.fillStyle="#111"}
+    const tx=L+g+3*u, tw=W-g-5*u-cw-(cw?1.5*u:0); const s=fitFont(ctx,o.title,700,NF,tw,hh*.62,4); ctx.font=`700 ${s}px ${NF}`; ctx.fillText(o.title,tx+tw/2,T+hh/2+s*.36);
+    top=T+hh;
+  }
+  if(!tpl.noFoot && !(tpl.nameTop && o.foot==="none")){
+    const fh=Math.max(H*.1,6*u); const by=T+H-fh-1.5*u; ctx.lineWidth=.6*u;
+    const hasDate=o.foot!=="none"; const dw=hasDate?W*(tpl.nameTop?1:.34):0;
+    if(!tpl.nameTop){ const nw=W-3*u-dw-(hasDate?1.5*u:0); ctx.strokeRect(L+1.5*u,by,nw,fh); const s=fitFont(ctx,r.ten||"",`italic 600`,UF,nw-3*u,fh*.6,3); ctx.font=`italic 600 ${s}px ${UF}`; ctx.fillText(r.ten||"",L+1.5*u+nw/2,by+fh/2+s*.36);
+      if(hasDate){const dx=L+1.5*u+nw+1.5*u, dww=W-3*u-nw-1.5*u; ctx.strokeRect(dx,by,dww,fh); const s2=fitFont(ctx,o.footText,600,UF,dww-2*u,fh*.5,3); ctx.font=`600 ${s2}px ${UF}`; ctx.fillText(o.footText,dx+dww/2,by+fh/2+s2*.36)} }
+    else if(hasDate){ const dww=W-3*u; ctx.strokeRect(L+1.5*u,by,dww,fh); const s2=fitFont(ctx,o.footText,600,UF,dww-4*u,fh*.5,3); ctx.font=`600 ${s2}px ${UF}`; ctx.fillText(o.footText,L+W/2,by+fh/2+s2*.36) }
+    bot=by-1*u;
+  }
+  if(tpl.nameTop && r.ten){ const nh=Math.min((bot-top)*.13,W*.09); const s=fitFont(ctx,r.ten,700,UF,W-6*u,nh*.75,3); ctx.font=`700 ${s}px ${UF}`; ctx.fillText(r.ten,L+W/2,top+2*u+nh*.8); top+=nh+2*u; }
+  const blocks=tpl.body(r).filter(b=>b.t||b.kv||b.line); const tw=blocks.reduce((a,b)=>a+b.w,0)||1; const avail=bot-top-2*u; let cy=top+1*u;
+  for(const b of blocks){
+    const bh=avail*b.w/tw; const fam=b.f==="num"?NF:UF, wt=b.b||b.f==="num"?700:600;
+    if(b.line){ctx.lineWidth=.4*u;ctx.beginPath();ctx.moveTo(L+W*.15,cy+bh/2);ctx.lineTo(L+W*.85,cy+bh/2);ctx.stroke()}
+    else if(b.kv){ const [k,v,strike]=b.kv; const ks=fitFont(ctx,k,700,NF,W*.27,bh*.55,3); ctx.font=`700 ${ks}px ${NF}`; ctx.textAlign="left"; ctx.fillText(k,L+5*u,cy+bh*.68);
+      ctx.textAlign="right"; const vs=fitFont(ctx,v,700,NF,W*.58,bh*(b.big?.85:.7),3); ctx.font=`700 ${vs}px ${NF}`; ctx.fillText(v,L+W-5*u,cy+bh*.72);
+      if(strike){const vw=ctx.measureText(v).width;ctx.lineWidth=.6*u;ctx.beginPath();ctx.moveTo(L+W-5*u-vw-1*u,cy+bh*.72-vs*.33);ctx.lineTo(L+W-4*u,cy+bh*.72-vs*.33);ctx.stroke()} ctx.textAlign="center"; }
+    else { const s=fitFont(ctx,b.t,wt,fam,W-8*u,bh*.82,3); ctx.font=`${wt} ${s}px ${fam}`; const ty=cy+bh/2+s*.36;
+      if(b.inv){const tw2=ctx.measureText(b.t).width+6*u;ctx.fillRect(L+W/2-tw2/2,cy+bh*.08,tw2,bh*.84);ctx.fillStyle="#fff";ctx.fillText(b.t,L+W/2,ty);ctx.fillStyle="#111"}
+      else ctx.fillText(b.t,L+W/2,ty);
+      if(b.s){const tw2=ctx.measureText(b.t).width;ctx.lineWidth=Math.max(.5*u,s*.06);ctx.beginPath();ctx.moveTo(L+W/2-tw2/2-3*u,ty-s*.33);ctx.lineTo(L+W/2+tw2/2+3*u,ty-s*.33);ctx.stroke()} }
+    cy+=bh;
+  }
+  ctx.restore();
+}
+function mOpts(){
+  const d=$("#printDate").value; const [Y,M,D]=(d||"").split("-");
+  const f=$("#mFoot").value; return {title:$("#mTitle").value,corner:$("#mCorner").value,foot:f,footText:f==="date"?`NGÀY IN: ${D}/${M}/${Y}`:f==="theo"?"ÁP DỤNG THEO NGÀY":""};
+}
+const curSize=()=>mSize[mTpl.id]||mTpl.size;
+function mBuildPages(rows,tpl=mTpl,size=curSize(),o=mOpts()){
+  const g=GRIDS[size], per=g.c*g.r, list=[]; rows.forEach(r=>{for(let i=0;i<Math.max(1,+r.sl||1);i++)list.push(r)});
+  const pages=[];
+  for(let p=0;p<list.length;p+=per){
+    const cv=document.createElement("canvas"); cv.width=A4W; cv.height=A4H; const ctx=cv.getContext("2d"); ctx.fillStyle="#fff"; ctx.fillRect(0,0,A4W,A4H);
+    const cw=A4W/g.c, ch=A4H/g.r;
+    list.slice(p,p+per).forEach((r,k)=>{const c=k%g.c,rr=Math.floor(k/g.c);
+      if(tpl.draw) tpl.draw(ctx,c*cw,rr*ch,cw,ch,r,o);
+      else if(g.rot){ctx.save();ctx.translate(c*cw+cw,rr*ch);ctx.rotate(Math.PI/2);drawCard(ctx,0,0,ch,cw,tpl,r,o);ctx.restore()} else drawCard(ctx,c*cw,rr*ch,cw,ch,tpl,r,o)});
+    ctx.save();ctx.strokeStyle="#999";ctx.setLineDash([6,6]);ctx.lineWidth=1;ctx.beginPath();
+    for(let i=1;i<g.c;i++){ctx.moveTo(i*cw,0);ctx.lineTo(i*cw,A4H)} for(let j=1;j<g.r;j++){ctx.moveTo(0,j*ch);ctx.lineTo(A4W,j*ch)} ctx.stroke();ctx.restore();
+    pages.push(cv);
+  }
+  return pages;
+}
+/* ----- giao diện ----- */
+function sampleRow(t){const r={ten:"Tên sản phẩm",goc:"12.990.000",km:"9.990.000",sub:t.sub||"",sl:1,...(t.def||{})};if(t.id==="pk")r.pct="30%";return r}
+function mRenderCats(){
+  const box=$("#mCats"); box.innerHTML="";
+  CATS.forEach(c=>{const b=document.createElement("button");b.className="chip";b.textContent=c;b.setAttribute("aria-pressed",c===mCat);b.onclick=()=>{mCat=c;store.set("man.cat",c);mRenderCats();mRenderTpls()};box.append(b)});
+}
+async function mRenderTpls(){
+  const box=$("#mTpls"); box.innerHTML=""; await fontsReady;
+  TPLS.filter(t=>t.cat===mCat).forEach(t=>{
+    const b=document.createElement("button"); b.className="tpl"; b.setAttribute("aria-pressed",t===mTpl);
+    const g=GRIDS[t.size]; const cv=document.createElement("canvas"); let w=g.rot?A4H/g.r:A4W/g.c, h=g.rot?A4W/g.c:A4H/g.r; const sc=150/Math.max(w,h); cv.width=w*sc*2; cv.height=h*sc*2;
+    const ctx=cv.getContext("2d"); if(t.draw){ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);t.draw(ctx,0,0,cv.width,cv.height,{...sampleRow(t),ten:"Robot hút bụi Ecovacs T30C",goc:"15.980.000",km:"10.990.000",tg:"00.00 - 00.00",ma:"4844151000175"},{title:"GIẢM SỐC"})} else drawCard(ctx,0,0,cv.width,cv.height,t,sampleRow(t),{title:"GIÁ RẺ QUÁ",corner:"none",foot:t.foot||"date",footText:t.foot==="theo"?"ÁP DỤNG THEO NGÀY":"NGÀY IN: 09/10/2026"});
+    const th=document.createElement("div"); th.className="tpl-th"; th.append(cv);
+    const nm=document.createElement("div"); nm.className="tpl-n"; nm.textContent=t.name;
+    const mt=document.createElement("div"); mt.className="tpl-m"; mt.innerHTML=`<span></span><b></b>`; mt.firstChild.textContent=GRIDS[t.size].lb; mt.lastChild.textContent=t.kind;
+    b.append(th,nm,mt); b.onclick=()=>mSelect(t); box.append(b);
+  });
+}
+function mSelect(t){
+  mTpl=t; store.set("man.tpl",t.id); mRows=store.get("man.rows."+t.id)||[];
+  if(!mRows.length) mRows=[{...sampleRow(t),ten:"",goc:"",km:""}];
+  if(t.foot) $("#mFoot").value=t.foot;
+  if(t.title) $("#mTitle").value=t.title;
+  $("#mFoot").closest("label").hidden=!!t.draw; $("#mCorner").closest("label").hidden=!!t.draw;
+  mRenderTpls(); mRenderEditor();
+}
+function mSave(){store.set("man.rows."+mTpl.id,mRows)}
+function mRenderEditor(){
+  $("#mTplName").textContent=`${mTpl.name} · ${mTpl.kind}`;
+  $("#mTitleWrap").hidden=!!mTpl.noHead;
+  const hasMoney=mTpl.fields.some(f=>FIELD[f].t==="money");
+  $("#mHint").textContent=(hasMoney?"Gõ số liền (vd 12990000) trang tự thêm dấu chấm. Nhập Giá gốc + Giá bán thì Số tiền giảm và % giảm tự tính.":"")+(mTpl.fields.includes("ma")?" Mã SP chính là mã nhân viên sẽ bắn vào QR; nạp từ file thì tự điền.":"");
+  const sizeSel=(mTpl.sizes||[mTpl.size]).length>1?`<select id="mSize" aria-label="Khổ">${mTpl.sizes.map(s=>`<option value="${s}">${GRIDS[s].lb}</option>`).join("")}</select>`:GRIDS[mTpl.size].lb;
+  $("#mHead").innerHTML=`<tr>${mTpl.fields.map(f=>`<th style="${FIELD[f].w?"width:"+FIELD[f].w:""}">${FIELD[f].l}</th>`).join("")}<th style="width:64px">Số bản</th><th style="width:40px"></th></tr>`;
+  const tb=$("#mBody"); tb.innerHTML="";
+  mRows.forEach((r,i)=>{
+    const tr=document.createElement("tr");
+    mTpl.fields.forEach(f=>{const td=document.createElement("td");const inp=document.createElement("input");inp.type="text";inp.id=`m-${i}-${f}`;inp.value=r[f]??"";inp.className=FIELD[f].t==="money"?"in money":"in";
+      if(FIELD[f].t==="money"){inp.inputMode="numeric";const auto=f==="giam"?giamOf(r):f==="km"?kmOf(r):0;if(!r[f]&&auto)inp.placeholder=fmt(auto)}
+      inp.oninput=()=>{r[f]=inp.value;mSave();mRenderSummary();renderMPreview()};
+      inp.onblur=()=>{if(FIELD[f].t==="money"&&inp.value){r[f]=money(inp.value);inp.value=r[f];mSave()}
+        ["giam","km"].forEach(k=>{const el=document.getElementById(`m-${i}-${k}`);if(el){const a=k==="giam"?giamOf(r):kmOf(r);el.placeholder=!r[k]&&a?fmt(a):""}});renderMPreview()};
+      td.append(inp);tr.append(td)});
+    const td=document.createElement("td");const sl=document.createElement("input");sl.type="number";sl.min=1;sl.max=99;sl.value=r.sl||1;sl.id=`m-${i}-sl`;sl.className="in";sl.oninput=()=>{r.sl=Math.max(1,+sl.value||1);mSave();mRenderSummary();renderMPreview()};td.append(sl);tr.append(td);
+    const td2=document.createElement("td");const del=document.createElement("button");del.textContent="✕";del.setAttribute("aria-label","Xóa dòng");del.className="xbtn";del.onclick=()=>{mRows.splice(i,1);mSave();mRenderEditor()};td2.append(del);tr.append(td2);
+    tb.append(tr);
+  });
+  $("#mPasteHint").textContent=`Mỗi dòng 1 sản phẩm, các cột theo thứ tự: ${mTpl.fields.map(f=>FIELD[f].l).join(" · ")} (cách nhau bằng Tab khi dán từ Excel).`;
+  $("#mDlMsg").innerHTML=""; const sz=document.createElement("span"); sz.className="status"; sz.innerHTML="Khổ: "+sizeSel; $("#mDlMsg").append(sz);
+  const ms=$("#mSize"); if(ms){ms.value=curSize();ms.onchange=()=>{mSize[mTpl.id]=ms.value;store.set("man.size",mSize);mRenderSummary();renderMPreview()}}
+  mRenderSummary(); renderMPreview();
+}
+function mRenderSummary(){
+  const n=mRows.reduce((a,r)=>a+Math.max(1,+r.sl||1),0), g=GRIDS[curSize()], sh=Math.ceil(n/(g.c*g.r));
+  $("#mDlBtn").textContent=n?`Tải PDF (${n} cái · ${sh} tờ)`:"Thêm ít nhất 1 dòng"; $("#mDlBtn").disabled=!n;
+}
+let mPvT; function renderMPreview(){clearTimeout(mPvT);mPvT=setTimeout(async()=>{await fontsReady;const pages=mBuildPages(mRows),box=$("#mPreview");box.innerHTML="";$("#mPvMeta").textContent=pages.length?`${pages.length} tờ A4`:"";pages.slice(0,6).forEach((cv,i)=>{const f=document.createElement("figure");f.append(cv);const c=document.createElement("figcaption");c.textContent=`Tờ ${i+1}`;f.append(c);box.append(f)})},150)}
+$("#mAdd").onclick=()=>{mRows.push({...sampleRow(mTpl),ten:"",goc:"",km:""});mSave();mRenderEditor();const last=$(`#m-${mRows.length-1}-${mTpl.fields[0]}`);last&&last.focus()};
+$("#mClear").onclick=()=>{if($("#mClear").dataset.arm){mRows=[];mSave();mRenderEditor();delete $("#mClear").dataset.arm;$("#mClear").textContent="Xóa hết dòng"}else{$("#mClear").dataset.arm=1;$("#mClear").textContent="Bấm lần nữa để xóa";setTimeout(()=>{delete $("#mClear").dataset.arm;$("#mClear").textContent="Xóa hết dòng"},3000)}};
+$("#mPasteToggle").onclick=()=>{$("#mPastePanel").hidden=!$("#mPastePanel").hidden};
+$("#mPasteCancel").onclick=()=>{$("#mPastePanel").hidden=true};
+$("#mPasteUse").onclick=()=>{const lines=$("#mPasteBox").value.split(/\r?\n/).filter(l=>l.trim());let n=0;
+  lines.forEach(l=>{const c=l.split(/\t|\s*\|\s*/);const r={sl:1,...(mTpl.def||{}),sub:mTpl.sub||""};mTpl.fields.forEach((f,i)=>{if(c[i]!=null&&c[i].trim()!=="")r[f]=FIELD[f].t==="money"?money(c[i]):c[i].trim()});mRows.push(r);n++});
+  mRows=mRows.filter(r=>mTpl.fields.some(f=>r[f]&&r[f]!==(mTpl.def||{})[f]&&r[f]!==mTpl.sub)); mSave();$("#mPastePanel").hidden=true;$("#mPasteBox").value="";mRenderEditor();$("#mMsg").className="status ok";$("#mMsg").textContent=`Đã thêm ${n} dòng.`};
+function mImport(items){ if(!items.length){$("#mMsg").className="status err";$("#mMsg").textContent="Chưa có mã nào được chọn ở tab đó.";return}
+  mRows=mRows.filter(r=>r.ten||r.goc||r.km); items.forEach(i=>mRows.push({...sampleRow(mTpl),ten:i.ten,goc:i.goc?fmt(i.goc):"",km:i.km?fmt(i.km):"",giam:"",pct:""})); mSave(); mRenderEditor();
+  $("#mMsg").className="status ok"; $("#mMsg").textContent=`Đã thêm ${items.length} dòng.`; }
+$("#mFromPopup").onclick=()=>mImport(selected().map(i=>({ten:i.n,goc:i.ny,km:i.km})));
+$("#mFromSticker").onclick=()=>mImport(stSelected().map(r=>({ten:shortName(r.n),goc:r.g,km:r.km})));
+["#mTitle","#mFoot","#mCorner"].forEach(s=>$(s).addEventListener("input",()=>{store.set("man.opts",{t:$("#mTitle").value,f:$("#mFoot").value,c:$("#mCorner").value});renderMPreview()}));
+(()=>{const o=store.get("man.opts");if(o){$("#mTitle").value=o.t;$("#mFoot").value=o.f;$("#mCorner").value=o.c}})();
+$("#printDate").addEventListener("input",renderMPreview);
+$("#mDlBtn").onclick=async()=>{
+  const btn=$("#mDlBtn"); btn.disabled=true; $("#mMsg").className="status"; $("#mMsg").textContent="Đang tạo PDF…";
+  try{ await fontsReady; const pages=mBuildPages(mRows); const pdf=new jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});
+    pages.forEach((cv,i)=>{if(i)pdf.addPage();pdf.addImage(cv.toDataURL("image/jpeg",.92),"JPEG",0,0,210,297)});
+    const blob=pdf.output("blob"); const fn=`Popup_${mTpl.id}_${new Date().toISOString().slice(0,10)}.pdf`;
+    if(downloads) await downloads.save({filename:fn,data:blob}); else {const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();a.remove()}
+    $("#mMsg").className="status ok"; $("#mMsg").textContent=`Đã tạo ${fn}`;
+  }catch(e){ $("#mMsg").className="status err"; $("#mMsg").textContent=e?.code==="declined"||e?.code==="cancelled"?"Đã hủy lưu file.":"Chưa tải được file. Thử bấm lại."; }
+  finally{ btn.disabled=false; mRenderSummary(); }
+};
+
+/* ----- Nạp file giá (.xls/.xlsx): file In bảng giá của ERP hoặc bảng có cột Tên / Giá gốc / Giá bán ----- */
+const numOf=v=>typeof v==="number"?Math.round(v):toNum(v);
+function parseGiaFile(rows){
+  const out=[], clean=s=>String(s??"").replace(/\r?\n/g," ").replace(/\(\s*imei\s*\)/ig," ").replace(/\s+imei\s*$/i,"").replace(/\s+/g," ").trim();
+  for(const row of rows){ const c=row.map(v=>typeof v==="number"?v:String(v??"").trim());
+    const gi=c.findIndex(v=>typeof v==="string"&&/^giá\s*:?$/i.test(v)); if(gi<0)continue;
+    let goc=numOf(c[gi+1]), km=numOf(c[gi+2]);
+    if(!(km>0)&&goc>0){km=goc;goc=NaN} if(!(km>0))continue; if(!(goc>km))goc=NaN;
+    let ma=""; for(let k=c.length-1;k>=0;k--){const t=String(c[k]);if(/^\d{9,14}$/.test(t)){ma=t;break}}
+    const ten=clean([c[0],c[1]].filter(v=>typeof v==="string").join(" ")); if(!ten)continue;
+    out.push({ten,ma,goc:goc||0,km});
+  }
+  if(out.length) return out;
+  const hi=rows.findIndex(r=>r.some(v=>/^(tên|sản phẩm)/i.test(String(v).trim()))&&r.some(v=>/giá/i.test(String(v)))); if(hi<0)return out;
+  const hd=rows[hi].map(v=>String(v).trim()), ix=re=>hd.findIndex(v=>re.test(v));
+  const it=ix(/tên|sản phẩm/i), im=ix(/mã/i); let ig=ix(/gốc|niêm yết|giá cũ/i), ik=ix(/giá (bán|km|khuyến|sau|mới)/i); if(ik<0)ik=hd.findIndex((v,k)=>/giá/i.test(v)&&k!==ig);
+  for(const row of rows.slice(hi+1)){ const ten=clean(row[it]); let km=ik>=0?numOf(row[ik]):NaN, goc=ig>=0?numOf(row[ig]):NaN; if(!ten||!(km>0))continue; if(!(goc>km))goc=NaN;
+    const ma=im>=0?String(row[im]??"").trim():""; out.push({ten,ma:/^\d{6,}$/.test(ma)?ma:"",goc:goc||0,km}); }
+  return out;
+}
+async function mLoadFile(file){
+  const msg=$("#mMsg"); msg.className="status"; msg.textContent="Đang đọc file…";
+  try{ const wb=XLSX.read(await file.arrayBuffer(),{type:"array"}); let items=[];
+    for(const sn of wb.SheetNames) items=items.concat(parseGiaFile(XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:""})));
+    if(!items.length) throw new Error("none");
+    mRows=items.map(i=>({...sampleRow(mTpl),pct:"",ten:i.ten,ma:i.ma,goc:i.goc?fmt(i.goc):"",km:fmt(i.km),giam:"",sl:1}));
+    mSave(); mRenderEditor();
+    const noGoc=items.filter(i=>!i.goc).length, noMa=items.filter(i=>!i.ma).length, parts=[`Đã nạp ${items.length} sản phẩm từ ${file.name} (thay các dòng cũ).`];
+    if(noGoc) parts.push(`${noGoc} sản phẩm không có giá gốc nên chỉ in giá bán.`);
+    if(mTpl.fields.includes("ma")&&noMa) parts.push(`${noMa} dòng thiếu Mã SP nên chưa có QR.`);
+    if(!mTpl.fields.includes("ma")) parts.push("Muốn có QR thì chọn mẫu “Sticker tròn QR” ở nhóm STICKER, rồi nạp lại file.");
+    msg.className="status ok"; msg.textContent=parts.join(" ");
+  }catch(e){ msg.className="status err"; msg.textContent="Không đọc được file. Cần file Excel xuất từ màn hình In bảng giá (có ô “Giá:”) hoặc bảng có cột Tên / Giá gốc / Giá bán."; }
+}
+$("#mFile").onchange=e=>{const f=e.target.files[0]; if(f) mLoadFile(f); e.target.value=""};
+(()=>{const sec=$("#m2").closest("section");
+  ["dragover","dragenter"].forEach(ev=>sec.addEventListener(ev,e=>{if([...(e.dataTransfer?.types||[])].includes("Files")){e.preventDefault();sec.style.outline="2px dashed var(--ink)"}}));
+  ["dragleave","drop"].forEach(ev=>sec.addEventListener(ev,()=>{sec.style.outline=""}));
+  sec.addEventListener("drop",e=>{const f=e.dataTransfer?.files?.[0]; if(f&&/\.xlsx?$/i.test(f.name)){e.preventDefault();mLoadFile(f)}});
+})();
+
+mRenderCats(); mSelect(mTpl);
+
+setMode(location.hash==="#sticker"?"sticker":location.hash==="#suatay"?"manual":(store.get("mode")||"popup"));
+
+
+})();
+</script>
+
+
+</body></html>
