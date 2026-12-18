@@ -264,7 +264,7 @@ var LINK_MOI = 'https://phamngocndh.github.io/AutoBI/do-so-khu-vuc/';
 var TRONG_GAS = !!(window.google && google.script && google.script.run);
 /* 18/12: trang GitHub bị bộ đệm (CDN + trình duyệt) giữ bản cũ ~10 phút → tự hỏi bản mới nhất (không qua bộ đệm),
    khác số BAN_TRANG thì tải lại sang ?v=<bản mới>. Kiểm khi mở trang và mỗi lần quay lại app. Sửa trang nhớ tăng BAN_TRANG. */
-var BAN_TRANG='2.3.3';
+var BAN_TRANG='2.3.4';
 function ktBanMoi(){
   if (TRONG_GAS || !window.fetch) return;
   fetch(location.pathname+'?kt='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
@@ -679,7 +679,7 @@ function thEV(R){
   return out;
 }
 function nxEV(ht){ return ht==null ? ['Chưa có base',''] : (ht>=1?['Đạt mục tiêu','d']:(ht>=0.8?['Gần đạt','g']:['Chưa đạt','k'])); }
-function soEV(v, sl){ return sl ? so(Math.round(v)) : so(v, 1); }
+function soEV(v, sl){ return so(Math.round(+v||0)||0); }   // 18/12: làm tròn số nguyên như mẫu Excel (% vẫn tính theo số gốc)
 function veEV(R, L, ten){
   var s='';
   if (!R||!R.row) return '<div class="xltitle">BC Event · '+esc(ten)+'</div><div class="trong">Chưa có số Realtime của siêu thị này.</div>';
