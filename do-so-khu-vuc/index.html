@@ -250,6 +250,18 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){retur
    Trang GitHub là trang chính chủ nên trình duyệt (cả iPhone) GIỮ đăng nhập; khung Google bị Safari xóa khi đóng. */
 var LINK_MOI = 'https://phamngocndh.github.io/AutoBI/do-so-khu-vuc/';
 var TRONG_GAS = !!(window.google && google.script && google.script.run);
+/* 18/12: trang GitHub bị bộ đệm (CDN + trình duyệt) giữ bản cũ ~10 phút → tự hỏi bản mới nhất (không qua bộ đệm),
+   khác số BAN_TRANG thì tải lại sang ?v=<bản mới>. Kiểm khi mở trang và mỗi lần quay lại app. Sửa trang nhớ tăng BAN_TRANG. */
+var BAN_TRANG='2.2.3';
+function ktBanMoi(){
+  if (TRONG_GAS || !window.fetch) return;
+  fetch(location.pathname+'?kt='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
+    var m=String(t).match(/var BAN_TRANG='([^']+)'/);
+    if (m && m[1]!==BAN_TRANG && sessionStorage.getItem('dskv_nap')!==m[1]){ sessionStorage.setItem('dskv_nap', m[1]); location.replace(location.pathname+'?v='+m[1]); }
+  }).catch(function(){});
+}
+ktBanMoi();
+document.addEventListener('visibilitychange', function(){ if (document.visibilityState==='visible') ktBanMoi(); });
 function goi(action, args){
   return new Promise(function(ok, hong){
     function xong(r){
