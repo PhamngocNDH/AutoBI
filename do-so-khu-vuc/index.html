@@ -118,6 +118,8 @@ table.evb-info{width:100%;border-collapse:collapse;font-size:15px;table-layout:f
 table.evb-info td{text-align:left;padding:1px 5px;height:21px;white-space:nowrap;overflow:hidden}
 table.evb-info td.lb{font-weight:700}
 table.evb-info td.vang{background:#fff2cc;border:1px solid #bfbfbf}
+table.evb-info td.nbc{position:relative;cursor:pointer}table.evb-info td.nbc select{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0}
+table.evb-info .nbcmui{float:right;color:#0a58ca;font-size:12px}
 table.evb-info td.hs{color:#ff0000;font-weight:700;text-align:center}
 table.evb-info td.xn{background:#ddebf7;font-weight:700;text-align:center;border:1px solid #bfbfbf}
 table.evb{width:100%;border-collapse:collapse;font-size:16px;table-layout:fixed;margin-top:22px}
@@ -252,7 +254,7 @@ var LINK_MOI = 'https://phamngocndh.github.io/AutoBI/do-so-khu-vuc/';
 var TRONG_GAS = !!(window.google && google.script && google.script.run);
 /* 18/12: trang GitHub bị bộ đệm (CDN + trình duyệt) giữ bản cũ ~10 phút → tự hỏi bản mới nhất (không qua bộ đệm),
    khác số BAN_TRANG thì tải lại sang ?v=<bản mới>. Kiểm khi mở trang và mỗi lần quay lại app. Sửa trang nhớ tăng BAN_TRANG. */
-var BAN_TRANG='2.2.3';
+var BAN_TRANG='2.2.4';
 function ktBanMoi(){
   if (TRONG_GAS || !window.fetch) return;
   fetch(location.pathname+'?kt='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
@@ -677,7 +679,7 @@ function veEV(R, L, ten){
     +'<table class="evb-info"><colgroup><col style="width:170px"><col style="width:330px"><col style="width:70px"><col style="width:240px"><col style="width:130px"></colgroup>'
     +'<tr><td class="lb">Siêu thị</td><td class="vang">'+esc(R.row[c.cTen]||ten)+'</td><td></td><td class="lb">Hệ số nhân mục tiêu (X)</td><td class="vang hs">'+pt(hs.x)+'</td></tr>'
     +'<tr><td class="lb">Ngày báo cáo</td><td class="vang">'+homNay+'</td><td></td><td class="lb">Base</td><td class="xn">TB 14 ngày</td></tr>'
-    +'<tr><td class="lb">Người báo cáo</td><td class="vang">'+esc(S.user&&(S.user.ten||S.user.ma)||'')+'</td><td></td><td></td><td></td></tr></table>';
+    +'<tr><td class="lb">Người báo cáo</td><td class="vang nbc">'+oNBC()+'</td><td></td><td></td><td></td></tr></table>';
   s+='<table class="evb"><colgroup><col style="width:52px"><col style="width:190px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:108px"></colgroup>'
     +'<tr><th>STT</th><th>Nhóm hàng</th><th>TB 14 ngày -<br>base (Tr)</th><th>Mục tiêu ngày<br>(Tr)</th><th>Thực hiện<br>(Tr)</th><th>% Hoàn thành</th><th>Chênh lệch<br>(Tr)</th><th>Nhận xét</th></tr>';
   var thieu=0, stt=0;
@@ -704,7 +706,14 @@ function veEV(R, L, ten){
   if (ev.luc) s+='<div class="ghichu">Sửa lần cuối: '+esc(ev.nguoi||'')+' lúc '+esc(ev.luc)+'</div>';
   return s+'</div>';
 }
+/* ô Người báo cáo: chọn QL / TC của ST (máy chủ trả S.data.qltc), nhớ theo ST; ảnh chụp chỉ lấy chữ, không lấy ô chọn */
+function nbcChon(){ var ds=S.data.qltc||[], ma=localStorage.getItem('dskv_nbc_'+S.data.st)||''; return ds.filter(function(x){ return x[1]===ma; })[0]||ds[0]||null; }
+function tenNBC(x){ return x ? x[2]+' ('+x[0]+')' : (S.user&&(S.user.ten||S.user.ma)||''); }
+function oNBC(){ var ds=S.data.qltc||[], cur=nbcChon();
+  return '<span id="evNBC">'+esc(tenNBC(cur))+'</span>'+(ds.length?'<span class="nbcmui" data-html2canvas-ignore>▾ chọn</span><select id="evChonNBC" data-html2canvas-ignore>'
+    +ds.map(function(x){ return '<option value="'+esc(x[1])+'"'+(cur&&cur[1]===x[1]?' selected':'')+'>'+esc(x[0]+' · '+x[2]+' ('+x[1]+')')+'</option>'; }).join('')+'</select>':''); }
 function ganEV(){
+  var cn=$('evChonNBC'); if (cn) cn.onchange=function(){ localStorage.setItem('dskv_nbc_'+S.data.st, cn.value); $('evNBC').textContent=tenNBC(nbcChon()); };
   var b=$('bLuuEV'); if (!b) return;
   var x=+b.dataset.x;
   document.querySelectorAll('.evB').forEach(function(i){ i.oninput=function(){ var v=soNhap(i.value), o=document.querySelector('.evMT[data-k="'+i.dataset.k+'"]'), sl=i.dataset.sl==='1';
