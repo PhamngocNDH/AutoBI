@@ -10,6 +10,7 @@
 <style>
 :root{--xanh:#0a58ca;--xanh2:#e8f0fe;--vang:#ffd400;--dat:#15803d;--gan:#b45309;--kem:#b91c1c;--chu:#1f2937;--mo:#6b7280;--vien:#e5e7eb;--nen:#f3f5f9}
 *{box-sizing:border-box}
+html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--nen);color:var(--chu);font-size:15px}
 .an{display:none!important}
 header{background:var(--xanh);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
@@ -111,30 +112,31 @@ input.kbChinh{width:18px;height:18px}
 .xtabs button.on[data-t="EV"]{background:#1f3864}
 .xlwrap.rong{max-width:980px}
 .evcuon{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 12px}
-#evBao{width:940px;margin:0 auto;background:#fff;font-family:Arial,Helvetica,sans-serif;color:#000}
-.evb-tt{background:#1f3864;color:#fff;text-align:center;font-weight:700;font-size:25px;padding:9px 6px}
-.evb-sub{text-align:center;font-style:italic;font-size:13px;padding:4px 6px;border-bottom:1px solid #d9d9d9}
-table.evb-info{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}
-table.evb-info td{text-align:left;padding:1px 5px;height:21px;white-space:nowrap;overflow:hidden}
+#evBao{width:940px;margin:0 auto;background:#fff;font-family:Arial,Helvetica,sans-serif;color:#000;font-size:16px;-webkit-text-size-adjust:none;text-size-adjust:none}
+#evBao *{-webkit-text-size-adjust:none;text-size-adjust:none}
+.evb-tt{background:#1f3864;color:#fff;text-align:center;font-weight:700;font-size:24px;padding:9px 6px}
+.evb-sub{text-align:center;font-style:italic;font-size:16px;padding:4px 6px;border-bottom:1px solid #d9d9d9}
+table.evb-info{width:100%;border-collapse:collapse;font-size:16px;table-layout:fixed}
+table.evb-info td{text-align:left;padding:2px 6px;height:26px;white-space:nowrap;overflow:hidden}
 table.evb-info td.lb{font-weight:700}
 table.evb-info td.vang{background:#fff2cc;border:1px solid #bfbfbf}
 table.evb-info td.nbc{position:relative;cursor:pointer}table.evb-info td.nbc select{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0}
-table.evb-info .nbcmui{float:right;color:#0a58ca;font-size:12px}
+table.evb-info .nbcmui{float:right;color:#0a58ca;font-size:16px}
 table.evb-info td.hs{color:#ff0000;font-weight:700;text-align:center}
 table.evb-info td.xn{background:#ddebf7;font-weight:700;text-align:center;border:1px solid #bfbfbf}
 table.evb{width:100%;border-collapse:collapse;font-size:16px;table-layout:fixed;margin-top:22px}
-table.evb th{text-align:center;background:#1f3864;color:#fff;font-weight:700;padding:5px 3px;border:1px solid #fff;line-height:1.25;height:50px}
+table.evb th{text-align:center;font-size:16px;background:#1f3864;color:#fff;font-weight:700;padding:5px 3px;border:1px solid #fff;line-height:1.25;height:50px}
 table.evb td{border:1px solid #bfbfbf;padding:0 6px;height:37px;text-align:right;white-space:nowrap;overflow:hidden}
 table.evb td.stt{text-align:center}
 table.evb td.ten{text-align:left}table.evb td.ten.c1{padding-left:16px}
 table.evb tr.tong td.ten,table.evb tr.tong td.mt{font-weight:700}
 table.evb td.bs{background:#ddebf7;color:#ff0000}table.evb tr.tong td.bs{color:#000;font-weight:700}
-table.evb td.mt{font-weight:700}table.evb td.mt.tcm{color:#ff0000;font-weight:400;font-size:13px;vertical-align:bottom}
+table.evb td.mt{font-weight:700}table.evb td.mt.tcm{color:#ff0000;font-weight:400}
 table.evb td.th{background:#fff2cc;color:#ff0000;font-weight:700}table.evb tr.tong td.th{color:#0000ff;font-weight:400}
 table.evb td.d{background:#c6efce;color:#006100;font-weight:700}
 table.evb td.g{background:#ffeb9c;color:#9c5700;font-weight:700}
 table.evb td.k{background:#ffc7ce;color:#9c0006;font-weight:700}
-table.evb td.nx{text-align:left;padding-left:4px}
+table.evb td,table.evb td.nx{font-size:16px}table.evb td.nx{text-align:left;padding-left:4px}
 .evtt{background:#1f3864;color:#fff;text-align:center;font-weight:800;font-size:16px;padding:9px 6px;margin:10px 10px 0;letter-spacing:.3px}
 .xl.ev{font-size:12px}.xl.ev th{background:#1f3864;white-space:normal;font-size:10.5px;padding:4px 2px;text-align:center}
 .xl.ev td{padding:5px 3px}.xl.ev td.tn{text-align:left;white-space:nowrap}.xl.ev td.c1{padding-left:14px}
@@ -254,7 +256,7 @@ var LINK_MOI = 'https://phamngocndh.github.io/AutoBI/do-so-khu-vuc/';
 var TRONG_GAS = !!(window.google && google.script && google.script.run);
 /* 18/12: trang GitHub bị bộ đệm (CDN + trình duyệt) giữ bản cũ ~10 phút → tự hỏi bản mới nhất (không qua bộ đệm),
    khác số BAN_TRANG thì tải lại sang ?v=<bản mới>. Kiểm khi mở trang và mỗi lần quay lại app. Sửa trang nhớ tăng BAN_TRANG. */
-var BAN_TRANG='2.2.4';
+var BAN_TRANG='2.2.5';
 function ktBanMoi(){
   if (TRONG_GAS || !window.fetch) return;
   fetch(location.pathname+'?kt='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
@@ -666,7 +668,7 @@ function thEV(R){
   return out;
 }
 function nxEV(ht){ return ht==null ? ['Chưa có base',''] : (ht>=1?['Đạt mục tiêu','d']:(ht>=0.8?['Gần đạt','g']:['Chưa đạt','k'])); }
-function soEV(v, sl){ return sl ? so(Math.round(v)) : so(v, Math.abs(v)<100?1:0); }
+function soEV(v, sl){ return sl ? so(Math.round(v)) : so(v, 1); }
 function veEV(R, L, ten){
   var s='';
   if (!R||!R.row) return '<div class="xltitle">BC Event · '+esc(ten)+'</div><div class="trong">Chưa có số Realtime của siêu thị này.</div>';
