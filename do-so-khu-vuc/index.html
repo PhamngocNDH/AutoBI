@@ -2,11 +2,11 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Đổ số KV">
 <title>Đổ số Khu vực</title>
-<meta name="google" content="notranslate">
 <style>
 :root{--xanh:#0a58ca;--xanh2:#e8f0fe;--vang:#ffd400;--dat:#15803d;--gan:#b45309;--kem:#b91c1c;--chu:#1f2937;--mo:#6b7280;--vien:#e5e7eb;--nen:#f3f5f9}
 *{box-sizing:border-box}
@@ -108,6 +108,13 @@ tr.tong td{font-weight:700;background:var(--xanh2)}
 .tu{color:#0a58ca;font-weight:700}
 input.okb{padding:5px 6px;text-align:right;font-weight:600;color:#0a58ca;border-radius:4px}
 input.kbChinh{width:18px;height:18px}
+.xtabs button.on[data-t="EV"]{background:#1f3864}
+.evtt{background:#1f3864;color:#fff;text-align:center;font-weight:800;font-size:16px;padding:9px 6px;margin:10px 10px 0;letter-spacing:.3px}
+.xl.ev{font-size:12px}.xl.ev th{background:#1f3864;white-space:normal;font-size:10.5px;padding:4px 2px;text-align:center}
+.xl.ev td{padding:5px 3px}.xl.ev td.tn{text-align:left;white-space:nowrap}.xl.ev td.c1{padding-left:14px}
+.xl.ev td.bs{background:#ddebf7}.xl.ev td.mt{background:#fff}.xl.ev td.th{background:#fff2cc;color:#0a58ca;font-weight:700}
+.xl.ev td.nx{text-align:center;white-space:nowrap;font-size:11px}
+.xl.evi{margin-top:0;font-size:12px}.xl.evi td{padding:4px 6px}.xl.evi td.nhan{width:1%;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -147,7 +154,7 @@ input.kbChinh{width:18px;height:18px}
     <div class="dong1"><b id="ttTen">Đổ số KV</b><button id="bChup" title="Chụp ảnh 4K" data-html2canvas-ignore>📷</button><button id="bTai" title="Tải lại" data-html2canvas-ignore>⟳</button><button id="bAdm" class="an" data-html2canvas-ignore>⚙</button><button id="bMenu" data-html2canvas-ignore>☰</button></div>
     <div class="sub" id="ttSub"></div>
   </div>
-  <div class="xtabs" data-html2canvas-ignore><button data-t="RT" class="on">Realtime</button><button data-t="LK">Lũy kế</button><button data-t="NH">Ngành hàng</button><button data-t="KB">Khai báo</button></div>
+  <div class="xtabs" data-html2canvas-ignore><button data-t="RT" class="on">Realtime</button><button data-t="LK">Lũy kế</button><button data-t="NH">Ngành hàng</button><button data-t="EV">Event</button><button data-t="KB">Khai báo</button></div>
   <div id="menu" class="card an" data-html2canvas-ignore>
     <div class="dong"><span id="tenTk" class="cn"></span><span style="flex:1"></span>
       <button class="phu" id="bDoiPin">Đổi mật khẩu</button>
@@ -348,7 +355,7 @@ $('bShare').onclick=function(){
   if (!S.anh) return;
   navigator.share({files:[new File([S.anh.blob], S.anh.ten, {type:'image/png'})], title:S.anh.ten}).catch(function(err){ if (err && err.name!=='AbortError') nhacGiu(); });
 };
-if (['RT','LK','NH','KB'].indexOf(S.tab)<0) S.tab='RT';
+if (['RT','LK','NH','EV','KB'].indexOf(S.tab)<0) S.tab='RT';
 document.querySelectorAll('.xtabs button').forEach(function(b){
   b.onclick=function(){ S.tab=b.dataset.t; localStorage.setItem('dskv_tab',S.tab); veTab(); ve(); };
 });
@@ -402,9 +409,11 @@ function ve(){
   if (!S.data || !S.data.st){ box.innerHTML='<div class="trong">Chưa có số. ADM up file Data hoặc gán siêu thị cho bạn.</div>'; return; }
   if (S.tab==='RT') box.innerHTML = veRT(R, L, ten);
   else if (S.tab==='KB') box.innerHTML = veKB(R, L, ten);
+  else if (S.tab==='EV') box.innerHTML = veEV(R, L, ten);
   else if (S.tab==='NH') box.innerHTML = (R&&R.nh&&R.nh.rows.length) ? veNH(R.nh) : '<div class="trong">Chưa có bảng ngành hàng Realtime.</div>';
   else box.innerHTML = veLK(R, L, ten);
   if (S.tab==='KB') ganKB();
+  if (S.tab==='EV') ganEV();
   box.querySelectorAll('tr.nganh').forEach(function(tr){
     tr.onclick=function(){ tr.classList.toggle('mo'); box.querySelectorAll('tr.con[data-g="'+tr.dataset.g+'"]').forEach(function(c){ c.classList.toggle('an'); }); };
   });
@@ -583,6 +592,87 @@ function ganKB(){
   $('bXoaKB').onclick=function(){
     if (this.dataset.ok!=='1'){ this.dataset.ok='1'; this.textContent='Bấm lần nữa'; return; }
     gui({}); setTimeout(ve, 1500);
+  };
+}
+/* ---------- 18/12 BC EVENT (mẫu "Realtime shop Event" của Lead KV) ----------
+   Base TB 14 ngày ST tự khai báo (tab Event, lưu riêng sheet Event); Mục tiêu = base × hệ số theo kênh (ĐML 2,5 · ĐMM/TGDĐ 3 · ĐMS 4).
+   Thực hiện lấy từ Realtime: tổng = cột REALTIME (DT quy đổi), nhóm = cộng DT QĐ / số lượng ở RT_NH theo NGÀNH HÀNG / NHÓM HÀNG. */
+var EV_DONG=[
+  {k:'tong', ten:'Tổng doanh thu ngày'},
+  {k:'tivi', ten:'Tivi', c1:1, ce:1, f:function(g,n){ return /tivi/.test(n); }},
+  {k:'tulanh', ten:'Tủ lạnh', c1:1, ce:1, f:function(g){ return /^tu lanh/.test(g); }},
+  {k:'giat', ten:'Máy giặt', c1:1, ce:1, f:function(g){ return /^may giat/.test(g); }},
+  {k:'giatreo', ten:'Chân đế / Giá treo (SL)', sl:1, ce:1, f:function(g,n){ return /khung treo|gia do|gia treo|chan de/.test(n); }},
+  {k:'giadung', ten:'Gia dụng', f:function(g){ return /^(dien gia dung|dung cu nha bep|gia dung lap dat|may loc nuoc)$/.test(g); }},
+  {k:'dienthoai', ten:'Điện thoại', c1:1, f:function(g){ return g==='dien thoai'; }},
+  {k:'laptop', ten:'Laptop', c1:1, f:function(g){ return g==='laptop'; }},
+  {k:'phukien', ten:'Phụ kiện', c1:1, f:function(g){ return /^phu kien|^loa vi tinh/.test(g); }},
+  {k:'sdp', ten:'SDP (SL)', sl:1, f:function(g,n){ return /pin sac du phong/.test(n); }},
+  {k:'tainghe', ten:'Tai nghe (SL)', sl:1, f:function(g,n){ return /tai nghe/.test(n); }}
+];
+function hsEV(R){ var k=idx(R.header,/^\s*kênh\s*$/i), v=boDau(k>=0?R.row[k]:''), t=boDau(R.row[cot(R).cTen]||'');
+  if (/^dml/.test(v)||/^dml_/.test(t)) return {x:2.5, kenh:'ĐML'};
+  if (/^dms/.test(v)||/^dms/.test(t)) return {x:4, kenh:'ĐMS'};
+  return {x:3, kenh:/^tgd/.test(v)||/^tgd_/.test(t)?'TGDĐ':'ĐMM'}; }
+function dsEV(){ var tgd=laTGD(); return EV_DONG.filter(function(d){ return !(tgd&&d.ce); }); }
+function thEV(R){
+  var r=R.row, c=cot(R), out={tong:+r[c.cVal]||0}, nh=R.nh;
+  EV_DONG.forEach(function(d){ if (d.f) out[d.k]=0; });
+  if (!nh||!nh.rows) return out;
+  var h=nh.header, cNg=idx(h,/^ngành hàng/i), cNhom=idx(h,/^nhóm hàng/i), cSL=idx(h,/số lượng/i), cQD=idx(h,/doanh thu qđ/i);
+  if (cQD<0) cQD=idx(h,/^doanh thu/i);
+  nh.rows.forEach(function(x){ var g=boDau(x[cNg]), n=boDau(x[cNhom]);
+    EV_DONG.forEach(function(d){ if (d.f && d.f(g,n)) out[d.k]+= d.sl ? (+x[cSL]||0) : (+x[cQD]||0)/1e6; }); });
+  return out;
+}
+function nxEV(ht){ return ht==null ? ['Chưa base',''] : (ht>=1?['Đạt','x-dat']:(ht>=0.8?['Gần đạt','x-gan']:['Chưa đạt','x-kem'])); }
+function soEV(v, sl){ return sl ? so(Math.round(v)) : so(v, Math.abs(v)<100?1:0); }
+function veEV(R, L, ten){
+  var s='';
+  if (!R||!R.row) return '<div class="xltitle">BC Event · '+esc(ten)+'</div><div class="trong">Chưa có số Realtime của siêu thị này.</div>';
+  var ev=S.data.ev||{}, base=ev.base||{}, hs=hsEV(R), th=thEV(R), c=cot(R), homNay=new Date().toLocaleDateString('vi-VN');
+  s+='<div class="evtt">REALTIME DOANH THU SHOP EVENT</div>';
+  s+='<table class="xl evi"><tr><td class="nhan">Siêu thị</td><td style="text-align:left"><b>'+esc(ten)+'</b></td><td class="nhan">Hệ số (X)</td><td><b>'+pt(hs.x)+'</b> <small>'+hs.kenh+'</small></td></tr>'
+    +'<tr><td class="nhan">Ngày</td><td style="text-align:left">'+homNay+(R.cu?' · <span class="do">chờ KV cập nhật</span>':' · lúc '+esc(String(R.capNhat||'').replace(/\s.*$/,'')))+'</td><td class="nhan">Base</td><td><b>TB 14 ngày</b></td></tr>'
+    +'<tr><td class="nhan">Người BC</td><td colspan="3" style="text-align:left">'+esc(S.user&&(S.user.ten||S.user.ma)||'')+'</td></tr></table>';
+  s+='<table class="xl ev"><tr><th>Nhóm hàng</th><th>Base<br>TB 14N</th><th>Mục<br>tiêu</th><th>Thực<br>hiện</th><th>%<br>HT</th><th>Chênh<br>lệch</th><th>Nhận<br>xét</th></tr>';
+  var thieu=0;
+  dsEV().forEach(function(d, i){
+    var b=base[d.k], co=b!=null&&b>0, mt=co ? (d.sl ? Math.round(b*hs.x) : Math.round(b*hs.x*10)/10) : null, v=th[d.k]||0, ht=co?v/mt:null, cl=co?v-mt:null, nx=nxEV(ht);
+    if (!co) thieu++;
+    s+='<tr'+(i?'':' class="dam"')+'><td class="tn'+(d.c1?' c1':'')+'">'+esc(d.ten)+'</td><td class="bs">'+(co?soEV(b,d.sl):'—')+'</td><td class="mt">'+(co?soEV(mt,d.sl):'—')+'</td><td class="th">'+soEV(v,d.sl)+'</td>'
+      +'<td class="'+nx[1]+'">'+(co?pt(ht):'—')+'</td><td class="'+nx[1]+'">'+(co?(cl>0?'+':'')+soEV(cl,d.sl):'—')+'</td><td class="nx '+nx[1]+'">'+nx[0]+'</td></tr>';
+  });
+  if (c.cTC>=0){
+    var mtc=ev.tc!=null?ev.tc:mtTC('RT').v, tl=+R.row[c.cTC]||0, htc=tl/mtc, nt=nxEV(htc), d=tl-mtc;
+    s+='<tr><td class="tn">Trả chậm</td><td class="bs">—</td><td class="mt">'+pt(mtc)+'</td><td class="th">'+pt(tl)+'</td><td class="'+nt[1]+'">'+pt(htc)+'</td><td class="'+nt[1]+'">'+(d>0?'+':d<0?'−':'')+pt(Math.abs(d))+'</td><td class="nx '+nt[1]+'">'+nt[0]+'</td></tr>';
+  }
+  s+='</table>';
+  s+='<div class="ghichu">Đơn vị: triệu đồng (DT quy đổi, khớp cột REALTIME của KV); dòng (SL) tính số lượng. Mục tiêu = base × '+pt(hs.x)+' (ĐML 250% · ĐMM/TGDĐ 300% · ĐMS 400%). Thực hiện tự lấy từ Realtime.'+(thieu?' <b class="do">Còn '+thieu+' dòng chưa khai base — điền ở bảng dưới.</b>':'')+'</div>';
+  // khai báo base (không lên ảnh chụp)
+  s+='<div data-html2canvas-ignore><div class="xltitle" style="font-size:15px">Khai báo base TB 14 ngày</div>'
+    +'<div class="ghichu" style="margin-top:0">Nhập doanh thu bình quân 14 ngày trước event (triệu đồng; dòng SL nhập số cái). Lưu 1 lần, dùng cho đến khi sửa.</div>'
+    +'<table class="xl ev"><tr><th>Nhóm hàng</th><th>Base</th><th>Mục tiêu ngày</th></tr>';
+  dsEV().forEach(function(d){ var b=base[d.k];
+    s+='<tr><td class="tn'+(d.c1?' c1':'')+'">'+esc(d.ten)+'</td><td><input class="okb evB" data-k="'+d.k+'" data-sl="'+(d.sl?1:0)+'" inputmode="decimal" value="'+(b!=null?b:'')+'" placeholder="'+(d.sl?'cái':'tr')+'"></td><td class="evMT" data-k="'+d.k+'">'+(b!=null?soEV(d.sl?Math.round(b*hs.x):b*hs.x,d.sl):'—')+'</td></tr>'; });
+  s+='<tr><td class="tn">Trả chậm (%)</td><td><input class="okb" id="evTC" inputmode="decimal" value="'+(ev.tc!=null?Math.round(ev.tc*1000)/10:'')+'" placeholder="'+Math.round(mtTC('RT').v*1000)/10+'"></td><td>không nhân hệ số</td></tr>';
+  s+='</table><div style="margin:0 10px 8px"><button class="chinh" id="bLuuEV" data-x="'+hs.x+'">Lưu base Event</button></div><div class="loi" id="loiEV" style="margin:0 10px 10px"></div>';
+  if (ev.luc) s+='<div class="ghichu">Sửa lần cuối: '+esc(ev.nguoi||'')+' lúc '+esc(ev.luc)+'</div>';
+  return s+'</div>';
+}
+function ganEV(){
+  var b=$('bLuuEV'); if (!b) return;
+  var x=+b.dataset.x;
+  document.querySelectorAll('.evB').forEach(function(i){ i.oninput=function(){ var v=soNhap(i.value), o=document.querySelector('.evMT[data-k="'+i.dataset.k+'"]'), sl=i.dataset.sl==='1';
+    if (o) o.textContent = (v==null||isNaN(v)) ? '—' : soEV(sl?Math.round(v*x):v*x, sl); }; });
+  b.onclick=function(){
+    var ev={base:{}}, loi='';
+    document.querySelectorAll('.evB').forEach(function(i){ var v=soNhap(i.value); if (v==null) return; if (isNaN(v)||v<0) loi='Base không hợp lệ'; else ev.base[i.dataset.k]=v; });
+    var tc=soNhap($('evTC').value); if (tc!=null){ if (isNaN(tc)||tc<=0||tc>100) loi='Mục tiêu trả chậm phải từ 1 đến 100%'; else ev.tc=tc/100; }
+    if (loi){ $('loiEV').textContent=loi; return; }
+    $('loiEV').textContent=''; b.disabled=true;
+    goi('luuEV',{token:S.token, st:S.data.st, ev:ev}).then(function(r){ S.data.ev=r; ve(); window.scrollTo(0,0); })
+      .catch(function(e){ $('loiEV').textContent=e.message; b.disabled=false; });
   };
 }
 function veTD(td){
