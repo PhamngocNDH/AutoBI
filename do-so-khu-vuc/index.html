@@ -137,6 +137,9 @@ table.evb td.th{background:#fff2cc;color:#ff0000;font-weight:700}table.evb tr.to
 table.evb td.d{background:#c6efce;color:#006100;font-weight:700}
 table.evb td.g{background:#ffeb9c;color:#9c5700;font-weight:700}
 table.evb td.k{background:#ffc7ce;color:#9c0006;font-weight:700}
+.evGon{display:none}
+@media (max-width:959px){ .evGon{display:block} .evRong{position:absolute;left:-30000px;top:0} body.dangChup .evRong{position:static} }
+select.nbc2{padding:4px 6px;font-size:13.5px;border-radius:4px;color:#0a58ca;font-weight:600}
 .evb-tt2{font-size:20px;margin-top:22px;padding:7px 6px}.evb-thieu{color:#ffd966;font-size:15px;font-weight:400}
 .evb-cho{padding:12px;font-size:16px;text-align:center;color:#444;border:1px solid #bfbfbf}
 table.evb.evb-lk{margin-top:0}
@@ -260,7 +263,7 @@ var LINK_MOI = 'https://phamngocndh.github.io/AutoBI/do-so-khu-vuc/';
 var TRONG_GAS = !!(window.google && google.script && google.script.run);
 /* 18/12: trang GitHub bị bộ đệm (CDN + trình duyệt) giữ bản cũ ~10 phút → tự hỏi bản mới nhất (không qua bộ đệm),
    khác số BAN_TRANG thì tải lại sang ?v=<bản mới>. Kiểm khi mở trang và mỗi lần quay lại app. Sửa trang nhớ tăng BAN_TRANG. */
-var BAN_TRANG='2.3.1';
+var BAN_TRANG='2.3.2';
 function ktBanMoi(){
   if (TRONG_GAS || !window.fetch) return;
   fetch(location.pathname+'?kt='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
@@ -357,6 +360,7 @@ function napH2C(){
 $('bChup').onclick=function(){
   var b=this; b.disabled=true; b.textContent='⏳';
   var el=(S.tab==='EV'&&$(S.chupEL||'evBao'))||document.querySelector('#vMain .xlwrap'), cu=el.style.minHeight; el.style.minHeight='0'; S.chupEL='';
+  if (/^evBao/.test(el.id)) document.body.classList.add('dangChup');
   if (/^evBao/.test(el.id)) el.parentNode.scrollLeft=0;
   napH2C().then(function(){
     var w=el.offsetWidth, h=el.scrollHeight, sc=Math.min(2160/w, Math.sqrt(16e6/(w*h)));
@@ -381,7 +385,7 @@ $('bChup').onclick=function(){
       $('vAnh').classList.remove('an');
     }, 'image/png');
   }).catch(function(e){ el.style.minHeight=cu; alertNhe(e.message); })
-  .then(function(){ b.disabled=false; b.textContent='📷'; });
+  .then(function(){ b.disabled=false; b.textContent='📷'; document.body.classList.remove('dangChup'); });
 };
 function laIOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1); }
 /* iPhone: không tải file (vào app Tệp) mà mở bảng chia sẻ → "Lưu hình ảnh"; không mở được thì nhắc nhấn giữ ảnh */
@@ -679,7 +683,7 @@ function veEV(R, L, ten){
   var ev=S.data.ev||{}, base=ev.base||{}, hs=hsEV(R), th=thEV(R), c=cot(R), homNay=new Date().toLocaleDateString('vi-VN');
   // khung báo cáo rộng 940px giống mẫu Excel "Realtime shop Event" (điện thoại vuốt ngang); nút 📷 chỉ chụp khung này
   var gio=R.cu?'chờ KV cập nhật số':'lúc '+esc(String(R.capNhat||'').replace(/\s.*$/,''));
-  s+='<div class="ghichu" style="margin:8px 10px 0">Vuốt ngang để xem đủ bảng. Bấm 📷 để chụp ảnh báo cáo.</div><div class="evcuon"><div id="evBao">'
+  s+='<div class="evcuon evRong"><div id="evBao">'
     +'<div class="evb-tt">REALTIME DOANH THU SHOP EVENT</div>'
     +'<table class="evb-info" style="margin-top:6px"><colgroup><col style="width:170px"><col style="width:330px"><col style="width:70px"><col style="width:240px"><col style="width:130px"></colgroup>'
     +'<tr><td class="lb">Siêu thị</td><td class="vang">'+esc(R.row[c.cTen]||ten)+'</td><td></td><td class="lb">Hệ số nhân mục tiêu (X)</td><td class="vang hs">'+pt(hs.x)+'</td></tr>'
@@ -687,20 +691,32 @@ function veEV(R, L, ten){
     +'<tr><td class="lb">Người báo cáo</td><td class="vang nbc">'+oNBC()+'</td><td></td><td></td><td></td></tr></table>';
   s+='<table class="evb"><colgroup><col style="width:52px"><col style="width:190px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:108px"></colgroup>'
     +'<tr><th>STT</th><th>Nhóm hàng</th><th>TB 14 ngày -<br>base (Tr)</th><th>Mục tiêu ngày<br>(Tr)</th><th>Thực hiện<br>(Tr)</th><th>% Hoàn thành</th><th>Chênh lệch<br>(Tr)</th><th>Nhận xét</th></tr>';
-  var thieu=0, stt=0;
+  var thieu=0, stt=0, gon=[];
   dsEV().forEach(function(d, i){
     var b=base[d.k], co=b!=null&&b>0, mt=co ? (d.sl ? Math.round(b*hs.x) : Math.round(b*hs.x*10)/10) : null, v=th[d.k]||0, ht=co?v/mt:null, cl=co?v-mt:null, nx=nxEV(ht);
     if (!co) thieu++;
+    gon.push({ten:d.ten, sl:d.sl, co:co, a:b, b:mt, v:v, ht:ht, cl:cl, nx:nx, tong:!i});
     s+='<tr'+(i?'':' class="tong"')+'><td class="stt">'+(++stt)+'</td><td class="ten'+(d.c1?' c1':'')+'">'+esc(d.ten)+'</td><td class="bs">'+(co?soEV(b,d.sl):'')+'</td><td class="mt">'+(co?soEV(mt,d.sl):'')+'</td><td class="th">'+soEV(v,d.sl)+'</td>'
       +'<td class="'+nx[1]+'">'+(co?pt(ht):'')+'</td><td class="'+nx[1]+'">'+(co?soEV(cl,d.sl):'')+'</td><td class="nx '+nx[1]+'">'+nx[0]+'</td></tr>';
   });
   if (c.cTC>=0){
     var mtc=ev.tc!=null?ev.tc:mtTC('RT').v, tl=+R.row[c.cTC]||0, htc=tl/mtc, nt=nxEV(htc), dd=tl-mtc;
+    gon.push({ten:'Trả chậm', tc:1, co:1, a:null, b:mtc, v:tl, ht:htc, cl:dd, nx:nt});
     s+='<tr><td class="stt">'+(++stt)+'</td><td class="ten">Trả chậm</td><td class="bs"></td><td class="mt tcm">'+pt(mtc)+'</td><td class="th">'+pt(tl)+'</td><td class="'+nt[1]+'">'+pt(htc)+'</td><td class="'+nt[1]+'">'+(dd<0?'-':'')+pt(Math.abs(dd))+'</td><td class="nx '+nt[1]+'">'+nt[0]+'</td></tr>';
   }
   s+='</table></div></div>';
-  var lkh=veEVLK(R, ev, hs, th);
-  if (lkh) s+='<div class="dong" style="margin:4px 10px 0;justify-content:flex-end" data-html2canvas-ignore><button class="phu" id="bChupLK">📷 Chụp lũy kế</button></div><div class="evcuon"><div id="evBaoLK" class="evbao2">'+lkh+'</div></div>';
+  S.evGonLK=null;
+  var lkh=veEVLK(R, ev, hs, th), nutLK='<div class="dong" style="margin:4px 10px 0;justify-content:flex-end" data-html2canvas-ignore><button class="phu bChupLK">📷 Chụp lũy kế</button></div>';
+  if (lkh) s+='<div class="evRong">'+nutLK+'</div><div class="evcuon evRong"><div id="evBaoLK" class="evbao2">'+lkh+'</div></div>';
+  /* bản gọn cho điện thoại (màn < 960px): xem vừa màn hình; 📷 vẫn chụp bản rộng kiểu Excel */
+  var g='<div class="evGon" data-html2canvas-ignore><div class="evtt">REALTIME DOANH THU SHOP EVENT</div>'
+    +'<table class="xl evi"><tr><td class="nhan">Siêu thị</td><td style="text-align:left"><b>'+esc(ten)+'</b></td><td class="nhan">Hệ số</td><td><b class="do">'+pt(hs.x)+'</b></td></tr>'
+    +'<tr><td class="nhan">Ngày</td><td colspan="3" style="text-align:left">'+homNay+' · '+gio+'</td></tr>'
+    +'<tr><td class="nhan">Người BC</td><td colspan="3" style="text-align:left">'+chonNBC2()+'</td></tr></table>'
+    +bangGon(gon, ['Base','Mục tiêu','Thực hiện']);
+  if (S.evGonLK) g+='<div class="evtt" style="margin-top:4px">'+S.evGonLK.tt+'</div>'+bangGon(S.evGonLK.ds, ['MT ngày','MT lũy kế','TH lũy kế'])+nutLK;
+  else if (lkh) g+='<div class="evtt" style="margin-top:4px">'+lkh.replace(/^<div[^>]*>|<\/div>[\s\S]*$/g,'')+'</div>';
+  s=g+'</div>'+s;
   s+='<div class="ghichu">Mục tiêu = base × '+pt(hs.x)+' (ĐML 250% · ĐMM/TGDĐ 300% · ĐMS 400%), trả chậm không nhân hệ số.'+(thieu?' <b class="do">Còn '+thieu+' dòng chưa khai base — điền ở bảng dưới.</b>':'')+'</div>';
   // khai báo base (không lên ảnh chụp)
   s+='<div data-html2canvas-ignore><div class="xltitle" style="font-size:15px">Khai báo base TB 14 ngày</div>'
@@ -741,20 +757,37 @@ function veEVLK(R, ev, hs, thNay){
   if (thieu.length) tt=tt.replace('</div>',' <span class="evb-thieu">· thiếu số '+thieu.join(', ')+'</span></div>');
   var s=tt+'<table class="evb evb-lk"><colgroup><col style="width:52px"><col style="width:190px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:108px"></colgroup>'
     +'<tr><th>STT</th><th>Nhóm hàng</th><th>Mục tiêu ngày<br>(Tr)</th><th>MT lũy kế<br>'+n+' ngày (Tr)</th><th>Thực hiện<br>lũy kế (Tr)</th><th>% Hoàn thành</th><th>Chênh lệch<br>(Tr)</th><th>Nhận xét</th></tr>';
-  var stt=0;
+  var stt=0, gl=[];
+  S.evGonLK={tt:tt.replace(/^<div[^>]*>|<\/div>$/g,''), ds:gl};
   dsEV().forEach(function(e, i){
     var b=base[e.k], co=b!=null&&b>0, mtN=co ? (e.sl ? Math.round(b*hs.x) : Math.round(b*hs.x*10)/10) : null, mt=co?mtN*n:null, v=lk[e.k]||0, ht=co?v/mt:null, nx=nxEV(ht);
+    gl.push({ten:e.ten, sl:e.sl, co:co, a:mtN, b:mt, v:v, ht:ht, cl:co?v-mt:null, nx:nx, tong:!i});
     s+='<tr'+(i?'':' class="tong"')+'><td class="stt">'+(++stt)+'</td><td class="ten">'+esc(e.ten)+'</td><td class="bs">'+(co?soEV(mtN,e.sl):'')+'</td><td class="mt">'+(co?soEV(mt,e.sl):'')+'</td><td class="th">'+soEV(v,e.sl)+'</td>'
       +'<td class="'+nx[1]+'">'+(co?pt(ht):'')+'</td><td class="'+nx[1]+'">'+(co?soEV(v-mt,e.sl):'')+'</td><td class="nx '+nx[1]+'">'+nx[0]+'</td></tr>';
   });
   if (c.cTC>=0){
     var mtc=ev.tc!=null?ev.tc:mtTC('RT').v, tl=dtTC?tcTien/dtTC:0, htc=tl/mtc, nt=nxEV(htc), dd=tl-mtc;
+    gl.push({ten:'Trả chậm', tc:1, co:1, a:mtc, b:mtc, v:tl, ht:htc, cl:dd, nx:nt});
     s+='<tr><td class="stt">'+(++stt)+'</td><td class="ten">Trả chậm</td><td class="bs mt tcm">'+pt(mtc)+'</td><td class="mt tcm">'+pt(mtc)+'</td><td class="th">'+pt(tl)+'</td><td class="'+nt[1]+'">'+pt(htc)+'</td><td class="'+nt[1]+'">'+(dd<0?'-':'')+pt(Math.abs(dd))+'</td><td class="nx '+nt[1]+'">'+nt[0]+'</td></tr>';
   }
   return s+'</table>';
 }
+function bangGon(ds, cot){
+  var lop={d:'x-dat',g:'x-gan',k:'x-kem'}, ngan={'Đạt mục tiêu':'Đạt','Chưa có base':'Chưa base'};
+  var s='<table class="xl ev"><tr><th>Nhóm hàng</th>'+cot.map(function(c){ return '<th>'+c.replace(' ','<br>')+'</th>'; }).join('')+'<th>%<br>HT</th><th>Chênh<br>lệch</th><th>Nhận<br>xét</th></tr>';
+  ds.forEach(function(o){
+    var f=function(x){ return x==null||!o.co ? '' : (o.tc ? pt(x) : soEV(x,o.sl)); }, l=lop[o.nx[1]]||'';
+    s+='<tr'+(o.tong?' class="dam"':'')+'><td class="tn">'+esc(o.ten)+'</td><td class="bs">'+f(o.a)+'</td><td class="mt">'+f(o.b)+'</td><td class="th">'+(o.tc?pt(o.v):soEV(o.v,o.sl))+'</td>'
+      +'<td class="'+l+'">'+(o.co&&o.ht!=null?pt(o.ht):'')+'</td><td class="'+l+'">'+(o.co&&o.cl!=null?(o.tc?(o.cl<0?'-':'')+pt(Math.abs(o.cl)):soEV(o.cl,o.sl)):'')+'</td><td class="nx '+l+'">'+(ngan[o.nx[0]]||o.nx[0])+'</td></tr>';
+  });
+  return s+'</table>';
+}
+function chonNBC2(){ var ds=S.data.qltc||[], cur=nbcChon();
+  if (!ds.length) return esc(tenNBC(cur));
+  return '<select id="evChonNBC2" class="nbc2">'+ds.map(function(x){ return '<option value="'+esc(x[1])+'"'+(cur&&cur[1]===x[1]?' selected':'')+'>'+esc(x[1]+' - '+x[2])+'</option>'; }).join('')+'</select>'; }
 function ganEV(){
-  var bl=$('bChupLK'); if (bl) bl.onclick=function(){ S.chupEL='evBaoLK'; $('bChup').click(); };
+  document.querySelectorAll('.bChupLK').forEach(function(bl){ bl.onclick=function(){ S.chupEL='evBaoLK'; $('bChup').click(); }; });
+  var c2=$('evChonNBC2'); if (c2) c2.onchange=function(){ localStorage.setItem('dskv_nbc_'+S.data.st, c2.value); $('evNBC').textContent=tenNBC(nbcChon()); var c1=$('evChonNBC'); if (c1) c1.value=c2.value; };
   var cn=$('evChonNBC'); if (cn) cn.onchange=function(){ localStorage.setItem('dskv_nbc_'+S.data.st, cn.value); $('evNBC').textContent=tenNBC(nbcChon()); };
   var b=$('bLuuEV'); if (!b) return;
   var x=+b.dataset.x;
