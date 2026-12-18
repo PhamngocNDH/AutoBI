@@ -136,6 +136,9 @@ table.evb td.th{background:#fff2cc;color:#ff0000;font-weight:700}table.evb tr.to
 table.evb td.d{background:#c6efce;color:#006100;font-weight:700}
 table.evb td.g{background:#ffeb9c;color:#9c5700;font-weight:700}
 table.evb td.k{background:#ffc7ce;color:#9c0006;font-weight:700}
+.evb-tt2{font-size:20px;margin-top:22px;padding:7px 6px}.evb-thieu{color:#ffd966;font-size:15px;font-weight:400}
+.evb-cho{padding:12px;font-size:16px;text-align:center;color:#444;border:1px solid #bfbfbf}
+table.evb.evb-lk{margin-top:0}
 table.evb td,table.evb td.nx{font-size:16px}table.evb td.nx{text-align:left;padding-left:4px}
 .evtt{background:#1f3864;color:#fff;text-align:center;font-weight:800;font-size:16px;padding:9px 6px;margin:10px 10px 0;letter-spacing:.3px}
 .xl.ev{font-size:12px}.xl.ev th{background:#1f3864;white-space:normal;font-size:10.5px;padding:4px 2px;text-align:center}
@@ -256,7 +259,7 @@ var LINK_MOI = 'https://phamngocndh.github.io/AutoBI/do-so-khu-vuc/';
 var TRONG_GAS = !!(window.google && google.script && google.script.run);
 /* 18/12: trang GitHub bị bộ đệm (CDN + trình duyệt) giữ bản cũ ~10 phút → tự hỏi bản mới nhất (không qua bộ đệm),
    khác số BAN_TRANG thì tải lại sang ?v=<bản mới>. Kiểm khi mở trang và mỗi lần quay lại app. Sửa trang nhớ tăng BAN_TRANG. */
-var BAN_TRANG='2.2.7';
+var BAN_TRANG='2.3';
 function ktBanMoi(){
   if (TRONG_GAS || !window.fetch) return;
   fetch(location.pathname+'?kt='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
@@ -694,12 +697,14 @@ function veEV(R, L, ten){
     var mtc=ev.tc!=null?ev.tc:mtTC('RT').v, tl=+R.row[c.cTC]||0, htc=tl/mtc, nt=nxEV(htc), dd=tl-mtc;
     s+='<tr><td class="stt">'+(++stt)+'</td><td class="ten">Trả chậm</td><td class="bs"></td><td class="mt tcm">'+pt(mtc)+'</td><td class="th">'+pt(tl)+'</td><td class="'+nt[1]+'">'+pt(htc)+'</td><td class="'+nt[1]+'">'+(dd<0?'-':'')+pt(Math.abs(dd))+'</td><td class="nx '+nt[1]+'">'+nt[0]+'</td></tr>';
   }
-  s+='</table></div></div>';
+  s+='</table>'+veEVLK(R, ev, hs, th)+'</div></div>';
   s+='<div class="ghichu">Mục tiêu = base × '+pt(hs.x)+' (ĐML 250% · ĐMM/TGDĐ 300% · ĐMS 400%), trả chậm không nhân hệ số.'+(thieu?' <b class="do">Còn '+thieu+' dòng chưa khai base — điền ở bảng dưới.</b>':'')+'</div>';
   // khai báo base (không lên ảnh chụp)
   s+='<div data-html2canvas-ignore><div class="xltitle" style="font-size:15px">Khai báo base TB 14 ngày</div>'
     +'<div class="ghichu" style="margin-top:0">Nhập doanh thu bình quân 14 ngày trước event (triệu đồng; dòng SL nhập số cái). Lưu 1 lần, dùng cho đến khi sửa.</div>'
-    +'<table class="xl ev"><tr><th>Nhóm hàng</th><th>Base</th><th>Mục tiêu ngày</th></tr>';
+    +'<table class="xl ev"><tr><th>Nhóm hàng</th><th>Base</th><th>Mục tiêu ngày</th></tr>'
+    +'<tr><td class="tn"><b>Event từ ngày</b></td><td colspan="2"><input type="date" class="okb" id="evTu" value="'+esc(ev.tu||'')+'"></td></tr>'
+    +'<tr><td class="tn"><b>Đến ngày</b></td><td colspan="2"><input type="date" class="okb" id="evDen" value="'+esc(ev.den||'')+'"></td></tr>';
   dsEV().forEach(function(d){ var b=base[d.k];
     s+='<tr><td class="tn'+(d.c1?' c1':'')+'">'+esc(d.ten)+'</td><td><input class="okb evB" data-k="'+d.k+'" data-sl="'+(d.sl?1:0)+'" inputmode="decimal" value="'+(b!=null?b:'')+'" placeholder="'+(d.sl?'cái':'tr')+'"></td><td class="evMT" data-k="'+d.k+'">'+(b!=null?soEV(d.sl?Math.round(b*hs.x):b*hs.x,d.sl):'—')+'</td></tr>'; });
   s+='<tr><td class="tn">Trả chậm (%)</td><td><input class="okb" id="evTC" inputmode="decimal" value="'+(ev.tc!=null?Math.round(ev.tc*1000)/10:'')+'" placeholder="'+Math.round(mtTC('RT').v*1000)/10+'"></td><td>không nhân hệ số</td></tr>';
@@ -713,6 +718,38 @@ function tenNBC(x){ return x ? x[1]+' - '+x[2] : (S.user&&(S.user.ten||S.user.ma
 function oNBC(){ var ds=S.data.qltc||[], cur=nbcChon();
   return '<span id="evNBC">'+esc(tenNBC(cur))+'</span>'+(ds.length?'<span class="nbcmui" data-html2canvas-ignore>▾ chọn</span><select id="evChonNBC" data-html2canvas-ignore>'
     +ds.map(function(x){ return '<option value="'+esc(x[1])+'"'+(cur&&cur[1]===x[1]?' selected':'')+'>'+esc(x[1]+' - '+x[2])+'</option>'; }).join('')+'</select>':''); }
+/* 18/12 LŨY KẾ EVENT: cộng số đã lưu từng ngày (máy chủ lưu sau 22h15, S.data.evNgay) + Realtime hôm nay; MT lũy kế = MT ngày × số ngày đã chạy */
+function isoNg(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function dmNg(x){ var p=String(x).split('-'); return p[2]+'/'+p[1]; }
+function veEVLK(R, ev, hs, thNay){
+  if (!ev.tu || !ev.den) return '';
+  var hom=isoNg(new Date()), ds=[], d=new Date(ev.tu+'T00:00:00'), het=new Date(ev.den+'T00:00:00');
+  while (d<=het){ ds.push(isoNg(d)); d.setDate(d.getDate()+1); }
+  var chay=ds.filter(function(x){ return x<=hom; }), n=chay.length, base=ev.base||{}, c=cot(R), luu=S.data.evNgay||{}, thieu=[], lk={tong:0}, tcTien=0, dtTC=0;
+  var tt='<div class="evb-tt evb-tt2">LŨY KẾ EVENT '+dmNg(ev.tu)+' → '+dmNg(ev.den)+' · NGÀY '+Math.min(n,ds.length)+'/'+ds.length+'</div>';
+  if (!n) return tt+'<div class="evb-cho">Event bắt đầu từ ngày '+dmNg(ev.tu)+'.</div>';
+  EV_DONG.forEach(function(x){ lk[x.k]=0; });
+  chay.forEach(function(x){
+    var v = x===hom ? (R.cu ? null : Object.assign({tc:c.cTC>=0?(+R.row[c.cTC]||0):0}, thNay)) : luu[x];
+    if (!v){ thieu.push(dmNg(x)); return; }
+    EV_DONG.forEach(function(e){ lk[e.k]+=+v[e.k]||0; });
+    if (v.tc!=null){ tcTien+=(+v.tc||0)*(+v.tong||0); dtTC+=+v.tong||0; }
+  });
+  if (thieu.length) tt=tt.replace('</div>',' <span class="evb-thieu">· thiếu số '+thieu.join(', ')+'</span></div>');
+  var s=tt+'<table class="evb evb-lk"><colgroup><col style="width:52px"><col style="width:190px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:108px"></colgroup>'
+    +'<tr><th>STT</th><th>Nhóm hàng</th><th>Mục tiêu ngày<br>(Tr)</th><th>MT lũy kế<br>'+n+' ngày (Tr)</th><th>Thực hiện<br>lũy kế (Tr)</th><th>% Hoàn thành</th><th>Chênh lệch<br>(Tr)</th><th>Nhận xét</th></tr>';
+  var stt=0;
+  dsEV().forEach(function(e, i){
+    var b=base[e.k], co=b!=null&&b>0, mtN=co ? (e.sl ? Math.round(b*hs.x) : Math.round(b*hs.x*10)/10) : null, mt=co?mtN*n:null, v=lk[e.k]||0, ht=co?v/mt:null, nx=nxEV(ht);
+    s+='<tr'+(i?'':' class="tong"')+'><td class="stt">'+(++stt)+'</td><td class="ten">'+esc(e.ten)+'</td><td class="bs">'+(co?soEV(mtN,e.sl):'')+'</td><td class="mt">'+(co?soEV(mt,e.sl):'')+'</td><td class="th">'+soEV(v,e.sl)+'</td>'
+      +'<td class="'+nx[1]+'">'+(co?pt(ht):'')+'</td><td class="'+nx[1]+'">'+(co?soEV(v-mt,e.sl):'')+'</td><td class="nx '+nx[1]+'">'+nx[0]+'</td></tr>';
+  });
+  if (c.cTC>=0){
+    var mtc=ev.tc!=null?ev.tc:mtTC('RT').v, tl=dtTC?tcTien/dtTC:0, htc=tl/mtc, nt=nxEV(htc), dd=tl-mtc;
+    s+='<tr><td class="stt">'+(++stt)+'</td><td class="ten">Trả chậm</td><td class="bs mt tcm">'+pt(mtc)+'</td><td class="mt tcm">'+pt(mtc)+'</td><td class="th">'+pt(tl)+'</td><td class="'+nt[1]+'">'+pt(htc)+'</td><td class="'+nt[1]+'">'+(dd<0?'-':'')+pt(Math.abs(dd))+'</td><td class="nx '+nt[1]+'">'+nt[0]+'</td></tr>';
+  }
+  return s+'</table>';
+}
 function ganEV(){
   var cn=$('evChonNBC'); if (cn) cn.onchange=function(){ localStorage.setItem('dskv_nbc_'+S.data.st, cn.value); $('evNBC').textContent=tenNBC(nbcChon()); };
   var b=$('bLuuEV'); if (!b) return;
@@ -720,7 +757,8 @@ function ganEV(){
   document.querySelectorAll('.evB').forEach(function(i){ i.oninput=function(){ var v=soNhap(i.value), o=document.querySelector('.evMT[data-k="'+i.dataset.k+'"]'), sl=i.dataset.sl==='1';
     if (o) o.textContent = (v==null||isNaN(v)) ? '—' : soEV(sl?Math.round(v*x):v*x, sl); }; });
   b.onclick=function(){
-    var ev={base:{}}, loi='';
+    var ev={base:{}}, loi='', tu=$('evTu').value, den=$('evDen').value;
+    if (tu||den){ if (!tu||!den) loi='Nhập đủ ngày bắt đầu và kết thúc event'; else if (den<tu) loi='Ngày kết thúc phải sau ngày bắt đầu'; else { ev.tu=tu; ev.den=den; } }
     document.querySelectorAll('.evB').forEach(function(i){ var v=soNhap(i.value); if (v==null) return; if (isNaN(v)||v<0) loi='Base không hợp lệ'; else ev.base[i.dataset.k]=v; });
     var tc=soNhap($('evTC').value); if (tc!=null){ if (isNaN(tc)||tc<=0||tc>100) loi='Mục tiêu trả chậm phải từ 1 đến 100%'; else ev.tc=tc/100; }
     if (loi){ $('loiEV').textContent=loi; return; }
