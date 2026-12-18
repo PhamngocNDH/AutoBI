@@ -137,6 +137,7 @@ table.evb td.th{background:#fff2cc;color:#ff0000;font-weight:700}table.evb tr.to
 table.evb td.d{background:#c6efce;color:#006100;font-weight:700}
 table.evb td.g{background:#ffeb9c;color:#9c5700;font-weight:700}
 table.evb td.k{background:#ffc7ce;color:#9c0006;font-weight:700}
+.chiAnh{display:none;text-align:center;font-size:13px;color:#555;margin:-4px 8px 10px}body.dangChup .chiAnh{display:block}
 .evGon{display:none}
 @media (max-width:959px){ .evGon{display:block} .evRong{position:absolute;left:-30000px;top:0} body.dangChup .evRong{position:static} }
 select.nbc2{padding:4px 6px;font-size:13.5px;border-radius:4px;color:#0a58ca;font-weight:600}
@@ -185,7 +186,7 @@ table.evb td,table.evb td.nx{font-size:16px}table.evb td.nx{text-align:left;padd
 <!-- CHÍNH -->
 <div id="vMain" class="an">
  <div class="xlwrap">
-  <div class="tt">
+  <div class="tt" data-html2canvas-ignore>
     <div class="dong1"><b id="ttTen">Đổ số KV</b><button id="bChup" title="Chụp ảnh 4K" data-html2canvas-ignore>📷</button><button id="bTai" title="Tải lại" data-html2canvas-ignore>⟳</button><button id="bAdm" class="an" data-html2canvas-ignore>⚙</button><button id="bMenu" data-html2canvas-ignore>☰</button></div>
     <div class="sub" id="ttSub"></div>
   </div>
@@ -263,7 +264,7 @@ var LINK_MOI = 'https://phamngocndh.github.io/AutoBI/do-so-khu-vuc/';
 var TRONG_GAS = !!(window.google && google.script && google.script.run);
 /* 18/12: trang GitHub bị bộ đệm (CDN + trình duyệt) giữ bản cũ ~10 phút → tự hỏi bản mới nhất (không qua bộ đệm),
    khác số BAN_TRANG thì tải lại sang ?v=<bản mới>. Kiểm khi mở trang và mỗi lần quay lại app. Sửa trang nhớ tăng BAN_TRANG. */
-var BAN_TRANG='2.3.2';
+var BAN_TRANG='2.3.3';
 function ktBanMoi(){
   if (TRONG_GAS || !window.fetch) return;
   fetch(location.pathname+'?kt='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
@@ -360,7 +361,7 @@ function napH2C(){
 $('bChup').onclick=function(){
   var b=this; b.disabled=true; b.textContent='⏳';
   var el=(S.tab==='EV'&&$(S.chupEL||'evBao'))||document.querySelector('#vMain .xlwrap'), cu=el.style.minHeight; el.style.minHeight='0'; S.chupEL='';
-  if (/^evBao/.test(el.id)) document.body.classList.add('dangChup');
+  document.body.classList.add('dangChup');   // hiện dòng giờ cập nhật chỉ-trong-ảnh (.chiAnh), bản rộng Event vào trang
   if (/^evBao/.test(el.id)) el.parentNode.scrollLeft=0;
   napH2C().then(function(){
     var w=el.offsetWidth, h=el.scrollHeight, sc=Math.min(2160/w, Math.sqrt(16e6/(w*h)));
@@ -463,6 +464,8 @@ function ve(){
   else box.innerHTML = veLK(R, L, ten);
   if (S.tab==='KB') ganKB();
   if (S.tab==='EV') ganEV();
+  /* 18/12: ảnh chụp bỏ thanh xanh trên cùng → giờ cập nhật đưa vào dòng nhỏ dưới tiêu đề, chỉ hiện trong ảnh */
+  var t1=box.querySelector('.xltitle'); if (t1 && S.tab!=='EV') t1.insertAdjacentHTML('afterend','<div class="chiAnh">'+esc($('ttSub').textContent)+'</div>');
   document.querySelector('#vMain .xlwrap').classList.toggle('rong', S.tab==='EV');
   box.querySelectorAll('tr.nganh').forEach(function(tr){
     tr.onclick=function(){ tr.classList.toggle('mo'); box.querySelectorAll('tr.con[data-g="'+tr.dataset.g+'"]').forEach(function(c){ c.classList.toggle('an'); }); };
