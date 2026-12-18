@@ -112,8 +112,9 @@ input.kbChinh{width:18px;height:18px}
 .xtabs button.on[data-t="EV"]{background:#1f3864}
 .xlwrap.rong{max-width:980px}
 .evcuon{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 12px}
-#evBao{width:940px;margin:0 auto;background:#fff;font-family:Arial,Helvetica,sans-serif;color:#000;font-size:16px;-webkit-text-size-adjust:none;text-size-adjust:none}
-#evBao *{-webkit-text-size-adjust:none;text-size-adjust:none}
+#evBao,#evBaoLK{width:940px;margin:0 auto;background:#fff;font-family:Arial,Helvetica,sans-serif;color:#000;font-size:16px;-webkit-text-size-adjust:none;text-size-adjust:none}
+#evBao *,#evBaoLK *{-webkit-text-size-adjust:none;text-size-adjust:none}
+#evBaoLK .evb-tt2{margin-top:0}
 .evb-tt{background:#1f3864;color:#fff;text-align:center;font-weight:700;font-size:24px;padding:9px 6px}
 .evb-sub{text-align:center;font-style:italic;font-size:16px;padding:4px 6px;border-bottom:1px solid #d9d9d9}
 table.evb-info{width:100%;border-collapse:collapse;font-size:16px;table-layout:fixed}
@@ -259,7 +260,7 @@ var LINK_MOI = 'https://phamngocndh.github.io/AutoBI/do-so-khu-vuc/';
 var TRONG_GAS = !!(window.google && google.script && google.script.run);
 /* 18/12: trang GitHub bị bộ đệm (CDN + trình duyệt) giữ bản cũ ~10 phút → tự hỏi bản mới nhất (không qua bộ đệm),
    khác số BAN_TRANG thì tải lại sang ?v=<bản mới>. Kiểm khi mở trang và mỗi lần quay lại app. Sửa trang nhớ tăng BAN_TRANG. */
-var BAN_TRANG='2.3';
+var BAN_TRANG='2.3.1';
 function ktBanMoi(){
   if (TRONG_GAS || !window.fetch) return;
   fetch(location.pathname+'?kt='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
@@ -355,8 +356,8 @@ function napH2C(){
 }
 $('bChup').onclick=function(){
   var b=this; b.disabled=true; b.textContent='⏳';
-  var el=(S.tab==='EV'&&$('evBao'))||document.querySelector('#vMain .xlwrap'), cu=el.style.minHeight; el.style.minHeight='0';
-  if (el.id==='evBao') el.parentNode.scrollLeft=0;
+  var el=(S.tab==='EV'&&$(S.chupEL||'evBao'))||document.querySelector('#vMain .xlwrap'), cu=el.style.minHeight; el.style.minHeight='0'; S.chupEL='';
+  if (/^evBao/.test(el.id)) el.parentNode.scrollLeft=0;
   napH2C().then(function(){
     var w=el.offsetWidth, h=el.scrollHeight, sc=Math.min(2160/w, Math.sqrt(16e6/(w*h)));
     var an=[].slice.call(el.querySelectorAll('.ghichu,[data-html2canvas-ignore]')); an.forEach(function(g){ g.dataset.cu=g.style.display; g.style.display='none'; });   // ảnh không kèm dòng ghi chú
@@ -697,7 +698,9 @@ function veEV(R, L, ten){
     var mtc=ev.tc!=null?ev.tc:mtTC('RT').v, tl=+R.row[c.cTC]||0, htc=tl/mtc, nt=nxEV(htc), dd=tl-mtc;
     s+='<tr><td class="stt">'+(++stt)+'</td><td class="ten">Trả chậm</td><td class="bs"></td><td class="mt tcm">'+pt(mtc)+'</td><td class="th">'+pt(tl)+'</td><td class="'+nt[1]+'">'+pt(htc)+'</td><td class="'+nt[1]+'">'+(dd<0?'-':'')+pt(Math.abs(dd))+'</td><td class="nx '+nt[1]+'">'+nt[0]+'</td></tr>';
   }
-  s+='</table>'+veEVLK(R, ev, hs, th)+'</div></div>';
+  s+='</table></div></div>';
+  var lkh=veEVLK(R, ev, hs, th);
+  if (lkh) s+='<div class="dong" style="margin:4px 10px 0;justify-content:flex-end" data-html2canvas-ignore><button class="phu" id="bChupLK">📷 Chụp lũy kế</button></div><div class="evcuon"><div id="evBaoLK" class="evbao2">'+lkh+'</div></div>';
   s+='<div class="ghichu">Mục tiêu = base × '+pt(hs.x)+' (ĐML 250% · ĐMM/TGDĐ 300% · ĐMS 400%), trả chậm không nhân hệ số.'+(thieu?' <b class="do">Còn '+thieu+' dòng chưa khai base — điền ở bảng dưới.</b>':'')+'</div>';
   // khai báo base (không lên ảnh chụp)
   s+='<div data-html2canvas-ignore><div class="xltitle" style="font-size:15px">Khai báo base TB 14 ngày</div>'
@@ -726,7 +729,7 @@ function veEVLK(R, ev, hs, thNay){
   var hom=isoNg(new Date()), ds=[], d=new Date(ev.tu+'T00:00:00'), het=new Date(ev.den+'T00:00:00');
   while (d<=het){ ds.push(isoNg(d)); d.setDate(d.getDate()+1); }
   var chay=ds.filter(function(x){ return x<=hom; }), n=chay.length, base=ev.base||{}, c=cot(R), luu=S.data.evNgay||{}, thieu=[], lk={tong:0}, tcTien=0, dtTC=0;
-  var tt='<div class="evb-tt evb-tt2">LŨY KẾ EVENT '+dmNg(ev.tu)+' → '+dmNg(ev.den)+' · NGÀY '+Math.min(n,ds.length)+'/'+ds.length+'</div>';
+  var tt='<div class="evb-tt evb-tt2">LŨY KẾ EVENT · '+esc(tenGon(R.row[c.cTen]||'')).toUpperCase()+' · '+dmNg(ev.tu)+' → '+dmNg(ev.den)+' · NGÀY '+Math.min(n,ds.length)+'/'+ds.length+'</div>';
   if (!n) return tt+'<div class="evb-cho">Event bắt đầu từ ngày '+dmNg(ev.tu)+'.</div>';
   EV_DONG.forEach(function(x){ lk[x.k]=0; });
   chay.forEach(function(x){
@@ -751,6 +754,7 @@ function veEVLK(R, ev, hs, thNay){
   return s+'</table>';
 }
 function ganEV(){
+  var bl=$('bChupLK'); if (bl) bl.onclick=function(){ S.chupEL='evBaoLK'; $('bChup').click(); };
   var cn=$('evChonNBC'); if (cn) cn.onchange=function(){ localStorage.setItem('dskv_nbc_'+S.data.st, cn.value); $('evNBC').textContent=tenNBC(nbcChon()); };
   var b=$('bLuuEV'); if (!b) return;
   var x=+b.dataset.x;
