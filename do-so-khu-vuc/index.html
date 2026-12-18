@@ -110,14 +110,14 @@ tr.tong td{font-weight:700;background:var(--xanh2)}
 input.okb{padding:5px 6px;text-align:right;font-weight:600;color:#0a58ca;border-radius:4px}
 input.kbChinh{width:18px;height:18px}
 .xtabs button.on[data-t="EV"]{background:#1f3864}
-.xlwrap.rong{max-width:980px}
+.xlwrap.rong{max-width:1040px}
 .evcuon{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 12px}
-#evBao,#evBaoLK{width:940px;margin:0 auto;background:#fff;font-family:Arial,Helvetica,sans-serif;color:#000;font-size:16px;-webkit-text-size-adjust:none;text-size-adjust:none}
+#evBao,#evBaoLK{width:1000px;margin:0 auto;background:#fff;font-family:Arial,Helvetica,sans-serif;color:#000;font-size:16px;-webkit-text-size-adjust:none;text-size-adjust:none}
 #evBao *,#evBaoLK *{-webkit-text-size-adjust:none;text-size-adjust:none}
 #evBaoLK .evb-tt2{margin-top:0}
 .evb-tt{background:#1f3864;color:#fff;text-align:center;font-weight:700;font-size:24px;padding:9px 6px}
 .evb-sub{text-align:center;font-style:italic;font-size:16px;padding:4px 6px;border-bottom:1px solid #d9d9d9}
-table.evb-info{width:100%;border-collapse:collapse;font-size:16px;table-layout:fixed}
+table.evb-info{width:100%;border-collapse:collapse;font-size:17px;table-layout:fixed}
 table.evb-info td{text-align:left;padding:2px 6px;height:26px;white-space:nowrap;overflow:hidden}
 table.evb-info td.lb{font-weight:700}
 table.evb-info td.vang{background:#fff2cc;border:1px solid #bfbfbf}
@@ -127,7 +127,7 @@ table.evb-info td.hs{color:#ff0000;font-weight:700;text-align:center}
 table.evb-info td.xn{background:#ddebf7;font-weight:700;text-align:center;border:1px solid #bfbfbf}
 table.evb{width:100%;border-collapse:collapse;font-size:16px;table-layout:fixed;margin-top:22px}
 table.evb th{text-align:center;font-size:16px;background:#1f3864;color:#fff;font-weight:700;padding:5px 3px;border:1px solid #fff;line-height:1.25;height:50px}
-table.evb td{border:1px solid #bfbfbf;padding:0 6px;height:37px;text-align:right;white-space:nowrap;overflow:hidden}
+table.evb td{border:1px solid #bfbfbf;padding:0 6px;height:42px;text-align:right;white-space:nowrap;overflow:hidden}
 table.evb td.stt{text-align:center}
 table.evb td.ten{text-align:left}
 table.evb tr.tong td.ten,table.evb tr.tong td.mt{font-weight:700}
@@ -144,7 +144,7 @@ select.nbc2{padding:4px 6px;font-size:13.5px;border-radius:4px;color:#0a58ca;fon
 .evb-tt2{font-size:20px;margin-top:22px;padding:7px 6px}.evb-thieu{color:#ffd966;font-size:15px;font-weight:400}
 .evb-cho{padding:12px;font-size:16px;text-align:center;color:#444;border:1px solid #bfbfbf}
 table.evb.evb-lk{margin-top:0}
-table.evb td,table.evb td.nx{font-size:16px}table.evb td.nx{text-align:left;padding-left:4px}
+table.evb td{font-size:21px}table.evb td.ten{font-size:18px}table.evb td.stt{font-size:17px}table.evb td.nx{font-size:16.5px}table.evb td.nx{text-align:left;padding-left:4px}
 .evtt{background:#1f3864;color:#fff;text-align:center;font-weight:800;font-size:16px;padding:9px 6px;margin:10px 10px 0;letter-spacing:.3px}
 .xl.ev{font-size:12px}.xl.ev th{background:#1f3864;white-space:normal;font-size:10.5px;padding:4px 2px;text-align:center}
 .xl.ev td{padding:5px 3px}.xl.ev td.tn{text-align:left;white-space:nowrap}
@@ -264,7 +264,7 @@ var LINK_MOI = 'https://phamngocndh.github.io/AutoBI/do-so-khu-vuc/';
 var TRONG_GAS = !!(window.google && google.script && google.script.run);
 /* 18/12: trang GitHub bị bộ đệm (CDN + trình duyệt) giữ bản cũ ~10 phút → tự hỏi bản mới nhất (không qua bộ đệm),
    khác số BAN_TRANG thì tải lại sang ?v=<bản mới>. Kiểm khi mở trang và mỗi lần quay lại app. Sửa trang nhớ tăng BAN_TRANG. */
-var BAN_TRANG='2.3.4';
+var BAN_TRANG='2.3.5';
 function ktBanMoi(){
   if (TRONG_GAS || !window.fetch) return;
   fetch(location.pathname+'?kt='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
@@ -688,11 +688,11 @@ function veEV(R, L, ten){
   var gio=R.cu?'chờ KV cập nhật số':'lúc '+esc(String(R.capNhat||'').replace(/\s.*$/,''));
   s+='<div class="evcuon evRong"><div id="evBao">'
     +'<div class="evb-tt">REALTIME DOANH THU SHOP EVENT</div>'
-    +'<table class="evb-info" style="margin-top:6px"><colgroup><col style="width:170px"><col style="width:330px"><col style="width:70px"><col style="width:240px"><col style="width:130px"></colgroup>'
+    +'<table class="evb-info" style="margin-top:6px"><colgroup><col style="width:180px"><col style="width:350px"><col style="width:80px"><col style="width:250px"><col style="width:140px"></colgroup>'
     +'<tr><td class="lb">Siêu thị</td><td class="vang">'+esc(R.row[c.cTen]||ten)+'</td><td></td><td class="lb">Hệ số nhân mục tiêu (X)</td><td class="vang hs">'+pt(hs.x)+'</td></tr>'
     +'<tr><td class="lb">Ngày báo cáo</td><td class="vang">'+homNay+' · '+gio+'</td><td></td><td class="lb">Base</td><td class="xn">TB 14 ngày</td></tr>'
     +'<tr><td class="lb">Người báo cáo</td><td class="vang nbc">'+oNBC()+'</td><td></td><td></td><td></td></tr></table>';
-  s+='<table class="evb"><colgroup><col style="width:52px"><col style="width:190px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:108px"></colgroup>'
+  s+='<table class="evb"><colgroup><col style="width:50px"><col style="width:230px"><col style="width:120px"><col style="width:120px"><col style="width:120px"><col style="width:120px"><col style="width:120px"><col style="width:120px"></colgroup>'
     +'<tr><th>STT</th><th>Nhóm hàng</th><th>TB 14 ngày -<br>base (Tr)</th><th>Mục tiêu ngày<br>(Tr)</th><th>Thực hiện<br>(Tr)</th><th>% Hoàn thành</th><th>Chênh lệch<br>(Tr)</th><th>Nhận xét</th></tr>';
   var thieu=0, stt=0, gon=[];
   dsEV().forEach(function(d, i){
@@ -758,7 +758,7 @@ function veEVLK(R, ev, hs, thNay){
     if (v.tc!=null){ tcTien+=(+v.tc||0)*(+v.tong||0); dtTC+=+v.tong||0; }
   });
   if (thieu.length) tt=tt.replace('</div>',' <span class="evb-thieu">· thiếu số '+thieu.join(', ')+'</span></div>');
-  var s=tt+'<table class="evb evb-lk"><colgroup><col style="width:52px"><col style="width:190px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:108px"></colgroup>'
+  var s=tt+'<table class="evb evb-lk"><colgroup><col style="width:50px"><col style="width:230px"><col style="width:120px"><col style="width:120px"><col style="width:120px"><col style="width:120px"><col style="width:120px"><col style="width:120px"></colgroup>'
     +'<tr><th>STT</th><th>Nhóm hàng</th><th>Mục tiêu ngày<br>(Tr)</th><th>MT lũy kế<br>'+n+' ngày (Tr)</th><th>Thực hiện<br>lũy kế (Tr)</th><th>% Hoàn thành</th><th>Chênh lệch<br>(Tr)</th><th>Nhận xét</th></tr>';
   var stt=0, gl=[];
   S.evGonLK={tt:tt.replace(/^<div[^>]*>|<\/div>$/g,''), ds:gl};
