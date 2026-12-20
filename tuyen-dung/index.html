@@ -39,8 +39,8 @@ button:disabled{opacity:.6}
 <body>
 <div class="wrap">
   <div class="head">
-    <h1>Tuyển dụng nhân viên<br>Điện Máy Xanh Hải Anh – Trực Cường</h1>
-    <p>📍 ĐMX Hải Anh (Hải Hậu) – cách cầu Chợ Đền 50 m</p>
+    <h1>Tuyển dụng nhân viên<br>Điện Máy Xanh Trực Cường</h1>
+    <!-- Hải Anh đã tuyển đủ 20/12/2026; tuyển lại thì bỏ ẩn: <p>📍 ĐMX Hải Anh (Hải Hậu) – cách cầu Chợ Đền 50 m</p> -->
     <p>📍 ĐMX Trực Cường (Trực Ninh) – đối diện Agribank</p>
     <p>☎ 0965.545.789 – 0963.129.915</p>
     <p style="margin-top:10px">Bạn điền đơn khoảng 2 phút, siêu thị sẽ gọi lại hẹn lịch phỏng vấn. <span class="req">*</span> là câu bắt buộc.</p>
@@ -49,10 +49,10 @@ button:disabled{opacity:.6}
   <form id="f" novalidate>
     <input class="hp" type="text" name="web" tabindex="-1" autocomplete="off">
 
-    <div class="card" data-k="sieuthi" data-r="1">
+    <div class="card" data-k="sieuthi" data-r="1" style="display:none"><!-- 20/12: chỉ tuyển Trực Cường, tuyển lại 2 ST thì bỏ style ẩn + checked -->
       <label class="q">Siêu thị muốn ứng tuyển <span class="req">*</span></label>
       <label class="opt"><input type="radio" name="sieuthi" value="Hải Anh">ĐMX Hải Anh <small>(Hải Hậu)</small></label>
-      <label class="opt"><input type="radio" name="sieuthi" value="Trực Cường">ĐMX Trực Cường <small>(Trực Ninh)</small></label>
+      <label class="opt"><input type="radio" name="sieuthi" value="Trực Cường" checked>ĐMX Trực Cường <small>(Trực Ninh)</small></label>
       <label class="opt"><input type="radio" name="sieuthi" value="Siêu thị nào cũng được">Siêu thị nào cũng được</label>
       <div class="err">Bạn chọn siêu thị muốn ứng tuyển.</div>
     </div>
