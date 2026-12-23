@@ -128,6 +128,17 @@ td:last-child{text-align:right;font-weight:650}
 .doc .y{padding:9px 12px;border-width:1px;margin-bottom:8px;font-size:16px}
 .doc .hinh{max-height:34vh}
 .doc:last-child{padding-bottom:18px}
+.dinh{position:sticky;top:0;z-index:2;background:var(--nen);margin:-8px -16px 10px;padding:6px 16px}
+.luc{padding:4px 16px 14px}
+.luc h2{font-size:16px;margin:14px 0 4px;color:var(--mo)}
+.luc button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:4px 0;border:0;background:none;text-align:left}
+.luc i{flex:none;width:32px;height:32px;border-radius:8px;background:var(--xanh);color:#fff;font-style:normal;font-weight:700;line-height:32px;text-align:center}
+@media (min-width:600px){.luc{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.luc h2{grid-column:1/-1}}
+.tam{background:#fff;border-radius:12px;overflow:auto;margin:0 -10px 14px;border:1px solid var(--vien);scroll-margin-top:64px;cursor:zoom-in}
+.tam img{display:block;width:100%;height:auto}
+.tam.to{cursor:zoom-out}
+.tam.to img{width:190%;max-width:none}
+.tai{display:block;text-align:center;text-decoration:none;color:var(--xanhchu);line-height:30px}
 .bang{padding:14px 16px;margin-bottom:12px}
 .bang ul{margin:6px 0 0;padding-left:20px}
 footer{margin-top:28px;border-top:1px solid var(--vien);padding-top:14px}
@@ -221,7 +232,7 @@ function nha(){
     :`<b>Thi thử</b><span>${SO_CAU} câu trong ${PHUT} phút, đúng ${DAT} câu là đạt</span>`}</span>${XE}</button>
   ${cu.length?`<p class="lich mo so">Các lần thi gần đây: ${cu.map(x=>`<b class="${x.dat?'dat':'truot'}">${x.dung}/${SO_CAU} ${x.dat?'đạt':'trượt'}</b>`).join(', ')}</p>`:''}
   ${on.length?`<div class="the on">${BT.on}<div><b>${on.length} câu cần ôn lại</b><p class="mo">Đúng 2 lần liền thì câu tự rời danh sách.</p></div><button class="nut chinh" id="on">Ôn</button></div>`:''}
-  <div class="the on">${BT.meo}<div><b>Mẹo chung</b><p class="mo">Dùng khi gặp câu bí.</p></div><button class="nut" id="mc">Đọc</button></div>
+  <div class="the on">${BT.meo}<div><b>Mẹo chung</b><p class="mo">17 thẻ hình ngắn gọn, nhìn là hiểu.</p></div><button class="nut" id="mc">Đọc</button></div>
   <h2>Học từng phần</h2>
   <div class="the">${PHAN.map(p=>{const d=daDung(p.ds);return `<div class="hang">
     <div class="muc">${BT[p.k]}<div class="gt"><div class="tren"><span class="ten">${p.ten}</span><span class="mo so">đúng ${d}/${p.ds.length}</span></div>
@@ -286,7 +297,7 @@ function xemCau(n,y){
 /* ---- Đọc mẹo ---- */
 function docMeo(k){
   vao('doc'); const p=PHAN.find(x=>x.k==k), g=NHOM[k];
-  ve(`<div class="dau"><button class="nut chu" id="ra">Quay lại</button><span class="giua">Mẹo: ${p.ten}</span></div>
+  ve(`<div class="dau dinh"><button class="nut chu" id="ra">Quay lại</button><span class="giua">Mẹo: ${p.ten}</span></div>
   ${g.map(([t,meo,ds],i)=>`<details class="the nhom" ${i?'':'open'}><summary><span>${t}</span><span class="mo so" style="flex:none">${ds.length} câu</span></summary>
   ${meo?`<p class="chung">${meo}</p>`:''}
   <div class="doc"><button class="nut chinh rong" data-g="${i}">Làm thử ${ds.length} câu này</button></div>
@@ -295,14 +306,28 @@ function docMeo(k){
   $('#ra').onclick=veNha;
   m.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const x=g[b.dataset.g];hoc(x[0],tron(x[2].map(n=>T[n])))});
 }
+const THE=[
+  ['Học hình trước',[[1,'Đề thi trông như thế nào'],[2,'Câu điểm liệt'],[3,'Biển báo: nhìn khung biết nghĩa'],[4,'6 cặp biển hay gài nhầm']]],
+  ['Sa hình',[[5,'Hiệu lệnh cảnh sát giao thông'],[6,'4 câu hỏi giải sa hình'],[7,'3 ví dụ giải từng bước'],[8,'Vòng xuyến, dốc, vật cản']]],
+  ['Quy tắc, kỹ thuật',[[9,'Tốc độ và khoảng cách'],[10,'Chỗ cấm vượt, lùi, quay đầu, đỗ'],[11,'Vạch kẻ đường, đèn tín hiệu'],[12,'Kỹ thuật lái, cấu tạo xe']]],
+  ['Mẹo và học thuộc',[[13,'Mẹo nào đúng thật'],[14,'Điểm liệt: 24 câu dễ'],[15,'Điểm liệt: 9 câu bẫy'],[16,'Con số, đèn táp-lô, từ khóa'],[17,'Trong phòng thi']]]];
 function meoChung(){
   vao('doc');
-  ve(`<div class="dau"><button class="nut chu" id="ra">Quay lại</button><span class="giua">Mẹo chung cho cả đề</span></div>
-  <div class="the bang"><b class="dat">Nên chọn</b><ul class="so"><li>“Cả ba ý”, “tất cả các ý” ở câu chữ: đúng 25/29 câu</li><li>“Không được phép”: 10/11</li><li>“Số thấp”: 8/10</li><li>“Đèn chiếu gần”: 4/4</li></ul></div>
-  <div class="the bang"><b class="truot">Nên bỏ</b><ul class="so"><li>Ý có “tăng tốc”: bỏ đúng 40/42 câu</li><li>Ý có “nhanh chóng”: 21/23</li><li>“Bấm còi”: 11/13</li><li>“Không biển nào”: 10/11</li></ul></div>
-  <div class="the bang"><b>Đừng tin</b><ul class="so"><li>“Cả hai ý trên” ở phần quy tắc chỉ đúng 20/43, phải đọc từng ý.</li><li>“Cả hai biển”, “cả ba biển” chỉ đúng 9/51.</li></ul></div>
-  <div class="the bang"><b>Lưu ý</b><p>Mẹo chung chỉ dùng khi bí. 60 câu điểm liệt phải học thuộc, vì sai 1 câu là trượt.</p></div>`);
+  ve(`<div class="dau dinh"><button class="nut chu" id="ra">Quay lại</button><span class="giua">Mẹo chung</span><button class="nut chu" id="ml">Mục lục</button></div>
+  <div class="the luc">${THE.map(([t,ds])=>`<h2>${t}</h2>${ds.map(([k,x])=>`<button data-t="${k}"><i class="so">${k}</i>${x}</button>`).join('')}`).join('')}</div>
+  <p class="mo" style="margin:12px 2px">Chạm vào thẻ để phóng to, chạm lần nữa để thu lại.</p>
+  ${THE.flatMap(x=>x[1]).map(([k,x])=>`<div class="tam" id="t${k}"><img loading="lazy" src="hinh/the_${String(k).padStart(2,'0')}.webp" width="1086" height="1528" alt="Thẻ ${k}: ${x}"></div>`).join('')}
+  <div class="the bang"><b>Mẹo thêm khi bí</b><ul class="so"><li>Bỏ ý có “nhanh chóng”: đúng 21/23 câu.</li><li>Bỏ ý có “bấm còi”: đúng 11/13 câu.</li><li>Chọn ý có “đèn chiếu gần”: đúng 4/4 câu.</li></ul></div>
+  <a class="nut tai" href="Meo_C1_ban_in.pdf" target="_blank" rel="noopener">Tải file PDF để in (2,4 MB)</a>`);
+  const em=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
   $('#ra').onclick=veNha;
+  $('#ml').onclick=()=>scrollTo({top:0,behavior:em});
+  m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>$('#t'+b.dataset.t).scrollIntoView({behavior:em}));
+  m.querySelectorAll('.tam').forEach(t=>t.onclick=e=>{
+    const r=t.getBoundingClientRect(), x=(e.clientX-r.left+t.scrollLeft)/t.scrollWidth, y=(e.clientY-r.top)/r.height, to=t.classList.toggle('to');
+    if(to) t.scrollLeft=x*t.scrollWidth-r.width/2;
+    scrollBy(0,(t.getBoundingClientRect().height-r.height)*y);   // giữ nguyên chỗ vừa chạm trên màn hình
+  });
 }
 
 /* ---- Thi thử ---- */
