@@ -369,7 +369,7 @@ function meoChung(){
   <div class="the luc">${THE.map(([t,ds])=>`<h2>${t}</h2>${ds.map(([k,x])=>`<button data-t="${k}"><i class="so">${k}</i>${x}</button>`).join('')}`).join('')}</div>
   ${CHAM}
   ${THE.flatMap(x=>x[1]).map(x=>tam(x[0])).join('')}
-  <div class="the bang"><b>Mẹo thêm khi bí</b><ul class="so"><li>Bỏ ý có “nhanh chóng”: đúng 21/23 câu.</li><li>Bỏ ý có “bấm còi”: đúng 11/13 câu.</li><li>Câu có nhắc “đèn chiếu gần” thì đáp án luôn có chữ đó: 7/7 câu.</li></ul></div>
+  <div class="the bang"><b>Mẹo thêm khi bí</b><ul class="so"><li>Bỏ ý có “nhanh chóng”: bỏ đúng 21/23 lần.</li><li>Bỏ ý có “bấm còi”: bỏ đúng 11/13 lần.</li><li>Câu có nhắc “đèn chiếu gần” thì đáp án luôn có chữ đó: 7/7 câu.</li></ul></div>
   <a class="nut tai" href="Meo_C1_ban_in.pdf" target="_blank" rel="noopener">Tải file PDF để in (2,4 MB)</a>`);
   const em=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
   $('#ra').onclick=veNha;
