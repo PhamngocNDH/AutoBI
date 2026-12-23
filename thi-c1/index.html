@@ -24,7 +24,8 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--nen);color:var(--chu);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-main{max-width:660px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+main{max-width:660px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+#tiep{scroll-margin-bottom:88px}   /* chừa chỗ cho thanh nổi dưới đáy của Safari */
 main.thi{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 h1{font-size:26px;line-height:1.2;margin:4px 0 16px;text-wrap:balance}
 h2{font-size:18px;margin:28px 0 10px}
@@ -185,12 +186,14 @@ const BT={
   vanhoa:bt('<rect x="2" y="2" width="44" height="44" rx="7" fill="#1268bd"/><path d="M24 7.5 41 39H7z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="24.6" cy="17.4" r="2.5" fill="#15212c"/><path d="M24.2 21.2 23 28l3.8 3 1 5M23 28l-1.4 4-3.4 3.8M23.8 22.4l-4 3.2M24.4 22.6l4.6 3.2" fill="none" stroke="#15212c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'),
   cautao:bt('<circle cx="24" cy="24" r="18" fill="none" stroke="#e8821e" stroke-width="8" stroke-dasharray="7.07 7.07" stroke-dashoffset="3.5"/><circle cx="24" cy="24" r="11.8" fill="none" stroke="#e8821e" stroke-width="8.4"/><circle cx="24" cy="24" r="7.6" fill="none" stroke="#fff" stroke-width="1.6" opacity=".75"/>'),
   meo:bt('<path d="M24 3.5a14.5 14.5 0 0 0-8.6 26.2c1.7 1.3 2.6 2.9 2.6 4.8h12c0-1.9.9-3.5 2.6-4.8A14.5 14.5 0 0 0 24 3.5z" fill="#ffcf33"/><path d="M20 34.5V25l-3-4.6M28 34.5V25l3-4.6M20 25h8" fill="none" stroke="#b06a00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.4 37.8h11.2M19.4 41.4h9.2" stroke="#7d8a96" stroke-width="2.8" stroke-linecap="round"/><path d="M22 45h4" stroke="#7d8a96" stroke-width="2.4" stroke-linecap="round"/>'),
+  tiep:bt('<circle cx="24" cy="24" r="22" fill="#1268bd"/><path d="M10.5 24h24M25 13.5 35.5 24 25 34.5" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'),
   on:bt('<circle cx="24" cy="24" r="22" fill="#e8821e"/><path d="M34.5 24A10.5 10.5 0 1 1 30.6 15.8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M31.8 8.8v9h-9z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>')
 };
 const XE=bt('<path d="M2 63h126" stroke="#fff" stroke-width="2.4" stroke-dasharray="11 7" opacity=".75"/><rect x="4" y="8" width="76" height="42" rx="4" fill="#fff"/><text x="42" y="38" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="25" fill="#0a55a3">C1</text><path d="M84 18h20c2.4 0 4.4 1.2 5.6 3.2L118 35c.7 1.1 1 2.3 1 3.6V46a4 4 0 0 1-4 4H84z" fill="#ffcf33"/><path d="M91 23.5h12.4c1 0 1.9.5 2.4 1.4L111 34H91z" fill="#17395c"/><path d="M4 50h115v3.5H4z" fill="#17395c"/><rect x="114" y="40" width="5" height="5" rx="1.5" fill="#fff"/><g fill="#15212c" stroke="#fff" stroke-width="2.6"><circle cx="24" cy="53" r="8"/><circle cx="101" cy="53" r="8"/></g><circle cx="24" cy="53" r="2.4" fill="#fff"/><circle cx="101" cy="53" r="2.4" fill="#fff"/>','xe','0 0 130 66');
 
 /* ---- Lưu tiến độ trên máy ---- */
-let S={c:{},thi:[],dang:null};
+// S.hoc: bài học đang làm dở, theo ô k: 'het-<phần>', '10', 'nhom', 'on'
+let S={c:{},thi:[],dang:null,hoc:{}};
 try{const x=JSON.parse(localStorage.getItem(KHOA)); if(x&&x.c) S=Object.assign(S,x)}catch(e){}
 const luu=()=>{try{localStorage.setItem(KHOA,JSON.stringify(S))}catch(e){}};
 // d: số lần đúng liền nhau, o: cần ôn lại (sai rồi thì phải đúng 2 lần liền mới hết), t: lần làm cuối
@@ -225,20 +228,35 @@ function hoiLai(tieuDe,noiDung,nut,lam){
   hop.querySelector('[data-ok]').onclick=()=>{hop.close();lam()};
   hop.showModal();
 }
-function vao(ten){ if(man=='nha') history.pushState({lam:1},''); man=ten }
+// Ghi tên bài vào lịch sử trình duyệt: lỡ vuốt về rồi bấm tiến, hoặc trang bị tải lại, thì vào đúng bài đang làm
+function vao(ten,k){ history[man=='nha'?'pushState':'replaceState']({lam:1,k},''); man=ten }
+function vaoLai(k){
+  if(k=='thi'&&S.dang){man='lam';vaoThi();return true}
+  if(k&&S.hoc[k]){man='lam';moHoc(k);return true}
+}
 function veNha(){ if(history.state&&history.state.lam) history.back(); else nha() }
-addEventListener('popstate',()=>{ if(hop.open) hop.close(); nha() });
+addEventListener('popstate',e=>{ if(hop.open) hop.close(); clearInterval(dongHo); if(!(e.state&&e.state.lam&&vaoLai(e.state.k))) nha() });
 
 /* ---- Trang chính ---- */
+// Bài "làm hết" của một phần: bài đang dở nếu có, không thì nối từ các câu đã đúng
+function baiHet(p){
+  const k='het-'+p.k, d=daDung(p.ds), b=S.hoc[k];
+  if(b&&b.tl.length&&b.tl.length>=d&&b.tl.length<b.ds.length) return {k,do:1,mo:()=>moHoc(k)};
+  delete S.hoc[k];
+  if(!d||d==p.ds.length) return {k,mo:()=>hoc(p.ten,xep(p.ds),k)};
+  return {k,do:1,mo:()=>{const x=p.ds.filter(c=>S.c[c.n]&&S.c[c.n].d>0);hoc(p.ten,[...x,...xep(p.ds.filter(c=>!x.includes(c)))],k,x.map(c=>c.a))}};
+}
 function nha(){
   man='nha'; B=null; clearInterval(dongHo);
   if(S.dang&&Date.now()>=S.dang.het) return nop();
-  const on=canOn(), cu=S.thi.slice(-5).reverse();
+  const on=canOn(), cu=S.thi.slice(-5).reverse(), het=Object.fromEntries(PHAN.map(p=>[p.k,baiHet(p)]));
+  const dd=Object.values(S.hoc).filter(b=>b.k!='on'&&b.tl.length&&b.tl.length<b.ds.length).sort((a,b)=>b.t-a.t)[0];
   ve(`<h1>Luyện thi lái xe C1</h1>
   <button class="bien" id="thi"><span class="loi">${S.dang
     ?`<b>Thi tiếp bài đang dở</b><span class="so">Còn <span id="con">${phutGiay(S.dang.het-Date.now())}</span>, đồng hồ vẫn chạy</span>`
     :`<b>Thi thử</b><span>${SO_CAU} câu trong ${PHUT} phút, đúng ${DAT} câu là đạt</span>`}</span>${XE}</button>
   ${cu.length?`<p class="lich mo so">Các lần thi gần đây: ${cu.map(x=>`<b class="${x.dat?'dat':'truot'}">${x.dung}/${SO_CAU} ${x.dat?'đạt':'trượt'}</b>`).join(', ')}</p>`:''}
+  ${dd?`<div class="the on" id="dd">${BT.tiep}<div><b>${dd.ten}</b><p class="mo so">Đang dở, đã làm ${dd.tl.length}/${dd.ds.length} câu.</p></div><button class="nut chinh" id="tt">Làm tiếp</button></div>`:''}
   ${on.length?`<div class="the on">${BT.on}<div><b>${on.length} câu cần ôn lại</b><p class="mo">Đúng 2 lần liền thì câu tự rời danh sách.</p></div><button class="nut chinh" id="on">Ôn</button></div>`:''}
   <div class="the on">${BT.meo}<div><b>Mẹo chung</b><p class="mo">Cho cả đề, 17 thẻ hình ngắn gọn.</p></div><button class="nut" id="mc">Đọc</button></div>
   <h2>Học từng phần</h2>
@@ -246,22 +264,25 @@ function nha(){
     <div class="muc">${BT[p.k]}<div class="gt"><div class="tren"><span class="ten">${p.ten}</span><span class="mo so">đúng ${d}/${p.ds.length}</span></div>
     <p class="mo" style="white-space:normal">${p.ghi}</p>
     <div class="vach"><i style="width:${d/p.ds.length*100}%"></i></div></div></div>
-    <div class="hai"><button class="nut" data-m="${p.k}">Mẹo riêng</button><button class="nut nhat" data-p="${p.k}" data-k="10">Làm 10 câu</button><button class="nut" data-p="${p.k}" data-k="999">Làm hết</button></div>
+    <div class="hai"><button class="nut" data-m="${p.k}">Mẹo riêng</button><button class="nut ${het[p.k].do?'':'nhat'}" data-p="${p.k}" data-k="10">Làm 10 câu</button><button class="nut ${het[p.k].do?'nhat':''}" data-h="${p.k}">${het[p.k].do?'Làm tiếp':'Làm hết'}</button></div>
   </div>`}).join('')}</div>
   <footer class="mo"><p>Bộ 600 câu của Cục Cảnh sát giao thông, năm 2025. Tiến độ lưu trên máy này.</p>
   <p>Thi thử theo đề C1 hiện hành 35 câu. Từ 01/3/2027 đề đổi thành 60 câu.</p>
   <button class="nut chu" id="xoa">Xóa tiến độ, học lại từ đầu</button></footer>`);
   $('#thi').onclick=()=>S.dang?vaoThi():batDauThi();
   if($('#on')) $('#on').onclick=()=>hoc('Ôn câu sai',xep(on));
-  m.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PHAN.find(x=>x.k==b.dataset.p);hoc(p.ten,xep(p.ds).slice(0,+b.dataset.k))});
+  m.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PHAN.find(x=>x.k==b.dataset.p);hoc(p.ten,xep(p.ds).slice(0,10),'10')});
+  m.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>het[b.dataset.h].mo());
+  if(dd) $('#tt').onclick=()=>moHoc(dd.k);
   m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>docMeo(b.dataset.m));
   $('#mc').onclick=meoChung;
-  $('#xoa').onclick=()=>hoiLai('Xóa hết tiến độ?','Số câu đã đúng, câu cần ôn và các lần thi thử trên máy này sẽ mất.','Xóa',()=>{S={c:{},thi:[],dang:null};luu();nha()});
+  $('#xoa').onclick=()=>hoiLai('Xóa hết tiến độ?','Số câu đã đúng, câu cần ôn và các lần thi thử trên máy này sẽ mất.','Xóa',()=>{S={c:{},thi:[],dang:null,hoc:{}};luu();nha()});
   if(S.dang) dongHo=setInterval(()=>{const c=S.dang.het-Date.now();if(c<=0) nop();else if($('#con')) $('#con').textContent=phutGiay(c)},500);
 }
 
 /* ---- Học: chọn xong biết đúng sai ngay ---- */
-function hoc(ten,ds){ if(!ds.length) return; vao('hoc'); B={ten,ds:ds.map(c=>c.n),i:0,tl:[],xm:[]}; veHoc() }
+function hoc(ten,ds,k='on',tl=[]){ if(!ds.length) return; S.hoc[k]={k,ten,ds:ds.map(c=>c.n),tl,xm:[],t:Date.now()}; luu(); moHoc(k) }
+function moHoc(k){ vao('hoc',k); B=S.hoc[k]; B.i=B.tl.length; if(B.i>=B.ds.length){B.i--;ketHoc()}else veHoc() }
 function veHoc(){
   const c=T[B.ds[B.i]], r=B.tl[B.i], n=B.ds.length;
   ve(`<div class="dau"><button class="nut chu" id="ra">Thoát</button><span class="giua">${B.ten}</span><span class="so mo">${B.i+1}/${n}</span></div>
@@ -270,13 +291,13 @@ function veHoc(){
   <p class="hoi">${c.q}</p>${hinh(c)}
   <div>${c.o.map((o,k)=>`<button class="y" data-y="${k+1}"><i>${k+1}</i><span>${o}</span></button>`).join('')}</div>
   <div id="kq" aria-live="polite"><button class="nut rong" id="xm">Xem mẹo</button></div>`);
-  $('#xm').onclick=()=>{B.xm[B.i]=1;$('#kq').innerHTML=`<div class="kq"><strong>Mẹo</strong><p>${c.m}</p></div>`};
+  $('#xm').onclick=()=>{B.xm[B.i]=1;luu();$('#kq').innerHTML=`<div class="kq"><strong>Mẹo</strong><p>${c.m}</p></div>`};
   $('#ra').onclick=()=>B.tl.length?ketHoc():veNha();
   m.querySelectorAll('.y').forEach(b=>b.onclick=()=>chonHoc(+b.dataset.y));
 }
 function chonHoc(y){
   if(B.tl[B.i]) return;
-  const c=T[B.ds[B.i]], ok=y==c.a, xm=B.xm[B.i]; B.tl[B.i]=y; if(!ok||!xm) ghi(c.n,ok); luu();
+  const c=T[B.ds[B.i]], ok=y==c.a, xm=B.xm[B.i]; B.tl[B.i]=y; B.t=Date.now(); if(!ok||!xm) ghi(c.n,ok); luu();
   m.querySelectorAll('.y').forEach(b=>{b.disabled=true;const k=+b.dataset.y;if(k==c.a)b.classList.add('dung');else if(k==y)b.classList.add('sai')});
   $('.tien i').style.width=(B.i+1)/B.ds.length*100+'%';
   const cuoi=B.i==B.ds.length-1;
@@ -288,11 +309,16 @@ function chonHoc(y){
 function tiepHoc(){ if(B.i==B.ds.length-1) ketHoc(); else{B.i++;veHoc()} }
 function ketHoc(){
   man='ketqua';
-  const lam=B.ds.slice(0,B.tl.length), sai=lam.filter((n,i)=>B.tl[i]!=T[n].a), ten=B.ten;
-  ve(`<h1>${ten}</h1><div class="the diem"><b class="so">${lam.length-sai.length}/${lam.length}</b><p class="chu ${sai.length?'':'dat'}">${sai.length?`Sai ${sai.length} câu`:'Đúng hết'}</p></div>
-  <div class="hai">${sai.length?'<button class="nut chinh" id="lai">Làm lại câu sai</button>':''}<button class="nut" id="ve">Về trang chính</button></div>
+  const lam=B.ds.slice(0,B.tl.length), sai=lam.filter((n,i)=>B.tl[i]!=T[n].a), ten=B.ten, k=B.k, dangDo=lam.length<B.ds.length;
+  const bo=()=>{delete S.hoc[k];luu();history.replaceState({lam:1},'')};
+  if(!dangDo) bo();
+  ve(`<h1>${ten}</h1><div class="the diem"><b class="so">${lam.length-sai.length}/${lam.length}</b><p class="chu ${sai.length?'':'dat'}">${sai.length?`Sai ${sai.length} câu`:'Đúng hết'}</p>${dangDo?`<p class="mo so">Mới làm ${lam.length}/${B.ds.length} câu, đã lưu để làm tiếp.</p>`:''}</div>
+  ${dangDo?`<button class="nut chinh rong" id="tt" style="margin-bottom:8px">Làm tiếp câu ${lam.length+1}</button>`:''}
+  <div class="hai">${sai.length?`<button class="nut ${dangDo?'':'chinh'}" id="lai">Làm lại câu sai</button>`:''}<button class="nut" id="ve">Về trang chính</button></div>
+  ${dangDo?'<button class="nut chu rong" id="bo">Bỏ bài này</button>':''}
   ${sai.length?`<h2>Câu làm sai</h2>${sai.map(n=>xemCau(n,B.tl[B.ds.indexOf(n)])).join('')}`:''}`);
   if($('#lai')) $('#lai').onclick=()=>hoc(ten,sai.map(n=>T[n]));
+  if(dangDo){ $('#tt').onclick=()=>moHoc(k); $('#bo').onclick=()=>{bo();veNha()} }
   $('#ve').onclick=veNha;
 }
 function xemCau(n,y){
@@ -328,8 +354,8 @@ function docMeo(k,tung){
   <button class="nut chinh rong" id="thu" style="margin-top:4px">Làm thử 10 câu ${p.ten.toLowerCase()}</button>`}`);
   $('#ra').onclick=veNha;
   $('#t1').onclick=()=>docMeo(k); $('#t2').onclick=()=>docMeo(k,1);
-  if($('#thu')) $('#thu').onclick=()=>hoc(p.ten,xep(p.ds).slice(0,10));
-  m.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const x=g[b.dataset.g];hoc(x[0],tron(x[2].map(n=>T[n])))});
+  if($('#thu')) $('#thu').onclick=()=>hoc(p.ten,xep(p.ds).slice(0,10),'10');
+  m.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const x=g[b.dataset.g];hoc(x[0],tron(x[2].map(n=>T[n])),'nhom')});
   ganPhong();
 }
 const THE=[
@@ -356,7 +382,7 @@ function meoChung(){
 function batDauThi(){ S.dang={de:raDe(),tl:{},i:0,het:Date.now()+PHUT*60000}; luu(); vaoThi() }
 function vaoThi(){
   if(Date.now()>=S.dang.het) return nop();
-  vao('thi'); clearInterval(dongHo); veThi();
+  vao('thi','thi'); clearInterval(dongHo); veThi();
   dongHo=setInterval(()=>{const c=S.dang.het-Date.now(),g=$('#gio');if(c<=0) return nop();if(g){g.textContent=phutGiay(c);g.classList.toggle('gap',c<120000)}},500);
 }
 function veThi(){
@@ -425,8 +451,7 @@ addEventListener('keydown',e=>{
     else if(e.key=='ArrowLeft') toi(S.dang.i-1);
   }
 });
-if(history.state&&history.state.lam) history.replaceState(null,'');
-nha();
+if(!(history.state&&history.state.lam&&vaoLai(history.state.k))){ if(history.state&&history.state.lam) history.replaceState(null,''); nha() }
 if('serviceWorker' in navigator&&location.protocol=='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
