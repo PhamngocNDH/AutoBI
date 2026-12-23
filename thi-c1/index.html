@@ -37,7 +37,7 @@ button:focus-visible{outline:3px solid var(--vang);outline-offset:2px}
 /* Nút thi thử: làm như biển chỉ dẫn xanh viền trắng */
 .bien{display:block;width:100%;text-align:left;color:#fff;background:var(--xanh);border:0;border-radius:16px;padding:22px 24px;box-shadow:inset 0 0 0 5px var(--xanh),inset 0 0 0 8px #fff}
 .bien b{display:block;font-size:28px;line-height:1.2}
-.bien span{display:block;font-size:16px;margin-top:4px}
+.bien>span{display:block;font-size:16px;margin-top:4px;text-wrap:balance}
 .bien:active{filter:brightness(.92)}
 .lich{margin:10px 2px 0}
 
@@ -49,9 +49,9 @@ button:focus-visible{outline:3px solid var(--vang);outline-offset:2px}
 .hang .mo{white-space:nowrap}
 .vach{height:6px;border-radius:3px;background:var(--vien);margin:8px 0 12px;overflow:hidden}
 .vach i{display:block;height:100%;background:var(--dung)}
-.hai{display:flex;gap:10px}
+.hai{display:flex;gap:8px}
 .nut{min-height:46px;padding:8px 16px;border-radius:10px;border:1px solid var(--vien);background:var(--the);font-weight:600}
-.hai .nut{flex:1}
+.hai .nut{flex:1 1 auto;padding:8px 6px;white-space:nowrap}
 .nut.chinh{background:var(--xanh);border-color:var(--xanh);color:#fff}
 .nut.chu{border:0;background:none;color:var(--xanhchu);padding:8px 4px}
 .nut:disabled{opacity:.4;cursor:default}
@@ -106,13 +106,27 @@ td:last-child{text-align:right;font-weight:650}
 .xem .hoi{font-size:17px;margin-bottom:10px}
 .xem .y{padding:9px 12px;border-width:1px;margin-bottom:7px;font-size:16px}
 .xem .meo{margin-top:10px}
+.nhom{margin-bottom:12px}
+.nhom summary{padding:14px 16px;font-weight:650;cursor:pointer;display:flex;justify-content:space-between;gap:12px;list-style:none}
+.nhom summary::-webkit-details-marker{display:none}
+.nhom summary::after{content:"Mở";color:var(--xanhchu);flex:none}
+.nhom[open] summary::after{content:"Đóng"}
+.nhom summary span{flex:1}
+.chung{background:var(--chon);padding:12px 16px}
+.doc{padding:16px;border-top:1px solid var(--vien)}
+.doc .hoi{font-size:17px;margin-bottom:10px}
+.doc .y{padding:9px 12px;border-width:1px;margin-bottom:8px;font-size:16px}
+.doc .hinh{max-height:34vh}
+.doc:last-child{padding-bottom:18px}
+.bang{padding:14px 16px;margin-bottom:12px}
+.bang ul{margin:6px 0 0;padding-left:20px}
 footer{margin-top:28px;border-top:1px solid var(--vien);padding-top:14px}
 </style>
 </head>
 <body>
 <main id="m"></main>
 <dialog id="hop"></dialog>
-<script src="du_lieu.js"></script>
+<script src="du_lieu.js?v=2"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), m=$('#m'), hop=$('#hop');
@@ -181,12 +195,13 @@ function nha(){
     :`<b>Thi thử</b><span>${SO_CAU} câu trong ${PHUT} phút, đúng ${DAT} câu là đạt</span>`}</button>
   ${cu.length?`<p class="lich mo so">Các lần thi gần đây: ${cu.map(x=>`<b class="${x.dat?'dat':'truot'}">${x.dung}/${SO_CAU} ${x.dat?'đạt':'trượt'}</b>`).join(', ')}</p>`:''}
   ${on.length?`<div class="the on"><div><b>${on.length} câu cần ôn lại</b><p class="mo">Đúng 2 lần liền thì câu tự rời danh sách.</p></div><button class="nut chinh" id="on">Ôn</button></div>`:''}
+  <div class="the on"><div><b>Mẹo chung cho cả đề</b><p class="mo">Dùng khi gặp câu bí.</p></div><button class="nut" id="mc">Đọc</button></div>
   <h2>Học từng phần</h2>
   <div class="the">${PHAN.map(p=>{const d=daDung(p.ds);return `<div class="hang">
     <div class="tren"><span class="ten">${p.ten}</span><span class="mo so">đúng ${d}/${p.ds.length}</span></div>
     <p class="mo" style="white-space:normal">${p.ghi}</p>
     <div class="vach"><i style="width:${d/p.ds.length*100}%"></i></div>
-    <div class="hai"><button class="nut" data-p="${p.k}" data-k="10">Làm 10 câu</button><button class="nut" data-p="${p.k}" data-k="999">Làm hết</button></div>
+    <div class="hai"><button class="nut" data-m="${p.k}">Đọc mẹo</button><button class="nut" data-p="${p.k}" data-k="10">Làm 10 câu</button><button class="nut" data-p="${p.k}" data-k="999">Làm hết</button></div>
   </div>`}).join('')}</div>
   <footer class="mo"><p>Bộ 600 câu của Cục Cảnh sát giao thông, năm 2025. Tiến độ lưu trên máy này.</p>
   <p>Thi thử theo đề C1 hiện hành 35 câu. Từ 01/3/2027 đề đổi thành 60 câu.</p>
@@ -194,12 +209,14 @@ function nha(){
   $('#thi').onclick=()=>S.dang?vaoThi():batDauThi();
   if($('#on')) $('#on').onclick=()=>hoc('Ôn câu sai',xep(on));
   m.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PHAN.find(x=>x.k==b.dataset.p);hoc(p.ten,xep(p.ds).slice(0,+b.dataset.k))});
+  m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>docMeo(b.dataset.m));
+  $('#mc').onclick=meoChung;
   $('#xoa').onclick=()=>hoiLai('Xóa hết tiến độ?','Số câu đã đúng, câu cần ôn và các lần thi thử trên máy này sẽ mất.','Xóa',()=>{S={c:{},thi:[],dang:null};luu();nha()});
   if(S.dang) dongHo=setInterval(()=>{const c=S.dang.het-Date.now();if(c<=0) nop();else if($('#con')) $('#con').textContent=phutGiay(c)},500);
 }
 
 /* ---- Học: chọn xong biết đúng sai ngay ---- */
-function hoc(ten,ds){ if(!ds.length) return; vao('hoc'); B={ten,ds:ds.map(c=>c.n),i:0,tl:[]}; veHoc() }
+function hoc(ten,ds){ if(!ds.length) return; vao('hoc'); B={ten,ds:ds.map(c=>c.n),i:0,tl:[],xm:[]}; veHoc() }
 function veHoc(){
   const c=T[B.ds[B.i]], r=B.tl[B.i], n=B.ds.length;
   ve(`<div class="dau"><button class="nut chu" id="ra">Thoát</button><span class="giua">${B.ten}</span><span class="so mo">${B.i+1}/${n}</span></div>
@@ -207,17 +224,18 @@ function veHoc(){
   ${c.l?'<span class="liet">Câu điểm liệt</span>':''}
   <p class="hoi">${c.q}</p>${hinh(c)}
   <div>${c.o.map((o,k)=>`<button class="y" data-y="${k+1}"><i>${k+1}</i><span>${o}</span></button>`).join('')}</div>
-  <div id="kq" aria-live="polite"></div>`);
+  <div id="kq" aria-live="polite"><button class="nut rong" id="xm">Xem mẹo</button></div>`);
+  $('#xm').onclick=()=>{B.xm[B.i]=1;$('#kq').innerHTML=`<div class="kq"><strong>Mẹo</strong><p>${c.m}</p></div>`};
   $('#ra').onclick=()=>B.tl.length?ketHoc():veNha();
   m.querySelectorAll('.y').forEach(b=>b.onclick=()=>chonHoc(+b.dataset.y));
 }
 function chonHoc(y){
   if(B.tl[B.i]) return;
-  const c=T[B.ds[B.i]], ok=y==c.a; B.tl[B.i]=y; ghi(c.n,ok); luu();
+  const c=T[B.ds[B.i]], ok=y==c.a, xm=B.xm[B.i]; B.tl[B.i]=y; if(!ok||!xm) ghi(c.n,ok); luu();
   m.querySelectorAll('.y').forEach(b=>{b.disabled=true;const k=+b.dataset.y;if(k==c.a)b.classList.add('dung');else if(k==y)b.classList.add('sai')});
   $('.tien i').style.width=(B.i+1)/B.ds.length*100+'%';
   const cuoi=B.i==B.ds.length-1;
-  $('#kq').innerHTML=`<div class="kq ${ok?'d':'s'}"><strong>${ok?'Đúng':'Sai, đáp án là ý '+c.a}</strong><p>${c.m}</p><p class="mo" style="margin-top:6px">Câu ${c.n} trong bộ 600 câu</p></div>
+  $('#kq').innerHTML=`<div class="kq ${ok?'d':'s'}"><strong>${ok?'Đúng':'Sai, đáp án là ý '+c.a}</strong><p>${c.m}</p><p class="mo" style="margin-top:6px">Câu ${c.n} trong bộ 600 câu${ok&&xm?'. Đã xem mẹo trước nên chưa tính là thuộc':''}</p></div>
   <button class="nut chinh rong" id="tiep">${cuoi?'Xem kết quả':'Câu tiếp theo'}</button>`;
   $('#tiep').onclick=tiepHoc;
   $('#tiep').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
@@ -237,6 +255,28 @@ function xemCau(n,y){
   return `<div class="the xem">${c.l?'<span class="liet">Câu điểm liệt</span>':''}<p class="hoi">${c.q}</p>${hinh(c)}
   ${c.o.map((o,k)=>k+1==c.a?`<div class="y dung"><i>${k+1}</i><span>${o}</span></div>`:k+1==y?`<div class="y sai"><i>${k+1}</i><span>${o}</span></div>`:'').join('')}
   ${y?'':'<p class="mo">Bạn chưa chọn ý nào.</p>'}<p class="meo"><b>Mẹo:</b> ${c.m}</p></div>`;
+}
+
+/* ---- Đọc mẹo ---- */
+function docMeo(k){
+  vao('doc'); const p=PHAN.find(x=>x.k==k), g=NHOM[k];
+  ve(`<div class="dau"><button class="nut chu" id="ra">Quay lại</button><span class="giua">Mẹo: ${p.ten}</span></div>
+  ${g.map(([t,meo,ds],i)=>`<details class="the nhom" ${i?'':'open'}><summary><span>${t}</span><span class="mo so" style="flex:none">${ds.length} câu</span></summary>
+  ${meo?`<p class="chung">${meo}</p>`:''}
+  <div class="doc"><button class="nut chinh rong" data-g="${i}">Làm thử ${ds.length} câu này</button></div>
+  ${ds.map(n=>{const c=T[n];return `<div class="doc"><p class="hoi">${c.q}</p>${hinh(c).replace('<img','<img loading="lazy"')}<div class="y dung"><i>${c.a}</i><span>${c.o[c.a-1]}</span></div><p><b>Mẹo:</b> ${c.m}</p></div>`}).join('')}
+  </details>`).join('')}`);
+  $('#ra').onclick=veNha;
+  m.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const x=g[b.dataset.g];hoc(x[0],tron(x[2].map(n=>T[n])))});
+}
+function meoChung(){
+  vao('doc');
+  ve(`<div class="dau"><button class="nut chu" id="ra">Quay lại</button><span class="giua">Mẹo chung cho cả đề</span></div>
+  <div class="the bang"><b class="dat">Nên chọn</b><ul class="so"><li>“Cả ba ý”, “tất cả các ý” ở câu chữ: đúng 25/29 câu</li><li>“Không được phép”: 10/11</li><li>“Số thấp”: 8/10</li><li>“Đèn chiếu gần”: 4/4</li></ul></div>
+  <div class="the bang"><b class="truot">Nên bỏ</b><ul class="so"><li>Ý có “tăng tốc”: bỏ đúng 40/42 câu</li><li>Ý có “nhanh chóng”: 21/23</li><li>“Bấm còi”: 11/13</li><li>“Không biển nào”: 10/11</li></ul></div>
+  <div class="the bang"><b>Đừng tin</b><ul class="so"><li>“Cả hai ý trên” ở phần quy tắc chỉ đúng 20/43, phải đọc từng ý.</li><li>“Cả hai biển”, “cả ba biển” chỉ đúng 9/51.</li></ul></div>
+  <div class="the bang"><b>Lưu ý</b><p>Mẹo chung chỉ dùng khi bí. 60 câu điểm liệt phải học thuộc, vì sai 1 câu là trượt.</p></div>`);
+  $('#ra').onclick=veNha;
 }
 
 /* ---- Thi thử ---- */
