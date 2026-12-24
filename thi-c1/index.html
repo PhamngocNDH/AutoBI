@@ -130,24 +130,36 @@ td:last-child{text-align:right;font-weight:650}
 .doc .hinh{max-height:34vh}
 .doc:last-child{padding-bottom:18px}
 .dinh{position:sticky;top:0;z-index:2;background:var(--nen);margin:-8px -16px 10px;padding:6px 16px}
-.luc{padding:4px 16px 14px}
-.luc h2{font-size:16px;margin:14px 0 4px;color:var(--mo)}
-.luc button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:4px 0;border:0;background:none;text-align:left}
-.luc i{flex:none;width:32px;height:32px;border-radius:8px;background:var(--xanh);color:#fff;font-style:normal;font-weight:700;line-height:32px;text-align:center}
-@media (min-width:600px){.luc{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.luc h2{grid-column:1/-1}}
-.tam{background:#fff;border-radius:12px;overflow:auto;margin:0 -10px 14px;border:1px solid var(--vien);scroll-margin-top:64px;cursor:zoom-in}
-.tam img{display:block;width:100%;height:auto}
-.tam.to{cursor:zoom-out}
-.tam.to img{width:190%;max-width:none}
 .tai{display:block;text-align:center;text-decoration:none;color:var(--xanhchu);line-height:30px}
 .chuyen{display:flex;gap:4px;padding:4px;margin-bottom:14px;border-radius:12px;background:var(--vien)}
 .chuyen button{flex:1;min-height:42px;border:0;border-radius:9px;background:none;font-weight:600}
 .chuyen [aria-pressed=true]{background:var(--the);color:var(--xanhchu)}
-.rieng{padding:16px}
-.rieng .ten{font-size:19px;font-weight:650;line-height:1.3}
-.rieng ol{margin:0;padding:0;list-style:none;counter-reset:s}
-.rieng li{counter-increment:s;position:relative;padding:11px 0 11px 40px;border-top:1px solid var(--vien)}
-.rieng li::before{content:counter(s);position:absolute;left:0;top:11px;width:27px;height:27px;border-radius:8px;background:var(--chon);color:var(--xanhchu);font-weight:700;font-size:15px;line-height:27px;text-align:center}
+/* Thẻ mẹo: Thấy gì -> Chọn gì */
+.mq{padding:14px 16px 12px;border-top:1px solid var(--vien);scroll-margin-top:64px}
+.the>.mq:first-child{border-top:0}
+.mq small{display:block;font-size:14px;color:var(--mo);line-height:1.3}
+.mq .thay{font-weight:600;line-height:1.4;margin-bottom:8px;text-wrap:pretty}
+.mq .chon{display:block;width:100%;text-align:left;background:var(--chon);border:0;border-radius:10px;padding:9px 14px 10px;cursor:default}
+.mq .chon span{display:block;color:var(--xanhchu);font-size:19px;font-weight:700;line-height:1.38}
+.mq .chon span+span{margin-top:3px}
+.mq.do .chon{background:var(--sainen)} .mq.do .chon span{color:var(--sai)}
+.mq .vi{font-size:16px;margin-top:9px}
+.mq .tru{font-size:16px;margin:9px 0 0;padding:0;list-style:none}
+.mq .tru li{padding:3px 0 3px 26px;position:relative}
+.mq .tru li::before{content:"!";position:absolute;left:0;top:6px;width:18px;height:18px;border-radius:50%;background:var(--vang);color:#15212c;font-size:13px;font-weight:800;line-height:18px;text-align:center}
+.mq .anh{display:flex;gap:8px;margin-top:10px}
+.mq .anh .hinh{margin:0;max-height:210px;min-width:0;flex:1}
+.mq .duoi{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.mq .duoi .nut{color:var(--xanhchu);border:0;background:none;padding:8px 0 8px 12px;white-space:nowrap}
+.thuoc{color:var(--dung);font-weight:650}
+.che .chon{cursor:pointer}
+.che .chon:not(.lo) span{display:none}
+.che .chon:not(.lo)~.vi,.che .chon:not(.lo)~.tru{display:none}
+.che .chon:not(.lo)::after{content:"Tự nhớ rồi chạm để xem";font-weight:600;color:var(--mo)}
+.dautrang{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.dautrang p b{font-size:18px}
+.kq .cm{margin-bottom:6px}
+.kq .cm b,.doc .cm b,.xem .cm b{color:var(--xanhchu)}
 .bang{padding:14px 16px;margin-bottom:12px}
 .bang ul{margin:6px 0 0;padding-left:20px}
 footer{margin-top:28px;border-top:1px solid var(--vien);padding-top:14px}
@@ -156,12 +168,16 @@ footer{margin-top:28px;border-top:1px solid var(--vien);padding-top:14px}
 <body>
 <main id="m"></main>
 <dialog id="hop"></dialog>
-<script src="du_lieu.js?v=3"></script>
+<script src="du_lieu.js?v=4"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), m=$('#m'), hop=$('#hop');
 const KHOA='thic1_v1', SO_CAU=35, PHUT=22, DAT=32;
 const T={}; CAU.forEach(c=>T[c.n]=c);
+// Mẹo của từng câu: MC[n] = [mẹo, lời nhắc nếu là câu trừ]
+const MC={}; for(const k in MEO) if(k!='chung'){for(const x of MEO[k]) x.n.forEach(n=>MC[n]=[x])}
+for(const k in MEO) if(k!='chung') for(const x of MEO[k]) (x.x||[]).forEach(([n,t])=>MC[n]||=[x,t]);
+const loiMeo=c=>{const [x,tru]=MC[c.n];return `<p class="cm">${tru?`<b>Câu trừ, phải nhớ riêng:</b> ${tru}.`:`${x.k} → <b>${x.c}</b>`}</p><p>${c.m}</p>`};
 const khoang=(a,b)=>CAU.filter(c=>c.n>=a&&c.n<=b&&!c.l);
 const LIET=CAU.filter(c=>c.l);
 const PHAN=[
@@ -258,13 +274,13 @@ function nha(){
   ${cu.length?`<p class="lich mo so">Các lần thi gần đây: ${cu.map(x=>`<b class="${x.dat?'dat':'truot'}">${x.dung}/${SO_CAU} ${x.dat?'đạt':'trượt'}</b>`).join(', ')}</p>`:''}
   ${dd?`<div class="the on" id="dd">${BT.tiep}<div><b>${dd.ten}</b><p class="mo so">Đang dở, đã làm ${dd.tl.length}/${dd.ds.length} câu.</p></div><button class="nut chinh" id="tt">Làm tiếp</button></div>`:''}
   ${on.length?`<div class="the on">${BT.on}<div><b>${on.length} câu cần ôn lại</b><p class="mo">Đúng 2 lần liền thì câu tự rời danh sách.</p></div><button class="nut chinh" id="on">Ôn</button></div>`:''}
-  <div class="the on">${BT.meo}<div><b>Mẹo chung</b><p class="mo">Cho cả đề, 17 thẻ hình ngắn gọn.</p></div><button class="nut" id="mc">Đọc</button></div>
+  <div class="the on">${BT.meo}<div><b>Mẹo chung</b><p class="mo">Dùng cho cả đề: thấy là chọn, thấy là bỏ.</p></div><button class="nut" id="mc">Đọc</button></div>
   <h2>Học từng phần</h2>
   <div class="the">${PHAN.map(p=>{const d=daDung(p.ds);return `<div class="hang">
     <div class="muc">${BT[p.k]}<div class="gt"><div class="tren"><span class="ten">${p.ten}</span><span class="mo so">đúng ${d}/${p.ds.length}</span></div>
     <p class="mo" style="white-space:normal">${p.ghi}</p>
     <div class="vach"><i style="width:${d/p.ds.length*100}%"></i></div></div></div>
-    <div class="hai"><button class="nut" data-m="${p.k}">Mẹo riêng</button><button class="nut ${het[p.k].do?'':'nhat'}" data-p="${p.k}" data-k="10">Làm 10 câu</button><button class="nut ${het[p.k].do?'nhat':''}" data-h="${p.k}">${het[p.k].do?'Làm tiếp':'Làm hết'}</button></div>
+    <div class="hai"><button class="nut" data-m="${p.k}">Mẹo</button><button class="nut ${het[p.k].do?'':'nhat'}" data-p="${p.k}" data-k="10">Làm 10 câu</button><button class="nut ${het[p.k].do?'nhat':''}" data-h="${p.k}">${het[p.k].do?'Làm tiếp':'Làm hết'}</button></div>
   </div>`}).join('')}</div>
   <footer class="mo"><p>Bộ 600 câu của Cục Cảnh sát giao thông, năm 2025. Tiến độ lưu trên máy này.</p>
   <p>Thi thử theo đề C1 hiện hành 35 câu. Từ 01/3/2027 đề đổi thành 60 câu.</p>
@@ -275,13 +291,13 @@ function nha(){
   m.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>het[b.dataset.h].mo());
   if(dd) $('#tt').onclick=()=>moHoc(dd.k);
   m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>docMeo(b.dataset.m));
-  $('#mc').onclick=meoChung;
+  $('#mc').onclick=()=>meoChung();
   $('#xoa').onclick=()=>hoiLai('Xóa hết tiến độ?','Số câu đã đúng, câu cần ôn và các lần thi thử trên máy này sẽ mất.','Xóa',()=>{S={c:{},thi:[],dang:null,hoc:{}};luu();nha()});
   if(S.dang) dongHo=setInterval(()=>{const c=S.dang.het-Date.now();if(c<=0) nop();else if($('#con')) $('#con').textContent=phutGiay(c)},500);
 }
 
 /* ---- Học: chọn xong biết đúng sai ngay ---- */
-function hoc(ten,ds,k='on',tl=[]){ if(!ds.length) return; S.hoc[k]={k,ten,ds:ds.map(c=>c.n),tl,xm:[],t:Date.now()}; luu(); moHoc(k) }
+function hoc(ten,ds,k='on',tl=[],tu){ if(!ds.length) return; S.hoc[k]={k,ten,tu,ds:ds.map(c=>c.n),tl,xm:[],t:Date.now()}; luu(); moHoc(k) }
 function moHoc(k){ vao('hoc',k); B=S.hoc[k]; B.i=B.tl.length; if(B.i>=B.ds.length){B.i--;ketHoc()}else veHoc() }
 function veHoc(){
   const c=T[B.ds[B.i]], r=B.tl[B.i], n=B.ds.length;
@@ -291,8 +307,8 @@ function veHoc(){
   <p class="hoi">${c.q}</p>${hinh(c)}
   <div>${c.o.map((o,k)=>`<button class="y" data-y="${k+1}"><i>${k+1}</i><span>${o}</span></button>`).join('')}</div>
   <div id="kq" aria-live="polite"><button class="nut rong" id="xm">Xem mẹo</button></div>`);
-  $('#xm').onclick=()=>{B.xm[B.i]=1;luu();$('#kq').innerHTML=`<div class="kq"><strong>Mẹo</strong><p>${c.m}</p></div>`};
-  $('#ra').onclick=()=>B.tl.length?ketHoc():veNha();
+  $('#xm').onclick=()=>{B.xm[B.i]=1;luu();$('#kq').innerHTML=`<div class="kq"><strong>Mẹo</strong>${loiMeo(c)}</div>`};
+  $('#ra').onclick=()=>B.tl.length?ketHoc():B.tu?veMeo(B.tu):veNha();
   m.querySelectorAll('.y').forEach(b=>b.onclick=()=>chonHoc(+b.dataset.y));
 }
 function chonHoc(y){
@@ -301,7 +317,7 @@ function chonHoc(y){
   m.querySelectorAll('.y').forEach(b=>{b.disabled=true;const k=+b.dataset.y;if(k==c.a)b.classList.add('dung');else if(k==y)b.classList.add('sai')});
   $('.tien i').style.width=(B.i+1)/B.ds.length*100+'%';
   const cuoi=B.i==B.ds.length-1;
-  $('#kq').innerHTML=`<div class="kq ${ok?'d':'s'}"><strong>${ok?'Đúng':'Sai, đáp án là ý '+c.a}</strong><p>${c.m}</p><p class="mo" style="margin-top:6px">Câu ${c.n} trong bộ 600 câu${ok&&xm?'. Đã xem mẹo trước nên chưa tính là thuộc':''}</p></div>
+  $('#kq').innerHTML=`<div class="kq ${ok?'d':'s'}"><strong>${ok?'Đúng':'Sai, đáp án là ý '+c.a}</strong>${loiMeo(c)}<p class="mo" style="margin-top:6px">Câu ${c.n} trong bộ 600 câu${ok&&xm?'. Đã xem mẹo trước nên chưa tính là thuộc':''}</p></div>
   <button class="nut chinh rong" id="tiep">${cuoi?'Xem kết quả':'Câu tiếp theo'}</button>`;
   $('#tiep').onclick=tiepHoc;
   $('#tiep').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
@@ -309,73 +325,74 @@ function chonHoc(y){
 function tiepHoc(){ if(B.i==B.ds.length-1) ketHoc(); else{B.i++;veHoc()} }
 function ketHoc(){
   man='ketqua';
-  const lam=B.ds.slice(0,B.tl.length), sai=lam.filter((n,i)=>B.tl[i]!=T[n].a), ten=B.ten, k=B.k, dangDo=lam.length<B.ds.length;
+  const lam=B.ds.slice(0,B.tl.length), sai=lam.filter((n,i)=>B.tl[i]!=T[n].a), ten=B.ten, k=B.k, tu=B.tu, dangDo=lam.length<B.ds.length;
   const bo=()=>{delete S.hoc[k];luu();history.replaceState({lam:1},'')};
   if(!dangDo) bo();
   ve(`<h1>${ten}</h1><div class="the diem"><b class="so">${lam.length-sai.length}/${lam.length}</b><p class="chu ${sai.length?'':'dat'}">${sai.length?`Sai ${sai.length} câu`:'Đúng hết'}</p>${dangDo?`<p class="mo so">Mới làm ${lam.length}/${B.ds.length} câu, đã lưu để làm tiếp.</p>`:''}</div>
   ${dangDo?`<button class="nut chinh rong" id="tt" style="margin-bottom:8px">Làm tiếp câu ${lam.length+1}</button>`:''}
   <div class="hai">${sai.length?`<button class="nut ${dangDo?'':'chinh'}" id="lai">Làm lại câu sai</button>`:''}<button class="nut" id="ve">Về trang chính</button></div>
+  ${tu?'<button class="nut chu rong" id="vm">Đọc tiếp mẹo</button>':''}
   ${dangDo?'<button class="nut chu rong" id="bo">Bỏ bài này</button>':''}
   ${sai.length?`<h2>Câu làm sai</h2>${sai.map(n=>xemCau(n,B.tl[B.ds.indexOf(n)])).join('')}`:''}`);
-  if($('#lai')) $('#lai').onclick=()=>hoc(ten,sai.map(n=>T[n]));
+  if($('#lai')) $('#lai').onclick=()=>hoc(ten,sai.map(n=>T[n]),'on',[],tu);
   if(dangDo){ $('#tt').onclick=()=>moHoc(k); $('#bo').onclick=()=>{bo();veNha()} }
-  $('#ve').onclick=veNha;
+  $('#ve').onclick=veNha; if(tu) $('#vm').onclick=()=>veMeo(tu);
 }
+const veMeo=([k,i])=>k=='chung'?meoChung(i):docMeo(k,0,i);
 function xemCau(n,y){
   const c=T[n];
   return `<div class="the xem">${c.l?'<span class="liet">Câu điểm liệt</span>':''}<p class="hoi">${c.q}</p>${hinh(c)}
   ${c.o.map((o,k)=>k+1==c.a?`<div class="y dung"><i>${k+1}</i><span>${o}</span></div>`:k+1==y?`<div class="y sai"><i>${k+1}</i><span>${o}</span></div>`:'').join('')}
-  ${y?'':'<p class="mo">Bạn chưa chọn ý nào.</p>'}<p class="meo"><b>Mẹo:</b> ${c.m}</p></div>`;
+  ${y?'':'<p class="mo">Bạn chưa chọn ý nào.</p>'}<div class="meo">${loiMeo(c)}</div></div>`;
 }
 
 /* ---- Đọc mẹo ---- */
-const tam=k=>`<div class="tam" id="t${k}"><img loading="lazy" src="hinh/the_${String(k).padStart(2,'0')}.webp" width="1086" height="1528" alt="Thẻ mẹo ${k}"></div>`;
-const CHAM='<p class="mo" style="margin:12px 2px">Chạm vào thẻ để phóng to, chạm lần nữa để thu lại.</p>';
-function ganPhong(){
-  m.querySelectorAll('.tam').forEach(t=>t.onclick=e=>{
-    const r=t.getBoundingClientRect(), x=(e.clientX-r.left+t.scrollLeft)/t.scrollWidth, y=(e.clientY-r.top)/r.height, to=t.classList.toggle('to');
-    if(to) t.scrollLeft=x*t.scrollWidth-r.width/2;
-    scrollBy(0,(t.getBoundingClientRect().height-r.height)*y);   // giữ nguyên chỗ vừa chạm trên màn hình
-  });
+const dong=s=>s.split(/\.\s+(?=\S)/).map(x=>`<span>${x}</span>`).join('');
+// Một thẻ mẹo: thấy gì, chọn gì, hình thật, câu trừ, nút làm thử
+function theMeo(x,k,i){
+  const tru=x.x||[], n=x.n.length, tong=n+tru.length, het=n&&x.n.every(z=>S.c[z]&&S.c[z].d>0);
+  return `<div class="mq${/^(Bỏ ý|Đừng|Đọc từng)/.test(x.c)?' do':''}" id="q${i}"><small>Thấy</small><p class="thay">${x.k}</p>
+  <button class="chon"><small>Làm</small>${dong(x.c)}</button>
+  ${x.h?`<div class="anh">${x.h.map(z=>hinh(T[z]).replace('<img','<img loading="lazy"')).join('')}</div>`:''}
+  ${x.v?`<p class="vi">${x.v}</p>`:''}
+  ${tru.length?`<ul class="tru">${tru.map(([z,t])=>`<li>Trừ câu ${z}: ${t}</li>`).join('')}</ul>`:''}
+  ${n?`<div class="duoi"><span class="mo so">${x.d?`Chỉ đúng ${x.d[0]}/${x.d[1]} câu`:`Đúng ${n}/${tong} câu`}${het?' <span class="thuoc">Đã thuộc</span>':''}</span><button class="nut" data-l="${i}">Làm thử ${tong} câu</button></div>`:''}</div>`;
 }
-// Mỗi phần có 2 thẻ bấm: mẹo riêng (ngắn gọn) và mẹo từng câu
-function docMeo(k,tung){
-  vao('doc'); const p=PHAN.find(x=>x.k==k), g=NHOM[k], r=RIENG[k];
+function ganMeo(k,den){
+  const khung=$('#ds');
+  $('#che').onclick=()=>{const c=khung.classList.toggle('che');$('#che').setAttribute('aria-pressed',c);$('#che').textContent=c?'Hiện lại cách làm':'Che cách làm để tự nhớ';khung.querySelectorAll('.lo').forEach(b=>b.classList.remove('lo'))};
+  khung.querySelectorAll('.chon').forEach(b=>b.onclick=()=>{if(khung.classList.contains('che')) b.classList.toggle('lo')});
+  khung.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const x=MEO[k][b.dataset.l];hoc(x.k.replace(/<[^>]+>/g,''),tron([...x.n,...(x.x||[]).map(z=>z[0])].map(n=>T[n])),'nhom',[],[k,+b.dataset.l])});
+  if(den!=null){const q=$('#q'+den),b=q&&q.closest('details');if(b) b.open=true;if(q) q.scrollIntoView()}
+}
+const CHE='<button class="nut rong" id="che" aria-pressed="false" style="margin-bottom:12px">Che cách làm để tự nhớ</button>';
+// Chia mẹo theo bài: [tên bài, [chỉ số mẹo]]
+const chiaBai=k=>MEO[k].reduce((a,x,i)=>{if(x.b||!a.length) a.push([x.b||'',[]]);a[a.length-1][1].push(i);return a},[]);
+// Mỗi phần có 2 thẻ bấm: mẹo của phần, và từng câu xếp theo mẹo
+function docMeo(k,tung,den){
+  vao('doc'); const p=PHAN.find(x=>x.k==k), ms=MEO[k], bai=chiaBai(k), cua=x=>[...x.n,...(x.x||[]).map(z=>z[0])].filter(n=>MC[n][0]==x);
   ve(`<div class="dau dinh"><button class="nut chu" id="ra">Quay lại</button><span class="giua">${p.ten}</span></div>
-  <div class="chuyen"><button id="t1" aria-pressed="${!tung}">Mẹo riêng</button><button id="t2" aria-pressed="${!!tung}">Từng câu (${p.ds.length})</button></div>
-  ${tung?g.map(([t,meo,ds],i)=>`<details class="the nhom" ${i?'':'open'}><summary><span>${t}</span><span class="mo so" style="flex:none">${ds.length} câu</span></summary>
-  ${meo?`<p class="chung">${meo}</p>`:''}
-  <div class="doc"><button class="nut chinh rong" data-g="${i}">Làm thử ${ds.length} câu này</button></div>
-  ${ds.map(n=>{const c=T[n];return `<div class="doc"><p class="hoi">${c.q}</p>${hinh(c).replace('<img','<img loading="lazy"')}<div class="y dung"><i>${c.a}</i><span>${c.o[c.a-1]}</span></div><p><b>Mẹo:</b> ${c.m}</p></div>`}).join('')}
-  </details>`).join('')
-  :`<div class="the rieng"><div class="muc">${BT[k]}<div class="gt"><p class="ten">Mẹo riêng phần ${p.ten.toLowerCase()}</p><p class="mo">${p.ghi}</p></div></div>
-  <ol>${r.m.map(x=>`<li>${x}</li>`).join('')}</ol></div>
-  ${r.the.length?CHAM+r.the.map(tam).join(''):''}
-  <button class="nut chinh rong" id="thu" style="margin-top:4px">Làm thử 10 câu ${p.ten.toLowerCase()}</button>`}`);
+  <div class="chuyen"><button id="t1" aria-pressed="${!tung}">Mẹo</button><button id="t2" aria-pressed="${!!tung}">Từng câu (${p.ds.length})</button></div>
+  ${tung?ms.map((x,i)=>{const ds=cua(x);return ds.length?`<details class="the nhom" ${i?'':'open'}><summary><span>${x.k}</span><span class="mo so" style="flex:none">${ds.length} câu</span></summary>
+  <p class="chung"><b>${x.c}</b></p>
+  ${ds.map(n=>{const c=T[n];return `<div class="doc"><p class="hoi">${c.q}</p>${hinh(c).replace('<img','<img loading="lazy"')}<div class="y dung"><i>${c.a}</i><span>${c.o[c.a-1]}</span></div>${MC[n][1]?loiMeo(c):`<p>${c.m}</p>`}</div>`}).join('')}
+  </details>`:''}).join('')
+  :`<div class="dautrang">${BT[k]}<p><b>${ms.length} mẹo, đủ ${p.ds.length} câu</b><br><span class="mo">Đọc một mẹo, làm thử ngay, rồi mới sang mẹo sau.</span></p></div>${CHE}
+  <div id="ds">${bai.length==1?`<div class="the">${ms.map((x,i)=>theMeo(x,k,i)).join('')}</div>`
+    :bai.map(([t,z],j)=>`<details class="the nhom" ${j?'':'open'}><summary><span>${t}</span><span class="mo so" style="flex:none">${z.length} mẹo</span></summary>${z.map(i=>theMeo(ms[i],k,i)).join('')}</details>`).join('')}</div>
+  <button class="nut chinh rong" id="thu" style="margin-top:14px">Làm thử 10 câu ${p.ten.toLowerCase()}</button>`}`);
   $('#ra').onclick=veNha;
   $('#t1').onclick=()=>docMeo(k); $('#t2').onclick=()=>docMeo(k,1);
-  if($('#thu')) $('#thu').onclick=()=>hoc(p.ten,xep(p.ds).slice(0,10),'10');
-  m.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const x=g[b.dataset.g];hoc(x[0],tron(x[2].map(n=>T[n])),'nhom')});
-  ganPhong();
+  if(!tung){ $('#thu').onclick=()=>hoc(p.ten,xep(p.ds).slice(0,10),'10'); ganMeo(k,den) }
 }
-const THE=[
-  ['Học hình trước',[[1,'Đề thi trông như thế nào'],[2,'Câu điểm liệt'],[3,'Biển báo: nhìn khung biết nghĩa'],[4,'6 cặp biển hay gài nhầm']]],
-  ['Sa hình',[[5,'Hiệu lệnh cảnh sát giao thông'],[6,'4 câu hỏi giải sa hình'],[7,'3 ví dụ giải từng bước'],[8,'Vòng xuyến, dốc, vật cản']]],
-  ['Quy tắc, kỹ thuật',[[9,'Tốc độ và khoảng cách'],[10,'Chỗ cấm vượt, lùi, quay đầu, đỗ'],[11,'Vạch kẻ đường, đèn tín hiệu'],[12,'Kỹ thuật lái, cấu tạo xe']]],
-  ['Mẹo và học thuộc',[[13,'Mẹo nào đúng thật'],[14,'Điểm liệt: 24 câu dễ'],[15,'Điểm liệt: 9 câu bẫy'],[16,'Con số, đèn táp-lô, từ khóa'],[17,'Trong phòng thi']]]];
-function meoChung(){
-  vao('doc');
-  ve(`<div class="dau dinh"><button class="nut chu" id="ra">Quay lại</button><span class="giua">Mẹo chung</span><button class="nut chu" id="ml">Mục lục</button></div>
-  <div class="the luc">${THE.map(([t,ds])=>`<h2>${t}</h2>${ds.map(([k,x])=>`<button data-t="${k}"><i class="so">${k}</i>${x}</button>`).join('')}`).join('')}</div>
-  ${CHAM}
-  ${THE.flatMap(x=>x[1]).map(x=>tam(x[0])).join('')}
-  <div class="the bang"><b>Mẹo thêm khi bí</b><ul class="so"><li>Bỏ ý có “nhanh chóng”: bỏ đúng 21/23 lần.</li><li>Bỏ ý có “bấm còi”: bỏ đúng 11/13 lần.</li><li>Câu có nhắc “đèn chiếu gần” thì đáp án luôn có chữ đó: 7/7 câu.</li></ul></div>
-  <a class="nut tai" href="Meo_C1_ban_in.pdf" target="_blank" rel="noopener">Tải file PDF để in (2,4 MB)</a>`);
-  const em=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
-  $('#ra').onclick=veNha;
-  $('#ml').onclick=()=>scrollTo({top:0,behavior:em});
-  m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>$('#t'+b.dataset.t).scrollIntoView({behavior:em}));
-  ganPhong();
+function meoChung(den){
+  vao('doc'); const ms=MEO.chung;
+  ve(`<div class="dau dinh"><button class="nut chu" id="ra">Quay lại</button><span class="giua">Mẹo chung</span></div>
+  ${CHE}<div id="ds">${chiaBai('chung').map(([t,z])=>`<h2>${t}</h2><div class="the">${z.map(i=>theMeo(ms[i],'chung',i)).join('')}</div>`).join('')}</div>
+  <h2>Khi vào phòng thi</h2>
+  <div class="the bang"><ul><li>Đọc kỹ câu hỏi: hỏi <b>được</b> hay <b>không được</b>, hỏi <b>đúng</b> hay <b>vi phạm</b>.</li><li>Nhìn xem có mẹo nào dùng được. Không có thì đọc từng ý, bỏ ý vô lý trước.</li><li>Câu khó để lại, làm hết câu dễ rồi quay lại.</li><li>Không bỏ trống câu nào.</li></ul></div>
+  <a class="nut tai" href="Meo_C1_ban_in.pdf" target="_blank" rel="noopener">Tải file PDF để in</a>`);
+  $('#ra').onclick=veNha; ganMeo('chung',den);
 }
 
 /* ---- Thi thử ---- */

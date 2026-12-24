@@ -1,6 +1,6 @@
 // Mất mạng vẫn mở được: trang và câu hỏi ưu tiên bản mới trên mạng, hình đã xem thì lấy trong máy.
-const KHO='thic1-3', HINH='thic1-hinh';
-self.addEventListener('install',e=>e.waitUntil(caches.open(KHO).then(k=>k.addAll(['./','du_lieu.js?v=3','manifest.json','icon.png'])).then(()=>self.skipWaiting())));
+const KHO='thic1-4', HINH='thic1-hinh';
+self.addEventListener('install',e=>e.waitUntil(caches.open(KHO).then(k=>k.addAll(['./','du_lieu.js?v=4','manifest.json','icon.png'])).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ds=>Promise.all(ds.filter(x=>x.startsWith('thic1-')&&x!=KHO&&x!=HINH).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   if(e.request.method!='GET'||!e.request.url.startsWith(self.registration.scope)) return;
