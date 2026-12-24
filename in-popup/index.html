@@ -131,7 +131,7 @@ table.edit td{padding:4px 6px}
   </header>
 
   <div class="modes" role="tablist" aria-label="Chọn việc cần in">
-    <button role="tab" id="tabPopup" aria-selected="true">GVGS 18/12 – 20/12</button>
+    <button role="tab" id="tabPopup" aria-selected="true">GVGS 25/12 – 27/12</button>
     <button role="tab" id="tabSticker" aria-selected="false">Sticker điện thoại</button>
     <button role="tab" id="tabManual" aria-selected="false">Sửa tay</button>
   </div>
@@ -291,7 +291,7 @@ table.edit td{padding:4px 6px}
       <p class="note">Dán từ Excel (mỗi dòng 1 sản phẩm): <b>Nhóm hàng · Mã SP · Tên sản phẩm · Giá niêm yết · Giá KM</b>. Thiếu cột Nhóm cũng được.</p>
       <div class="opts">
         <label class="opt">Tên chương trình<input type="text" id="pName" value="Giờ vàng giá sốc"></label>
-        <label class="opt">Thời gian<input type="text" id="pPeriod" value="18/12 – 20/12"></label>
+        <label class="opt">Thời gian<input type="text" id="pPeriod" value="25/12 – 27/12"></label>
       </div>
       <textarea id="pasteBox" placeholder="TIVI	3041094001913	TCL QD-Mini LED 4K TV 65C6KS	21,990,000	12,990,000"></textarea>
       <div class="row"><button class="primary" id="usePaste">Dùng bảng này</button><button id="cancelPaste">Hủy</button><span class="status" id="pasteMsg"></span></div>
@@ -365,9 +365,38 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 (()=>{
-/* ---------- Dữ liệu gốc: CTKM Giờ vàng giá sốc 18/12–20/12/2026 (đọc từ ảnh công ty gửi; mã ERP lấy từ file KM/thống kê ngành hàng) ----------
-   Còn 7 mã dạng chữ chưa có mã ERP → không tự khớp tồn, tích tay nếu có trưng bày. */
-const DEFAULT_CTKM={name:"Giờ vàng giá sốc",period:"18/12 – 20/12",items:[
+/* ---------- Dữ liệu gốc: CTKM Giờ vàng giá sốc 25/12–27/12/2026 (đọc từ ảnh công ty gửi; mã ERP lấy từ file KM/thống kê ngành hàng) ----------
+   Còn 2 mã dạng chữ chưa có mã ERP → không tự khớp tồn, tích tay nếu có trưng bày. */
+const DEFAULT_CTKM={name:"Giờ vàng giá sốc",period:"25/12 – 27/12",items:[
+["TIVI","3041094001863","Tivi QLED Aqua 4K 55 inch AQT55S80EUX",16090000,8990000],
+["TIVI","3041094002206","TIVI QNED LG 55QNED70BSA",18900000,12990000],
+["TIVI","3041094002049","Google Tivi Sony 4K 55 inch K-55S25",21890000,13990000],
+["TIVI","3041094002166","Tivi Mini LED Samsung 4K 65 inch UA65M8XHA",22900000,14990000],
+["TIVI","3041094002205","TIVI QNED LG 65QNED70BSA",24400000,14990000],
+["LOA","3040880000191","Loa Karaoke Bobos BS-989",23920000,14990000],
+["TỦ LẠNH / TỦ ĐÔNG","3051097001791","Tủ lạnh Samsung 256 lít RT25M4032BU/SV",9010000,6590000],
+["TỦ LẠNH / TỦ ĐÔNG","SS-RB27N4020S9","Tủ lạnh Samsung 280 lít RB27N4020S9/SV",9990000,7990000],
+["TỦ LẠNH / TỦ ĐÔNG","TS-GRRS696WI","Tủ lạnh Toshiba 555 lít GR-RS696WI",17630000,13090000],
+["TỦ LẠNH / TỦ ĐÔNG","1751097000169","Tủ lạnh Hitachi 532 lít HRSN9563DDXVN",17900000,13990000],
+["TỦ LẠNH / TỦ ĐÔNG","1751097000121","Tủ lạnh Toshiba 471 lít GR-RF606WI",17490000,14990000],
+["TỦ LẠNH / TỦ ĐÔNG","1751097000171","Tủ lạnh Hitachi 529 lít HRSN9563DWGBVN",19900000,16990000],
+["TỦ LẠNH / TỦ ĐÔNG","3050893000066","Tủ đông Sanaky 305 lít VH-4099A1",9420000,7690000],
+["TỦ LẠNH / TỦ ĐÔNG","3050893000194","Tủ đông Kangaroo 327 lít KG498KX2",10190000,8190000],
+["MÁY GIẶT","1751099000203","Máy giặt Electrolux 11kg EWF1143P5SC",14690000,11390000],
+["MÁY GIẶT","1751099000174","Máy giặt Toshiba 13kg TW-T25BZP140MWV(MG)",16890000,12890000],
+["MÁY GIẶT","1751099000172","Máy giặt LG 11kg FX1411N5G",15990000,11790000],
+["MÁY GIẶT","1751099000176","Máy giặt Haier 10kg HW100-BD14387GNU1",14990000,10590000],
+["MÁY RỬA BÁT","1753859000049","Máy rửa bát Junger DWJ-143-PRO 15 bộ",21990000,14490000],
+["MÁY LỌC NƯỚC","1114171000197","Máy lọc nước RO Hòa Phát HPN639 12 lõi",11590000,6690000],
+["MÁY LỌC NƯỚC","1114171000193","Máy lọc nước RO Sunhouse SHA76601S 11 lõi",12790000,9190000],
+["MÁY LỌC NƯỚC","1114171000192","Máy lọc nước RO Kangaroo KG11A3 11 lõi",12990000,9290000],
+["MÁY LỌC NƯỚC","1114171000128","Máy lọc nước RO Karofi KAD-X68 11 lõi",14990000,10990000],
+["GIA DỤNG KANGAROO","4844147000184","Bếp điện từ đơn Kangaroo KGIC22S2",1770000,890000],
+["GIA DỤNG KANGAROO","4844146000120","Bếp gas đôi Kangaroo KGGS69G7",2390000,1390000],
+["GIA DỤNG KANGAROO","4844157000072","Nồi cơm cao tần Kangaroo KG15RIH1 1.5L",3110000,1990000]
+].map(([g,c,n,ny,km])=>({g,c,n,ny,km}))};
+/* Bảng CTKM GVGS 18/12 – 20/12 (cũ, không dùng) */
+const OLD_CTKM_GVGS_1812={name:"Giờ vàng giá sốc",period:"18/12 – 20/12",items:[
 ["TIVI","3041094002167","Tivi Mini LED Samsung 4K 55 inch UA55M8XHA",16900000,12990000],
 ["TIVI","3041094002206","TIVI QNED LG 55QNED70BSA",18900000,12990000],
 ["TIVI","3041094001913","TCL QD-Mini LED 4K TV 65C6KS",23190000,14990000],
@@ -716,8 +745,10 @@ function renderStores(){
 }
 
 /* ---------- Bước 3: chọn ---------- */
-function onDisplay(c){const st=inv.stores[curStore];if(!st)return null;const k=normCode(c);let q=0,a=0,parts=[];
-  for(const t of stSel){const x=st[t]?.[k];if(x){q+=x[0];a=Math.max(a,x[1]);parts.push(ST_NAMES[t]||t)}}
+/* 24/12: hàng trưng bằng "Mô hình" có mã ERP riêng → tính là đang trưng bày mã hàng thật */
+const MO_HINH={"1114171000193":["1114280000045"],"1114171000128":["1114280000019"],"3050893000066":["3050893000242","8500022070004"]};
+function onDisplay(c){const st=inv.stores[curStore];if(!st)return null;const ks=[c,...(MO_HINH[c]||[])].map(normCode);let q=0,a=0,parts=[];
+  for(const t of stSel)for(const k of ks){const x=st[t]?.[k];if(x){q+=x[0];a=Math.max(a,x[1]);parts.push(ST_NAMES[t]||t)}}
   return q?[q,a,parts.join(" · ")]:null}
 function autoCheck(){checked=new Set(ctkm.items.filter(i=>onDisplay(i.c)).map(i=>i.c))}
 $("#selOn").onclick=()=>{autoCheck();renderAll()};
