@@ -264,7 +264,7 @@ var LINK_MOI = 'https://phamngocndh.github.io/AutoBI/do-so-khu-vuc/';
 var TRONG_GAS = !!(window.google && google.script && google.script.run);
 /* 18/12: trang GitHub bị bộ đệm (CDN + trình duyệt) giữ bản cũ ~10 phút → tự hỏi bản mới nhất (không qua bộ đệm),
    khác số BAN_TRANG thì tải lại sang ?v=<bản mới>. Kiểm khi mở trang và mỗi lần quay lại app. Sửa trang nhớ tăng BAN_TRANG. */
-var BAN_TRANG='2.4.2';
+var BAN_TRANG='2.4.3';
 function ktBanMoi(){
   if (TRONG_GAS || !window.fetch) return;
   fetch(location.pathname+'?kt='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
@@ -670,7 +670,7 @@ function hsEV(R){ var k=idx(R.header,/^\s*kênh\s*$/i), v=boDau(k>=0?R.row[k]:''
 function dsEV(){ var tgd=laTGD(); return EV_DONG.filter(function(d){ return !(tgd&&d.ce); }); }
 /* 25/12: KV bỏ trống RT_NH → 4 nhóm lấy tạm từ bảng thi đua RT_TD (đối chiếu 11/12: số lượng khớp mọi ST). Hệ số đưa về DT quy đổi, chưa có hệ số trả chậm 1,3.
    Nhóm không có nguồn = null (hiện "—"), khác 0 = chưa bán được. Phải GIỐNG EV_TD_ trong Code.js. */
-var EV_TD=[['tivi',/^dien tu$/,1],['tulanh',/^tu lanh/,1/1.2],['giat',/^may giat/,1],['laptop',/^laptop$/,1.2]];
+var EV_TD=[['tivi',/^dien tu$/,1],['tulanh',/^tu lanh/,1/1.2],['giat',/^may giat/,1],['laptop',/^laptop$/,1.2],['dienthoai',/dien thoai android/,1]];   // ICT = Android + tablet, không có iPhone (anh chốt: tên dòng vẫn ghi Điện thoại)
 function thEV(R){
   var r=R.row, c=cot(R), out={tong:+r[c.cVal]||0}, nh=R.nh, coNH=!!(nh&&nh.rows&&(R.nhCo!=null?R.nhCo:nh.rows.length)), h=coNH?nh.header:[];
   var cNg=idx(h,/^ngành hàng/i), cNhom=idx(h,/^nhóm hàng/i), cSL=idx(h,/số lượng/i), cQD=idx(h,/doanh thu qđ/i);
@@ -832,7 +832,8 @@ function taoExcelEV(){
   };
   var inA4=function(ws, vung){ ws.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:1,printArea:vung,horizontalCentered:true,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2}}; };
 
-  var tamX=ds.filter(function(d){ return laTam(th,d.k); }).map(function(d){ return d.ten; });
+  var tamX=ds.filter(function(d){ return laTam(th,d.k); })
+    .map(function(d){ return d.ten; });
   /* ----- sheet Realtime ----- */
   var ws=wb.addWorksheet('Realtime',{views:[{showGridLines:false,zoomScale:100}]});
   [6,27,13,13,13,13,13,16].forEach(function(w,i){ ws.getColumn(i+1).width=w; });
@@ -844,7 +845,7 @@ function taoExcelEV(){
     if (x[3]!=='') o(ws,'H'+r,x[3],i?{dam:1,canh:'center',nen:'DDEBF7'}:{dam:1,canh:'center',nen:'FFF2CC',mau:'FF0000',f:'0%'}); });
   var qt=(D.qltc||[]).map(function(x){ return tenNBC(x).replace(/,/g,' '); });
   if (qt.length) ws.getCell('C4').dataValidation={type:'list',allowBlank:true,showErrorMessage:false,formulae:['"'+qt.join(',')+'"']};
-  ws.mergeCells('A5:H5'); o(ws,'A5','Điền số vào cột Thực hiện (ô vàng), các cột khác tự tính.'+(tamX.length?' '+tamX.join(', ')+': tạm lấy từ bảng thi đua, có số đúng thì gõ đè.':''),{ng:1,canh:'left',co:10,mau:'7F7F7F',vien:false}); ws.getRow(5).height=20;
+  ws.mergeCells('A5:H5'); o(ws,'A5','Điền số vào cột Thực hiện (ô vàng), các cột khác tự tính.'+(tamX.length?' '+tamX.join(', ')+': tạm lấy từ bảng thi đua, có số đúng thì gõ đè.':''),{ng:1,canh:'left',co:10,mau:'7F7F7F',vien:false,xd:1}); ws.getRow(5).height=tamX.length?30:20;
   dau(ws,6,['STT','Nhóm hàng','TB 14 ngày - base (Tr)','Mục tiêu ngày (Tr)','Thực hiện (Tr)','% Hoàn thành','Chênh lệch (Tr)','Nhận xét']);
   var r0=7, r=r0, MT={}, TH={};
   ds.forEach(function(d,i){
