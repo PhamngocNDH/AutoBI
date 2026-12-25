@@ -151,7 +151,6 @@ table.evb td{font-size:21px}table.evb td.ten{font-size:18px}table.evb td.stt{fon
 .xl.ev td.bs{background:#ddebf7}.xl.ev td.mt{background:#fff}.xl.ev td.th{background:#fff2cc;color:#0a58ca;font-weight:700}
 .xl.ev td.nx{text-align:center;white-space:nowrap;font-size:11px}
 .xl.evi{margin-top:0;font-size:12px}.xl.evi td{padding:4px 6px}.xl.evi td.nhan{width:1%;white-space:nowrap}
-.evb-gc{font-size:15px;color:#6b7280;text-align:right;margin:6px 4px 0}
 </style>
 </head>
 <body>
@@ -265,7 +264,7 @@ var LINK_MOI = 'https://phamngocndh.github.io/AutoBI/do-so-khu-vuc/';
 var TRONG_GAS = !!(window.google && google.script && google.script.run);
 /* 18/12: trang GitHub bị bộ đệm (CDN + trình duyệt) giữ bản cũ ~10 phút → tự hỏi bản mới nhất (không qua bộ đệm),
    khác số BAN_TRANG thì tải lại sang ?v=<bản mới>. Kiểm khi mở trang và mỗi lần quay lại app. Sửa trang nhớ tăng BAN_TRANG. */
-var BAN_TRANG='2.4.1';
+var BAN_TRANG='2.4.2';
 function ktBanMoi(){
   if (TRONG_GAS || !window.fetch) return;
   fetch(location.pathname+'?kt='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
@@ -688,7 +687,7 @@ function thEV(R){
   return out;
 }
 function laTam(v, k){ return !!(v&&v.tam&&v[k]&&EV_TD.some(function(q){ return q[0]===k; })); }
-function chuTH(v, sl, tam){ return v==null ? '—' : (tam?'≈ ':'')+soEV(v,sl); }
+function chuTH(v, sl){ return v==null ? '—' : soEV(v,sl); }
 function nxEV(ht){ return ht==null ? ['Chưa có base',''] : (ht>=1?['Đạt mục tiêu','d']:(ht>=0.8?['Gần đạt','g']:['Chưa đạt','k'])); }
 function soEV(v, sl){ return so(Math.round(+v||0)||0); }   // 18/12: làm tròn số nguyên như mẫu Excel (% vẫn tính theo số gốc)
 function veEV(R, L, ten){
@@ -705,12 +704,12 @@ function veEV(R, L, ten){
     +'<tr><td class="lb">Người báo cáo</td><td class="vang nbc">'+oNBC()+'</td><td></td><td></td><td></td></tr></table>';
   s+='<table class="evb"><colgroup><col style="width:50px"><col style="width:230px"><col style="width:120px"><col style="width:120px"><col style="width:120px"><col style="width:120px"><col style="width:120px"><col style="width:120px"></colgroup>'
     +'<tr><th>STT</th><th>Nhóm hàng</th><th>TB 14 ngày -<br>base (Tr)</th><th>Mục tiêu ngày<br>(Tr)</th><th>Thực hiện<br>(Tr)</th><th>% Hoàn thành</th><th>Chênh lệch<br>(Tr)</th><th>Nhận xét</th></tr>';
-  var thieu=0, stt=0, gon=[], dsTam=[], dsTrong=[];
+  var thieu=0, stt=0, gon=[];
   dsEV().forEach(function(d, i){
-    var b=base[d.k], co=b!=null&&b>0, mt=co ? (d.sl ? Math.round(b*hs.x) : Math.round(b*hs.x*10)/10) : null, v=th[d.k], tam=laTam(th,d.k), ht=co&&v!=null?v/mt:null, cl=co&&v!=null?v-mt:null, nx=co&&v==null?['Chưa có số','']:nxEV(ht);
-    if (!co) thieu++; if (tam) dsTam.push(d.ten); if (v==null) dsTrong.push(d.ten);
-    gon.push({ten:d.ten, sl:d.sl, co:co, a:b, b:mt, v:v, tam:tam, ht:ht, cl:cl, nx:nx, tong:!i});
-    s+='<tr'+(i?'':' class="tong"')+'><td class="stt">'+(++stt)+'</td><td class="ten'+(d.c1?' c1':'')+'">'+esc(d.ten)+'</td><td class="bs">'+(co?soEV(b,d.sl):'')+'</td><td class="mt">'+(co?soEV(mt,d.sl):'')+'</td><td class="th">'+chuTH(v,d.sl,tam)+'</td>'
+    var b=base[d.k], co=b!=null&&b>0, mt=co ? (d.sl ? Math.round(b*hs.x) : Math.round(b*hs.x*10)/10) : null, v=th[d.k], ht=co&&v!=null?v/mt:null, cl=co&&v!=null?v-mt:null, nx=co&&v==null?['Chưa có số','']:nxEV(ht);
+    if (!co) thieu++;
+    gon.push({ten:d.ten, sl:d.sl, co:co, a:b, b:mt, v:v, ht:ht, cl:cl, nx:nx, tong:!i});
+    s+='<tr'+(i?'':' class="tong"')+'><td class="stt">'+(++stt)+'</td><td class="ten'+(d.c1?' c1':'')+'">'+esc(d.ten)+'</td><td class="bs">'+(co?soEV(b,d.sl):'')+'</td><td class="mt">'+(co?soEV(mt,d.sl):'')+'</td><td class="th">'+chuTH(v,d.sl)+'</td>'
       +'<td class="'+nx[1]+'">'+(ht!=null?pt(ht):'')+'</td><td class="'+nx[1]+'">'+(cl!=null?soEV(cl,d.sl):'')+'</td><td class="nx '+nx[1]+'">'+nx[0]+'</td></tr>';
   });
   if (c.cTC>=0){
@@ -718,8 +717,7 @@ function veEV(R, L, ten){
     gon.push({ten:'Trả chậm', tc:1, co:1, a:null, b:mtc, v:tl, ht:htc, cl:dd, nx:nt});
     s+='<tr><td class="stt">'+(++stt)+'</td><td class="ten">Trả chậm</td><td class="bs"></td><td class="mt tcm">'+pt(mtc)+'</td><td class="th">'+pt(tl)+'</td><td class="'+nt[1]+'">'+pt(htc)+'</td><td class="'+nt[1]+'">'+(dd<0?'-':'')+pt(Math.abs(dd))+'</td><td class="nx '+nt[1]+'">'+nt[0]+'</td></tr>';
   }
-  var cu4=dsTam.length||dsTrong.length ? [dsTam.length?'≈ tạm tính từ bảng thi đua KV, có thể lệch ít nhiều':'', dsTrong.length?'— KV chưa đổ số':''].filter(Boolean).join(' · ') : '';
-  s+='</table>'+(cu4?'<div class="evb-gc">'+cu4+'</div>':'')+'</div></div>';
+  s+='</table></div></div>';
   S.evGonLK=null;
   var lkh=veEVLK(R, ev, hs, th), nutLK='<div class="dong" style="margin:4px 10px 0;justify-content:flex-end" data-html2canvas-ignore><button class="phu bChupLK">📷 Chụp lũy kế</button></div>';
   if (lkh) s+='<div class="evRong">'+nutLK+'</div><div class="evcuon evRong"><div id="evBaoLK" class="evbao2">'+lkh+'</div></div>';
@@ -732,8 +730,7 @@ function veEV(R, L, ten){
   if (S.evGonLK) g+='<div class="evtt" style="margin-top:4px">'+S.evGonLK.tt+'</div>'+bangGon(S.evGonLK.ds, ['MT ngày','MT lũy kế','TH lũy kế'])+nutLK;
   else if (lkh) g+='<div class="evtt" style="margin-top:4px">'+lkh.replace(/^<div[^>]*>|<\/div>[\s\S]*$/g,'')+'</div>';
   // 25/12: nút xuất Excel điền tay (không lên ảnh chụp)
-  var nutX='<div data-html2canvas-ignore><div class="dong" style="margin:10px 10px 0;justify-content:flex-end"><button class="phu" id="bXuatEV">📥 Xuất Excel (điền tay)</button></div>'
-    +(!R.cu&&(dsTam.length||dsTrong.length)?'<div style="margin:8px 10px 0;padding:8px;background:#fff3c4;border-radius:8px;color:#92400e;font-size:13px">KV chưa đổ số ngành hàng.'+(dsTam.length?' <b>'+dsTam.join(', ')+'</b> tạm lấy từ bảng thi đua (≈): thấp hơn thực tế khi khách trả chậm'+(dsTam.indexOf('Máy giặt')>=0?', cao hơn khi bán máy sấy':'')+'.':'')+(dsTrong.length?' Các nhóm ghi “—” thì bấm <b>Xuất Excel</b> để điền tay.':'')+'</div>':'')+'</div>';
+  var nutX='<div data-html2canvas-ignore><div class="dong" style="margin:10px 10px 0;justify-content:flex-end"><button class="phu" id="bXuatEV">📥 Xuất Excel (điền tay)</button></div></div>';
   s=nutX+g+'</div>'+s;
   s+='<div class="ghichu">Mục tiêu = base × '+pt(hs.x)+' (ĐML 250% · ĐMM/TGDĐ 300% · ĐMS 400%), trả chậm không nhân hệ số.'+(thieu?' <b class="do">Còn '+thieu+' dòng chưa khai base — điền ở bảng dưới.</b>':'')+'</div>';
   // khai báo base (không lên ảnh chụp)
@@ -762,14 +759,14 @@ function veEVLK(R, ev, hs, thNay){
   if (!ev.tu || !ev.den) return '';
   var hom=isoNg(new Date()), ds=[], d=new Date(ev.tu+'T00:00:00'), het=new Date(ev.den+'T00:00:00');
   while (d<=het){ ds.push(isoNg(d)); d.setDate(d.getDate()+1); }
-  var chay=ds.filter(function(x){ return x<=hom; }), n=chay.length, base=ev.base||{}, c=cot(R), luu=S.data.evNgay||{}, thieu=[], lk={tong:0}, tcTien=0, dtTC=0, hut={}, coSo={}, tamLK={};
+  var chay=ds.filter(function(x){ return x<=hom; }), n=chay.length, base=ev.base||{}, c=cot(R), luu=S.data.evNgay||{}, thieu=[], lk={tong:0}, tcTien=0, dtTC=0, hut={}, coSo={};
   var tt='<div class="evb-tt evb-tt2">LŨY KẾ EVENT · '+esc(tenGon(R.row[c.cTen]||'')).toUpperCase()+' · '+dmNg(ev.tu)+' → '+dmNg(ev.den)+' · NGÀY '+Math.min(n,ds.length)+'/'+ds.length+'</div>';
   if (!n) return tt+'<div class="evb-cho">Event bắt đầu từ ngày '+dmNg(ev.tu)+'.</div>';
   EV_DONG.forEach(function(x){ lk[x.k]=0; });
   chay.forEach(function(x){
     var v = x===hom ? (R.cu ? null : Object.assign({tc:c.cTC>=0?(+R.row[c.cTC]||0):0}, thNay)) : luu[x];
     if (!v){ thieu.push(dmNg(x)); return; }
-    EV_DONG.forEach(function(e){ if (e.f&&v[e.k]==null){ hut[e.k]=(hut[e.k]||0)+1; return; } coSo[e.k]=1; lk[e.k]+=+v[e.k]||0; if (laTam(v,e.k)) tamLK[e.k]=1; });
+    EV_DONG.forEach(function(e){ if (e.f&&v[e.k]==null){ hut[e.k]=(hut[e.k]||0)+1; return; } coSo[e.k]=1; lk[e.k]+=+v[e.k]||0; });
     if (v.tc!=null){ tcTien+=(+v.tc||0)*(+v.tong||0); dtTC+=+v.tong||0; }
   });
   if (thieu.length) tt=tt.replace('</div>',' <span class="evb-thieu">· thiếu số '+thieu.join(', ')+'</span></div>');
@@ -779,8 +776,8 @@ function veEVLK(R, ev, hs, thNay){
   S.evGonLK={tt:tt.replace(/^<div[^>]*>|<\/div>$/g,''), ds:gl};
   dsEV().forEach(function(e, i){
     var b=base[e.k], co=b!=null&&b>0, mtN=co ? (e.sl ? Math.round(b*hs.x) : Math.round(b*hs.x*10)/10) : null, mt=co?mtN*n:null, v=hut[e.k]&&!coSo[e.k]?null:lk[e.k]||0, ht=co&&v!=null?v/mt:null, nx=co&&hut[e.k]?[v==null?'Chưa có số':'Thiếu '+hut[e.k]+' ngày','']:nxEV(ht);
-    gl.push({ten:e.ten, sl:e.sl, co:co, a:mtN, b:mt, v:v, tam:tamLK[e.k], ht:ht, cl:ht!=null?v-mt:null, nx:nx, tong:!i});
-    s+='<tr'+(i?'':' class="tong"')+'><td class="stt">'+(++stt)+'</td><td class="ten">'+esc(e.ten)+'</td><td class="bs">'+(co?soEV(mtN,e.sl):'')+'</td><td class="mt">'+(co?soEV(mt,e.sl):'')+'</td><td class="th">'+chuTH(v,e.sl,tamLK[e.k])+'</td>'
+    gl.push({ten:e.ten, sl:e.sl, co:co, a:mtN, b:mt, v:v, ht:ht, cl:ht!=null?v-mt:null, nx:nx, tong:!i});
+    s+='<tr'+(i?'':' class="tong"')+'><td class="stt">'+(++stt)+'</td><td class="ten">'+esc(e.ten)+'</td><td class="bs">'+(co?soEV(mtN,e.sl):'')+'</td><td class="mt">'+(co?soEV(mt,e.sl):'')+'</td><td class="th">'+chuTH(v,e.sl)+'</td>'
       +'<td class="'+nx[1]+'">'+(ht!=null?pt(ht):'')+'</td><td class="'+nx[1]+'">'+(ht!=null?soEV(v-mt,e.sl):'')+'</td><td class="nx '+nx[1]+'">'+nx[0]+'</td></tr>';
   });
   if (c.cTC>=0){
@@ -788,14 +785,14 @@ function veEVLK(R, ev, hs, thNay){
     gl.push({ten:'Trả chậm', tc:1, co:1, a:mtc, b:mtc, v:tl, ht:htc, cl:dd, nx:nt});
     s+='<tr><td class="stt">'+(++stt)+'</td><td class="ten">Trả chậm</td><td class="bs mt tcm">'+pt(mtc)+'</td><td class="mt tcm">'+pt(mtc)+'</td><td class="th">'+pt(tl)+'</td><td class="'+nt[1]+'">'+pt(htc)+'</td><td class="'+nt[1]+'">'+(dd<0?'-':'')+pt(Math.abs(dd))+'</td><td class="nx '+nt[1]+'">'+nt[0]+'</td></tr>';
   }
-  return s+'</table>'+(Object.keys(tamLK).length?'<div class="evb-gc">≈ có ngày tạm tính từ bảng thi đua KV, có thể lệch ít nhiều</div>':'');
+  return s+'</table>';
 }
 function bangGon(ds, cot){
   var lop={d:'x-dat',g:'x-gan',k:'x-kem'}, ngan={'Đạt mục tiêu':'Đạt','Chưa có base':'Chưa base'};
   var s='<table class="xl ev"><tr><th>Nhóm hàng</th>'+cot.map(function(c){ return '<th>'+c.replace(' ','<br>')+'</th>'; }).join('')+'<th>%<br>HT</th><th>Chênh<br>lệch</th><th>Nhận<br>xét</th></tr>';
   ds.forEach(function(o){
     var f=function(x){ return x==null||!o.co ? '' : (o.tc ? pt(x) : soEV(x,o.sl)); }, l=lop[o.nx[1]]||'';
-    s+='<tr'+(o.tong?' class="dam"':'')+'><td class="tn">'+esc(o.ten)+'</td><td class="bs">'+f(o.a)+'</td><td class="mt">'+f(o.b)+'</td><td class="th">'+(o.tc?pt(o.v):chuTH(o.v,o.sl,o.tam))+'</td>'
+    s+='<tr'+(o.tong?' class="dam"':'')+'><td class="tn">'+esc(o.ten)+'</td><td class="bs">'+f(o.a)+'</td><td class="mt">'+f(o.b)+'</td><td class="th">'+(o.tc?pt(o.v):chuTH(o.v,o.sl))+'</td>'
       +'<td class="'+l+'">'+(o.co&&o.ht!=null?pt(o.ht):'')+'</td><td class="'+l+'">'+(o.co&&o.cl!=null?(o.tc?(o.cl<0?'-':'')+pt(Math.abs(o.cl)):soEV(o.cl,o.sl)):'')+'</td><td class="nx '+l+'">'+(ngan[o.nx[0]]||o.nx[0])+'</td></tr>';
   });
   return s+'</table>';
