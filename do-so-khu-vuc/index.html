@@ -264,7 +264,7 @@ var LINK_MOI = 'https://phamngocndh.github.io/AutoBI/do-so-khu-vuc/';
 var TRONG_GAS = !!(window.google && google.script && google.script.run);
 /* 18/12: trang GitHub bị bộ đệm (CDN + trình duyệt) giữ bản cũ ~10 phút → tự hỏi bản mới nhất (không qua bộ đệm),
    khác số BAN_TRANG thì tải lại sang ?v=<bản mới>. Kiểm khi mở trang và mỗi lần quay lại app. Sửa trang nhớ tăng BAN_TRANG. */
-var BAN_TRANG='2.3.5';
+var BAN_TRANG='2.4.0';
 function ktBanMoi(){
   if (TRONG_GAS || !window.fetch) return;
   fetch(location.pathname+'?kt='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
@@ -719,7 +719,10 @@ function veEV(R, L, ten){
     +bangGon(gon, ['Base','Mục tiêu','Thực hiện']);
   if (S.evGonLK) g+='<div class="evtt" style="margin-top:4px">'+S.evGonLK.tt+'</div>'+bangGon(S.evGonLK.ds, ['MT ngày','MT lũy kế','TH lũy kế'])+nutLK;
   else if (lkh) g+='<div class="evtt" style="margin-top:4px">'+lkh.replace(/^<div[^>]*>|<\/div>[\s\S]*$/g,'')+'</div>';
-  s=g+'</div>'+s;
+  // 25/12: nút xuất Excel điền tay (không lên ảnh chụp)
+  var nutX='<div data-html2canvas-ignore><div class="dong" style="margin:10px 10px 0;justify-content:flex-end"><button class="phu" id="bXuatEV">📥 Xuất Excel (điền tay)</button></div>'
+    +(!R.cu&&th.tong>0&&chuaDoNH(th)?'<div style="margin:8px 10px 0;padding:8px;background:#fff3c4;border-radius:8px;color:#92400e;font-size:13px">KV chưa đổ số ngành hàng hôm nay nên các nhóm đang là 0. Bấm <b>Xuất Excel</b> để điền tay cột Thực hiện.</div>':'')+'</div>';
+  s=nutX+g+'</div>'+s;
   s+='<div class="ghichu">Mục tiêu = base × '+pt(hs.x)+' (ĐML 250% · ĐMM/TGDĐ 300% · ĐMS 400%), trả chậm không nhân hệ số.'+(thieu?' <b class="do">Còn '+thieu+' dòng chưa khai base — điền ở bảng dưới.</b>':'')+'</div>';
   // khai báo base (không lên ảnh chụp)
   s+='<div data-html2canvas-ignore><div class="xltitle" style="font-size:15px">Khai báo base TB 14 ngày</div>'
@@ -788,7 +791,110 @@ function bangGon(ds, cot){
 function chonNBC2(){ var ds=S.data.qltc||[], cur=nbcChon();
   if (!ds.length) return esc(tenNBC(cur));
   return '<select id="evChonNBC2" class="nbc2">'+ds.map(function(x){ return '<option value="'+esc(x[1])+'"'+(cur&&cur[1]===x[1]?' selected':'')+'>'+esc(x[1]+' - '+x[2])+'</option>'; }).join('')+'</select>'; }
+/* ---------- 25/12 XUẤT EXCEL EVENT (điền tay) ----------
+   KV không đổ RT_NH thì các nhóm = 0 → file để TRỐNG ô Thực hiện cho ST tự điền; mục tiêu, % HT, chênh lệch, nhận xét là công thức.
+   Sheet Realtime = bảng hôm nay; sheet Lũy kế = từng ngày event (ngày thiếu số để trống), cột hôm nay lấy từ sheet Realtime. */
+function chuaDoNH(v){ return !EV_DONG.some(function(d){ return d.f && (+v[d.k]||0)!==0; }); }
+function napExcelJS(){
+  if (window.ExcelJS) return Promise.resolve();
+  return new Promise(function(ok, hong){ var sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js'; sc.onload=ok; sc.onerror=function(){ hong(new Error('Không tải được bộ xuất Excel, kiểm tra mạng rồi bấm lại')); }; document.head.appendChild(sc); });
+}
+function taoExcelEV(){
+  var D=S.data, R=D.RT, ev=D.ev||{}, base=ev.base||{}, hs=hsEV(R), th=thEV(R), c=cot(R), ds=dsEV(), coTC=c.cTC>=0, nay=new Date(), hom=isoNg(nay);
+  var wb=new ExcelJS.Workbook(), F='Arial';
+  wb.calcProperties={fullCalcOnLoad:true};
+  var vien={style:'thin',color:{argb:'FFBFBFBF'}}, khung={top:vien,left:vien,bottom:vien,right:vien};
+  var nen=function(m){ return {type:'pattern',pattern:'solid',fgColor:{argb:'FF'+m}}; };
+  var o=function(ws, dc, v, k){ k=k||{}; var x=ws.getCell(dc); x.value=v; x.font={name:F,size:k.co||12,bold:!!k.dam,italic:!!k.ng,color:{argb:'FF'+(k.mau||'000000')}};
+    x.alignment={horizontal:k.canh||'right',vertical:'middle',wrapText:!!k.xd,indent:k.canh==='left'&&k.vien!==false?1:0}; if (k.nen) x.fill=nen(k.nen); if (k.vien!==false) x.border=khung; if (k.f) x.numFmt=k.f; return x; };
+  var tieuDe=function(ws, vung, chu){ ws.mergeCells(vung); o(ws, vung.split(':')[0], chu, {co:16,dam:1,mau:'FFFFFF',nen:'1F3864',canh:'center',vien:false}); ws.getRow(1).height=30; };
+  var dau=function(ws, r, ten){ ten.forEach(function(t,i){ if (t) o(ws, ws.getCell(r,i+1).address, t, {co:11,dam:1,mau:'FFFFFF',nen:'1F3864',canh:'center',xd:1}); }); ws.getRow(r).height=34; };
+  /* màu Đạt / Gần đạt / Chưa đạt + ô chưa có số tô đậm hơn cho dễ thấy chỗ phải điền */
+  var toMau=function(ws, r1, r2, oDien){
+    [['>=1','C6EFCE','006100'],['>=0.8','FFEB9C','9C5700'],['<0.8','FFC7CE','9C0006']].forEach(function(m,i){
+      ws.addConditionalFormatting({ref:'F'+r1+':H'+r2, rules:[{type:'expression',priority:i+1,stopIfTrue:true,formulae:['AND(ISNUMBER($F'+r1+'),$F'+r1+m[0]+')'],style:{fill:{type:'pattern',pattern:'solid',bgColor:{argb:'FF'+m[1]}},font:{color:{argb:'FF'+m[2]},bold:true}}}]}); });
+    ws.addConditionalFormatting({ref:oDien, rules:[{type:'expression',priority:9,formulae:['ISBLANK('+oDien.split(':')[0]+')'],style:{fill:{type:'pattern',pattern:'solid',bgColor:{argb:'FFFFD966'}}}}]});
+  };
+  /* % HT, chênh lệch, nhận xét: công thức + kết quả tính sẵn (xem trước trên điện thoại vẫn có số) */
+  var tinh=function(ws, r, mt, v, tc){
+    var ht=(mt==null||v==null||!mt)?null:v/mt, nx= mt==null?'Chưa có base':(ht==null?'':nxEV(ht)[0]);
+    o(ws,'F'+r,{formula:'IF(OR(D'+r+'="",E'+r+'=""),"",IF(D'+r+'=0,"",E'+r+'/D'+r+'))',result:ht==null?'':ht},{f:'0%'});
+    o(ws,'G'+r,{formula:'IF(OR(D'+r+'="",E'+r+'=""),"",E'+r+'-D'+r+')',result:(mt==null||v==null)?'':v-mt},{f:tc?'0.0%':'#,##0'});
+    o(ws,'H'+r,{formula:'IF(D'+r+'="","Chưa có base",IF(F'+r+'="","",IF(F'+r+'>=1,"Đạt mục tiêu",IF(F'+r+'>=0.8,"Gần đạt","Chưa đạt"))))',result:nx},{canh:'left',co:11});
+  };
+  var inA4=function(ws, vung){ ws.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:1,printArea:vung,horizontalCentered:true,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2}}; };
+
+  /* ----- sheet Realtime ----- */
+  var ws=wb.addWorksheet('Realtime',{views:[{showGridLines:false,zoomScale:100}]});
+  [6,27,13,13,13,13,13,16].forEach(function(w,i){ ws.getColumn(i+1).width=w; });
+  tieuDe(ws,'A1:H1','REALTIME DOANH THU SHOP EVENT');
+  var gio=R.cu?'':' · lúc '+String(R.capNhat||'').replace(/\s.*$/,'');
+  [['Siêu thị',String(R.row[c.cTen]||''),'Hệ số nhân mục tiêu (X)',hs.x],['Ngày báo cáo',('0'+nay.getDate()).slice(-2)+'/'+('0'+(nay.getMonth()+1)).slice(-2)+'/'+nay.getFullYear()+gio,'Base','TB 14 ngày'],['Người báo cáo',tenNBC(nbcChon()),'','']].forEach(function(x,i){
+    var r=i+2; ws.mergeCells('A'+r+':B'+r); ws.mergeCells('C'+r+':E'+r); ws.mergeCells('F'+r+':G'+r); ws.getRow(r).height=20;
+    o(ws,'A'+r,x[0],{dam:1,canh:'left',vien:false}); o(ws,'C'+r,x[1],{canh:'left',nen:'FFF2CC'}); o(ws,'F'+r,x[2],{dam:1,canh:'left',vien:false});
+    if (x[3]!=='') o(ws,'H'+r,x[3],i?{dam:1,canh:'center',nen:'DDEBF7'}:{dam:1,canh:'center',nen:'FFF2CC',mau:'FF0000',f:'0%'}); });
+  var qt=(D.qltc||[]).map(function(x){ return tenNBC(x).replace(/,/g,' '); });
+  if (qt.length) ws.getCell('C4').dataValidation={type:'list',allowBlank:true,showErrorMessage:false,formulae:['"'+qt.join(',')+'"']};
+  ws.mergeCells('A5:H5'); o(ws,'A5','Điền số vào cột Thực hiện (ô vàng). Mục tiêu, % hoàn thành, chênh lệch, nhận xét tự tính.',{ng:1,canh:'left',co:10,mau:'7F7F7F',vien:false}); ws.getRow(5).height=20;
+  dau(ws,6,['STT','Nhóm hàng','TB 14 ngày - base (Tr)','Mục tiêu ngày (Tr)','Thực hiện (Tr)','% Hoàn thành','Chênh lệch (Tr)','Nhận xét']);
+  var trong=R.cu||chuaDoNH(th), r0=7, r=r0, MT={}, TH={};
+  ds.forEach(function(d,i){
+    var b=base[d.k], co=b!=null&&b>0, mt=co?(d.sl?Math.round(b*hs.x):Math.round(b*hs.x*10)/10):null, v=d.f?(trong?null:th[d.k]||0):(R.cu||!th.tong?null:th.tong);
+    if (v!=null) v=Math.round(v*100)/100; MT[d.k]=mt; TH[d.k]=v;
+    o(ws,'A'+r,i+1,{canh:'center',co:11}); o(ws,'B'+r,d.ten,{canh:'left',dam:!i}); o(ws,'C'+r,co?b:null,{nen:'DDEBF7',mau:i?'FF0000':'000000',dam:!i,f:'#,##0'});
+    o(ws,'D'+r,{formula:'IF(N(C'+r+')>0,ROUND(C'+r+'*$H$2,'+(d.sl?0:1)+'),"")',result:mt==null?'':mt},{dam:1,f:'#,##0'});
+    o(ws,'E'+r,v,{nen:'FFF2CC',mau:i?'FF0000':'0000FF',dam:!!i,f:'#,##0'}); tinh(ws,r,mt,v); ws.getRow(r).height=24; r++;
+  });
+  if (coTC){
+    var mtc=ev.tc!=null?ev.tc:mtTC('RT').v, tl=R.cu?null:(+R.row[c.cTC]||0); MT.tc=mtc; TH.tc=tl;
+    o(ws,'A'+r,ds.length+1,{canh:'center',co:11}); o(ws,'B'+r,'Trả chậm',{canh:'left'}); o(ws,'C'+r,null,{nen:'DDEBF7'}); o(ws,'D'+r,mtc,{mau:'FF0000',f:'0%'});
+    o(ws,'E'+r,tl,{nen:'FFF2CC',mau:'FF0000',dam:1,f:'0%'}); tinh(ws,r,mtc,tl,1); ws.getRow(r).height=24; r++;
+  }
+  toMau(ws,r0,r-1,'E'+r0+':E'+(r-1)); inA4(ws,'A1:H'+(r-1));
+
+  /* ----- sheet Lũy kế ----- */
+  var ng=[]; if (ev.tu&&ev.den){ var d1=new Date(ev.tu+'T00:00:00'); while (isoNg(d1)<=ev.den && isoNg(d1)<=hom){ ng.push(isoNg(d1)); d1.setDate(d1.getDate()+1); } }
+  if (ng.length){
+    var w2=wb.addWorksheet('Lũy kế',{views:[{showGridLines:false,state:'frozen',xSplit:2,ySplit:4}]}), n=ng.length, luu=D.evNgay||{}, cot1=10;
+    [6,27,13,13,13,13,13,16,2].forEach(function(w,i){ w2.getColumn(i+1).width=w; });
+    tieuDe(w2,'A1:H1','LŨY KẾ EVENT · '+tenGon(R.row[c.cTen]||'').toUpperCase()+' · '+dmNg(ev.tu)+' → '+dmNg(ev.den));
+    w2.mergeCells('A2:B2'); o(w2,'A2','Số ngày đã chạy',{dam:1,canh:'left',vien:false}); o(w2,'C2',n,{dam:1,canh:'center',nen:'FFF2CC',mau:'FF0000'}); w2.getRow(2).height=20;
+    w2.mergeCells('A3:H3'); o(w2,'A3','Ngày nào thiếu số thì điền vào cột ngày bên phải (ô vàng đậm). Cột hôm nay tự lấy từ sheet Realtime.',{ng:1,canh:'left',co:10,mau:'7F7F7F',vien:false}); w2.getRow(3).height=20;
+    dau(w2,4,['STT','Nhóm hàng','Mục tiêu ngày (Tr)','MT lũy kế (Tr)','Thực hiện lũy kế (Tr)','% Hoàn thành','Chênh lệch (Tr)','Nhận xét','']);
+    var chuCot=function(i){ return w2.getColumn(cot1+i).letter; }, dC=chuCot(0), cC=chuCot(n-1);
+    ng.forEach(function(x,i){ w2.getColumn(cot1+i).width=10; o(w2,chuCot(i)+'4',dmNg(x)+(x===hom?' (nay)':''),{co:11,dam:1,mau:'FFFFFF',nen:x===hom?'C55A11':'1F3864',canh:'center',xd:1}); });
+    var soNgay=function(k, x){ if (x===hom) return TH[k]; var v=luu[x]; if (!v) return null; if (k==='tc') return v.tc==null?null:+v.tc; if (k==='tong') return +v.tong||null; return chuaDoNH(v)?null:(+v[k]||0); };
+    var q=5, hang=ds.map(function(d){ return d.k; }).concat(coTC?['tc']:[]);
+    hang.forEach(function(k,i){
+      var d=ds[i], tc=k==='tc', ten=tc?'Trả chậm':(i?d.ten:'Tổng doanh thu'), f=tc?'0%':'#,##0', rr=r0+i, dv=ng.map(function(x){ return soNgay(k,x); }), co=dv.filter(function(v){ return v!=null; }), vung=dC+q+':'+cC+q, v=null, mt;
+      ng.forEach(function(x,j){ o(w2,chuCot(j)+q, x===hom?{formula:'IF(Realtime!E'+rr+'="","",Realtime!E'+rr+')',result:dv[j]==null?'':dv[j]}:dv[j],{nen:x===hom?'FBE5D6':'FFF2CC',f:f,co:11}); });
+      if (tc){ var tien=0, dt=0; ng.forEach(function(x,j){ var t=soNgay('tong',x)||0; if (dv[j]!=null){ tien+=dv[j]*t; dt+=t; } }); v=dt?tien/dt:null; mt=MT.tc; }
+      else { v=co.length?co.reduce(function(a,b){ return a+b; },0):null; mt=MT[k]==null?null:MT[k]*n; }
+      o(w2,'A'+q,i+1,{canh:'center',co:11}); o(w2,'B'+q,ten,{canh:'left',dam:!i});
+      o(w2,'C'+q,{formula:'IF(Realtime!D'+rr+'="","",Realtime!D'+rr+')',result:MT[k]==null?'':MT[k]},{nen:'DDEBF7',f:f});
+      o(w2,'D'+q,{formula:'IF(C'+q+'="","",C'+q+(tc?'':'*$C$2')+')',result:mt==null?'':mt},{dam:1,f:f});
+      o(w2,'E'+q,{formula:tc?'IFERROR(SUMPRODUCT('+vung+','+dC+'5:'+cC+'5)/SUMIF('+vung+',">=0",'+dC+'5:'+cC+'5),"")':'IF(COUNT('+vung+')=0,"",SUM('+vung+'))',result:v==null?'':v},{nen:'FFF2CC',mau:i?'FF0000':'0000FF',dam:!!i,f:f});
+      tinh(w2,q,mt,v,tc); w2.getRow(q).height=24; q++;
+    });
+    toMau(w2,5,q-1,dC+'5:'+cC+(q-1)); inA4(w2,'A1:'+cC+(q-1));
+  }
+  var ten='Event_'+(boDau(tenGon(R.row[c.cTen]||D.st)).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||D.st)+'_'+('0'+nay.getDate()).slice(-2)+'-'+('0'+(nay.getMonth()+1)).slice(-2)+'.xlsx';
+  return {wb:wb, ten:ten};
+}
+function xuatEV(b){
+  var chu='📥 Xuất Excel (điền tay)', xong=function(){ b.disabled=false; b.textContent=chu; };
+  var gui=function(f, lai){ return navigator.share({files:[f]}).then(function(){ S.fileEV=null; xong(); }, function(e){
+    if (e&&e.name==='AbortError'){ S.fileEV=null; xong(); return; }
+    if (lai){ S.fileEV=f; b.disabled=false; b.textContent='📤 Bấm lần nữa để lưu / gửi file'; } else { S.fileEV=null; taiVe(f); xong(); } }); };
+  var taiVe=function(f){ var a=document.createElement('a'), u=URL.createObjectURL(f); a.href=u; a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 60000); };
+  if (S.fileEV){ gui(S.fileEV, false); return; }
+  b.disabled=true; b.textContent='⏳ Đang tạo file…';
+  napExcelJS().then(function(){ var x=taoExcelEV(); return x.wb.xlsx.writeBuffer().then(function(buf){ return new File([buf], x.ten, {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); }); })
+    .then(function(f){ if (laIOS() && navigator.share && navigator.canShare && navigator.canShare({files:[f]})) return gui(f, true); taiVe(f); xong(); })
+    .catch(function(e){ xong(); alertNhe(e.message); });
+}
 function ganEV(){
+  S.fileEV=null; var bx=$('bXuatEV'); if (bx) bx.onclick=function(){ xuatEV(bx); };
   document.querySelectorAll('.bChupLK').forEach(function(bl){ bl.onclick=function(){ S.chupEL='evBaoLK'; $('bChup').click(); }; });
   var c2=$('evChonNBC2'); if (c2) c2.onchange=function(){ localStorage.setItem('dskv_nbc_'+S.data.st, c2.value); $('evNBC').textContent=tenNBC(nbcChon()); var c1=$('evChonNBC'); if (c1) c1.value=c2.value; };
   var cn=$('evChonNBC'); if (cn) cn.onchange=function(){ localStorage.setItem('dskv_nbc_'+S.data.st, cn.value); $('evNBC').textContent=tenNBC(nbcChon()); };
