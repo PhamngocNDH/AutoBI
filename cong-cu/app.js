@@ -13,7 +13,7 @@ const CC = (() => {
 
   const H = { // hình nét đơn giản
     nha: 'M4 11 12 4l8 7v9H4zM10 20v-6h4v6', qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2', kiem: 'M6 4h12v17H6zM9 3h6v3H9zM9 13l2 2 4-5', kho: 'M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9',
-    pdf: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', tem: 'M3 12 10 4h11v16H10zM10 12h.01', phieu: 'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5', xe: 'M2 6h12v10H2zM14 10h4l3 3v3h-7M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4', bieu: 'M4 20V10M10 20V4M16 20v-7M21 20H3', nguoi: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-5 4-7 8-7s8 2 8 7', sach: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14', phim: 'M3 6h12v12H3zM15 10l6-3v10l-6-3',
+    pdf: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', tem: 'M3 12 10 4h11v16H10zM10 12h.01', the: 'M3 5h18v14H3zM7 10h10M7 14h6', dan: 'M12 3a9 9 0 1 0 9 9c-5 0-9-4-9-9zM12 3l9 9', link: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1', phieu: 'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5', xe: 'M2 6h12v10H2zM14 10h4l3 3v3h-7M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4', bieu: 'M4 20V10M10 20V4M16 20v-7M21 20H3', nguoi: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-5 4-7 8-7s8 2 8 7', sach: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14', phim: 'M3 6h12v12H3zM15 10l6-3v10l-6-3',
   };
   const svg = t => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${H[t]}"/></svg>`;
   const MUC = [
@@ -22,6 +22,8 @@ const CC = (() => {
       { id: 'kiem-ke', ten: 'Kiểm kê bằng QR', mo: 'Mở tệp Excel kiểm kê, quét lần lượt, đánh dấu đã quét', h: 'kiem' },
       { id: 'ton-kho', ten: 'Xem tồn kho', mo: 'Mở tệp tồn kho, xem theo hãng, ngành, nhóm; lưu ảnh', h: 'kho' }]],
     ['In ấn', [
+      { id: 'popup', ten: 'Popup giá', mo: 'Khổ A4 tới A7, gạch giá, phần trăm, một giá; nạp từ Excel', h: 'the' },
+      { id: 'sticker', ten: 'Sticker', mo: 'Trả chậm 0%, bảo hành, phiếu mua hàng, 1 đổi 1', h: 'dan' },
       { id: 'in-popup', ten: 'In popup GVGS', mo: 'Popup khuyến mãi theo đợt, in sẵn khổ', h: 'tem', khung: 'in-popup' },
       { id: 'in-gia-tra-cham', ten: 'Giá trả chậm', mo: 'Tem giá trả mỗi ngày, 12 tem một tờ A4', h: 'tem', khung: 'in-gia-tra-cham' },
       { id: 'phieu-a6', ten: 'Phiếu A6', mo: 'Trả chậm và bảo hiểm, đưa khách cầm về', h: 'phieu', khung: 'phieu-bao-hiem-a6' },
@@ -29,6 +31,7 @@ const CC = (() => {
       { id: 'tem-chuyen-kho', ten: 'Tem chuyển kho', mo: 'Tem dán hàng chuyển giữa các siêu thị', h: 'xe', khung: 'tem-chuyen-kho' },
       { id: 'pdf', ten: 'Ghép và tách PDF', mo: 'Ghép tệp, đổi thứ tự, xoay, xóa trang, đổi ảnh sang PDF', h: 'pdf' }]],
     ['Trang khác', [
+      { id: 'rut-gon', ten: 'Rút gọn link', mo: 'Link ngắn baocaoso.com/tên, có mã QR và đếm lượt mở', h: 'link' },
       { ten: 'Đổ số Khu vực', mo: 'Số khu vực, cần đăng nhập', h: 'bieu', url: 'https://nb2.baocaoso.com' },
       { ten: 'Tuyển dụng', mo: 'Trang nhận đơn ứng tuyển', h: 'nguoi', url: 'https://tuyendung.baocaoso.com' },
       { ten: 'Hướng dẫn trưng bày', mo: 'Mở trang gốc của HNO+', h: 'sach', url: 'https://vung.hnoplus.com/trungbay/' },
@@ -64,7 +67,9 @@ const CC = (() => {
     let x0; d.ontouchstart = e => x0 = e.changedTouches[0].clientX; d.ontouchend = e => { const k = e.changedTouches[0].clientX - x0; if (Math.abs(k) > 60) di(k < 0 ? 1 : -1) };
     d.tabIndex = -1; if (!d.open) d.showModal(); ve();
   };
-  const inQr = (ds, cot) => { $('#in').style.setProperty('--cot', cot); $('#in').innerHTML = ds.map(x => `<div>${veQr(x.qr)}${esc(x.qr)}${x.ten ? `<small>${esc(x.ten)}</small>` : ''}</div>`).join(''); setTimeout(() => print(), 60) };
+  // in: css riêng từng loại (khổ giấy, lề) thay vào thẻ style cuối trang
+  const inTrang = (html, css, lop = 'trang') => { let s = $('#giay'); if (!s) { s = document.createElement('style'); s.id = 'giay'; document.body.append(s) } s.textContent = `@media print{${css}}`; $('#in').className = lop; $('#in').innerHTML = html; setTimeout(() => print(), 80) };
+  const inQr = (ds, cot) => inTrang(ds.map(x => `<div>${veQr(x.qr)}${esc(x.qr)}${x.ten ? `<small>${esc(x.ten)}</small>` : ''}</div>`).join(''), `@page{size:A4;margin:8mm}#in{--cot:${cot}}`, 'tem');
 
   /* ô thả tệp dùng chung */
   const oTha = (g, { chu, mo, nhan, nhieu, khi }) => {
@@ -94,8 +99,8 @@ const CC = (() => {
         $('#xemMa').disabled = $('#inMa').disabled = !ds.length;
         $('#oQr').innerHTML = ds.length ? `<div class="o-qr">${ds.slice(0, 200).map((x, i) => `<button data-i="${i}"><span class="qr">${veQr(x.qr)}</span>${esc(x.qr)}${x.ten ? `<span class="mo">${esc(x.ten)}</span>` : ''}</button>`).join('')}</div>${ds.length > 200 ? `<p class="mo" style="margin-top:14px">Đang hiện 200 mã đầu. In và xem lần lượt vẫn đủ ${so(ds.length)} mã.</p>` : ''}` : '<div class="trong">Dán danh sách mã vào ô Danh sách mã, mã QR hiện ngay tại đây.</div>';
       };
-      let h; $('#dsMa').oninput = () => { clearTimeout(h); h = setTimeout(ve, 250) }; $('#boTrung').onchange = ve;
-      $('#xoaMa').onclick = () => { const cu = $('#dsMa').value; $('#dsMa').value = ''; ve(); if (cu) { $('#xoaMa').textContent = 'Lấy lại danh sách'; const x = $('#xoaMa').onclick; $('#xoaMa').onclick = () => { $('#dsMa').value = cu; ve(); $('#xoaMa').textContent = 'Xóa danh sách'; $('#xoaMa').onclick = x } } };
+      let h, cu = ''; const nhan = () => $('#xoaMa').textContent = cu ? 'Lấy lại danh sách' : 'Xóa danh sách'; $('#dsMa').oninput = () => { cu = ''; nhan(); clearTimeout(h); h = setTimeout(ve, 250) }; $('#boTrung').onchange = ve;
+      $('#xoaMa').onclick = () => { const t = $('#dsMa').value; $('#dsMa').value = cu; cu = t; nhan(); ve() };
       $('#cotIn').onchange = () => nho.ghi('cotIn', +$('#cotIn').value); $('#inMa').onclick = () => inQr(ds, $('#cotIn').value); $('#xemMa').onclick = () => xemQr(ds, 0);
       $('#oQr').onclick = e => { const b = e.target.closest('[data-i]'); if (b) xemQr(ds, +b.dataset.i) };
       nap('qr').then(ve, e => bao(e.message));
@@ -122,5 +127,5 @@ const CC = (() => {
     addEventListener('click', e => $$('.loc details[open]').forEach(d => d.contains(e.target) || (d.open = false)));
     addEventListener('hashchange', di); di();
   };
-  return { $, $$, esc, so, boDau, nho, bao, nap, taiVe, homNay, veQr, xemQr, inQr, oTha, TRANG, chay };
+  return { $, $$, esc, so, boDau, nho, bao, nap, taiVe, homNay, veQr, xemQr, inQr, inTrang, oTha, TRANG, chay };
 })();

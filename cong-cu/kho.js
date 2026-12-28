@@ -12,7 +12,7 @@
     let tot = null;
     for (const r of tam) for (let i = 0; i < Math.min(20, r.length); i++) {
       const h = r[i].map(boDau), c = {}, dung = new Set();
-      for (const kieu of [(a, b) => a === b, (a, b) => a.includes(b)]) for (const k in COT) if (c[k] === undefined) for (const t of COT[k]) { const j = h.findIndex((x, n) => !dung.has(n) && kieu(x, t)); if (j >= 0) { c[k] = j; dung.add(j); break } }
+      for (const kieu of [(a, b) => b instanceof RegExp ? b.test(a) : a === b, (a, b) => !(b instanceof RegExp) && a.includes(b)]) for (const k in COT) if (c[k] === undefined) for (const t of COT[k]) { const j = h.findIndex((x, n) => !dung.has(n) && kieu(x, t)); if (j >= 0) { c[k] = j; dung.add(j); break } }
       const d = Object.keys(c).length; if (can.every(k => c[k] !== undefined) && (!tot || d > tot.d)) tot = { d, c, dong: r.slice(i + 1) };
     }
     if (!tot) throw Error('Tệp thiếu cột ' + can.map(k => '“' + COT[k][COT[k].length - 1] + '”').join(', ') + '. Xem lại đúng tệp chưa.');
@@ -20,6 +20,7 @@
   };
   const chu = v => String(v ?? '').normalize('NFC').trim();
   const sl = v => { if (typeof v === 'number') return v; let t = chu(v).replace(/\s/g, ''); if (/^-?\d{1,3}([.,]\d{3})+$/.test(t)) t = t.replace(/[.,]/g, ''); else t = t.replace(',', '.'); return +t || 0 };
+  Object.assign(CC, { docTep, timBang, sl });
   const NHOM = [['Mô hình trưng bày', 'mô hình'], ['Miếng dán', 'miếng dán'], ['Ốp lưng', 'ốp lưng'], ['Pin sạc dự phòng', 'sạc dự phòng'], ['Thẻ nhớ', 'thẻ nhớ'], ['Sim', 'sim trắng|vn -64k'], ['Đồng hồ', 'đồng hồ'], ['Củ sạc', 'adapter'], ['Cáp sạc', 'cáp '], ['Tai nghe', 'tai nghe'], ['Loa', '^loa'], ['Chuột, bàn phím', 'chuột|bàn phím'], ['Camera', 'camera'], ['Điều khiển', 'điều khiển'], ['Điện thoại', 'điện thoại'], ['Máy tính bảng', 'máy tính bảng'], ['Laptop', 'laptop'], ['Tivi', 'tivi'], ['Tủ lạnh', 'tủ lạnh'], ['Máy giặt, sấy', 'máy giặt|máy sấy'], ['Máy lạnh', 'máy lạnh|điều hòa'], ['Nồi cơm điện', 'nồi cơm'], ['Bình đun', 'bình đun'], ['Lõi lọc nước', 'lõi '], ['Nồi, chảo', 'nồi |chảo'], ['Quạt', 'quạt'], ['Túi xốp', 'túi xốp'], ['Pin tiểu', '^pin ']].map(([n, k]) => [n, RegExp(k)]);
   const doanNhom = t => { t = t.toLowerCase(); return NHOM.find(n => n[1].test(t))?.[0] || 'Khác' };
   const dem = (ds, k) => { const m = new Map(); ds.forEach(x => m.set(x[k], (m.get(x[k]) || 0) + 1)); return [...m].sort((a, b) => String(a[0]).localeCompare(b[0], 'vi', { numeric: true })) };
@@ -64,7 +65,7 @@
       ganLoc($('.loc', g), kk.loc, lai); $('#kkLoai').addEventListener('change', e => { kk.loai = e.target.value; lai() });
       let h; $('#kkTim').oninput = e => { kk.tim = e.target.value; clearTimeout(h); h = setTimeout(lai, 200) };
       $('#kkMoi').onclick = () => { kk = null; dau() };
-      let cu; $('#kkBo').onclick = e => { if (cu) { kk.da = cu; cu = null; e.target.textContent = 'Bỏ hết đánh dấu' } else { if (!kk.da.size) return; cu = kk.da; kk.da = new Set; e.target.textContent = 'Lấy lại đánh dấu' } luu(); ve() };
+      $('#kkBo').onclick = () => { if (kk.cu) { kk.da = kk.cu; kk.cu = null } else { if (!kk.da.size) return; kk.cu = kk.da; kk.da = new Set } luu(); ve() };
       $$('[data-tab]', g).forEach(b => b.onclick = () => { kk.tab = +b.dataset.tab; lai() }); ve();
     };
     const luu = () => nho.ghi('kk_' + kk.ten, [...kk.da]);
@@ -74,11 +75,12 @@
       if (kk.tab) { const t = new Map; ds.forEach(x => { const o = t.get(x.ma); if (o) { o.ton += x.ton; o.kiem += x.kiem; if (x.cl !== null) o.cl += x.cl; o.n++ } else t.set(x.ma, { ...x, qr: x.ma, tt: '', n: 1 }) }); ds = [...t.values()].map(o => ({ ...o, phu: `${o.n} dòng · Tồn ${so(o.ton)}` })) }
       const da = kk.ds.filter(daQ).length, n = 50, sT = Math.max(1, Math.ceil(ds.length / n)); kk.trang = Math.min(kk.trang, sT - 1);
       $('#kkTien').innerHTML = `<p style="margin-bottom:6px"><b>Đã quét ${so(da)} / ${so(kk.ds.length)} dòng</b></p><div class="tien"><i style="width:${da / kk.ds.length * 100}%"></i></div>`;
+      $('#kkBo').textContent = kk.cu ? 'Lấy lại đánh dấu' : 'Bỏ hết đánh dấu';
       $$('[data-tab]', g).forEach(b => b.setAttribute('aria-selected', +b.dataset.tab === kk.tab));
       const bat = kk.trang * n;
       $('#kkDs').innerHTML = ds.length ? `<div class="hang" style="margin:14px 0"><span>${so(ds.length)} ${kk.tab ? 'mã' : 'dòng'} · tổng tồn ${so(ds.reduce((a, x) => a + x.ton, 0))}</span><span class="hang day"><button id="kkIn" ${ds.length > 1500 ? 'disabled title="Lọc còn dưới 1.500 mã để in"' : ''}>In QR</button><button id="kkXem" class="chinh">Quét lần lượt</button></span></div>` + ds.slice(bat, bat + n).map((x, i) => `<div class="dong ${!kk.tab && daQ(x) ? 'xong' : ''}"><button class="qr" data-x="${bat + i}" aria-label="Phóng to mã ${esc(x.qr)}">${veQr(x.qr)}</button><div><b>${esc(x.ten)}</b><span class="mo">${esc(x.ma)}${x.imei && !kk.tab ? ' · IMEI ' + esc(x.imei) : ''}${x.tt ? ' · ' + esc(x.tt) : ''}</span></div><div class="so-luong"><b>${so(x.ton)}</b>tồn${x.cl ? `<br><span class="lech">lệch ${so(x.cl)}</span>` : ''}</div>${kk.tab ? '' : `<button data-q="${bat + i}">${daQ(x) ? 'Bỏ dấu' : 'Đã quét'}</button>`}</div>`).join('') + (sT > 1 ? `<div class="hang" style="margin-top:18px;justify-content:center"><button id="tT" ${kk.trang ? '' : 'disabled'}>← Trước</button><span>Trang ${kk.trang + 1} / ${sT}</span><button id="tS" ${kk.trang < sT - 1 ? '' : 'disabled'}>Sau →</button></div>` : '') : '<div class="trong" style="margin-top:16px">Không có dòng nào khớp bộ lọc.</div>';
       if (!ds.length) return;
-      const danh = (x, b) => { b ? kk.da.add(khoa(x)) : kk.da.delete(khoa(x)); luu() };
+      const danh = (x, b) => { kk.cu = null; b ? kk.da.add(khoa(x)) : kk.da.delete(khoa(x)); luu() };
       const mo = i => { xemQr(ds, i, kk.tab ? {} : { daQuet: daQ, khiQuet: danh }); $('#xem').onclose = () => $('#kkDs') && kk && ve() };
       $('#kkXem').onclick = () => mo(kk.tab ? 0 : Math.max(0, ds.findIndex(x => !daQ(x)))); $('#kkIn').onclick = () => inQr(ds, nho.lay('cotIn', 4));
       const sang = b => { kk.trang += b; ve(); $('.tab', g).scrollIntoView() }; if ($('#tT')) { $('#tT').onclick = () => sang(-1); $('#tS').onclick = () => sang(1) }
