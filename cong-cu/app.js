@@ -22,6 +22,7 @@ const CC = (() => {
       { id: 'qr', ten: 'Tạo QR hàng loạt', mo: 'Bắn mã bằng camera hoặc dán danh sách, xem từng mã, in ra A4', h: 'qr' },
       { id: 'tra-ma', ten: 'Tra mã sản phẩm', mo: 'Gõ tên ra mã, hoặc bắn mã ra tên', h: 'tim' }]],
     ['Tư vấn khách', [
+      { id: 'qtv', ten: 'QR Quà Tặng VIP', mo: 'Mã cho khách quét lấy phiếu giảm giá', h: 'qr' },
       { id: 'tra-cham', ten: 'Tính trả chậm', mo: 'Tiền góp mỗi tháng, mỗi ngày, so các kỳ hạn', h: 'tinh' }]],
     ['Cài máy', [
       { id: 'cai-app', ten: 'Cài ứng dụng', mo: 'App công ty, app chuyển dữ liệu, app cho khách', h: 'tai' }]],
