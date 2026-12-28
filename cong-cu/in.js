@@ -47,6 +47,7 @@
   const bangErp = tam => tam.flat().flatMap(r => { const i = r.findIndex(c => /^\d{10,14}\s*-\s*\S/.test(String(c).trim())), k = r.findIndex(c => String(c).normalize('NFC').trim() === 'Giá niêm yết'); return i < 1 || k < 0 ? [] : [{ ma: String(r[i]).split('-')[0].trim(), ten: String(r[i - 1]).trim(), goc: gia(r[k + 1]), giam: gia(r[k + 2]), sl: 1 }] }).filter(x => x.goc || x.giam);
   const dongChu = t => t.split(/\r?\n/).map(l => { const p = l.split(l.includes('\t') ? '\t' : '|').map(s => s.trim()); const ma = p.length > 2 && /^\d{8,14}$/.test(p[0]) ? p.shift() : ''; return { ma, ten: p[0], goc: gia(p[1]), giam: gia(p[2]), sl: Math.max(1, parseInt(p[3]) || 1), chon: true } }).filter(x => x.ten && (x.goc || x.giam));
 
+  Object.assign(CC, { chiaTrang, chuVe, vua });
   TRANG.popup = m => {
     const o = { kieu: 'giam', mau: 'vang', kho: 'A7', tieuDe: 'GIẢM SỐC', uuDai: '', chan: 'in', apDung: '', ...nho.lay('popup', {}) };
     let ds = nho.lay('popupDs', null) || [{ ten: 'Tủ lạnh ví dụ 335 lít', goc: 11990000, giam: 8640000, sl: 1, chon: true, ma: '' }], tim = '';

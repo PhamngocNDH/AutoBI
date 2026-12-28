@@ -30,6 +30,7 @@
       if (ma !== truoc || t - luc > 1200) { truoc = ma; luc = t; return } // đọc giống nhau 2 lần liền mới nhận, tránh đọc sai
       nghi = { ma, luc: t }; truoc = ''; const k = khi(ma); if (k.moi) n++; $('#qDem', d).textContent = so(n) + ' mã';
       tin(k.chu, k.moi ? 'duoc' : 'co'); bip(k.moi ? 1250 : 420, k.moi ? .09 : .2); navigator.vibrate?.(k.moi ? 60 : [40, 60, 40]);
+      if (k.dong) setTimeout(dong, 450);
       const g = $('.ngam', d); g.classList.remove('chop'); void g.offsetWidth; g.classList.add('chop');
     };
     const doc = async () => {
