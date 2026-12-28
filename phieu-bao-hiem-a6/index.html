@@ -88,6 +88,12 @@
   body.dentrang .chan, body.dentrang .chan2 { border-top-color: #bbb; }
 
   [contenteditable]:focus { outline: 1px dashed var(--cam); }
+  /* màn hình nhỏ: thu tờ xem trước cho vừa, bản in không đổi */
+  @media screen and (max-width: 820px) {
+    .huongdan { width: auto; margin: 8px; }
+    .trang { zoom: .56; }
+  }
+  @media screen and (max-width: 480px) { .trang { zoom: .41; } }
   @media print {
     body { background: #fff; }
     .huongdan { display: none; }
@@ -239,6 +245,7 @@
   // Tự phóng chữ/ô cho đầy phiếu: tìm mức zoom lớn nhất mà nội dung vẫn vừa (chừa ~1,5 mm thở)
   const MM = 96 / 25.4;
   function vuaKhit(trang) {
+    trang.style.zoom = 1; // đo ở cỡ thật, xong mới trả lại mức thu nhỏ trên điện thoại, kẻo in ra sai cỡ chữ
     const ds = [...trang.querySelectorAll('.phieu')];
     ds.forEach(p => { if (!p.querySelector(':scope > .noi')) { const n = document.createElement('div'); n.className = 'noi'; while (p.firstChild) n.appendChild(p.firstChild); p.appendChild(n); } });
     const p0 = ds[0], n0 = p0.querySelector('.noi'), cs = getComputedStyle(p0);
@@ -248,6 +255,7 @@
     let lo = 0.8, hi = 1.8;
     for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (vua(m)) lo = m; else hi = m; }
     ds.forEach(p => { const n = p.querySelector('.noi'); n.style.zoom = lo; n.style.width = (W / lo) + 'px'; n.style.height = ((H + 1.5 * MM) / lo) + 'px'; });
+    trang.style.zoom = '';
   }
   const canLai = () => { vuaKhit(document.getElementById('mat-truoc')); vuaKhit(document.getElementById('mat-sau')); };
   canLai();

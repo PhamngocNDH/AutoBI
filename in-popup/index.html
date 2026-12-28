@@ -3,7 +3,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,600&family=Oswald:wght@500;600;700&display=swap">
+<script>document.documentElement.dataset.muc=(new URLSearchParams(location.search).get("muc")||"")+(self!==top?" khung":"")</script>
 <style>
+/* mở theo mục từ congcu.baocaoso.com: giấu sẵn phần không dùng, khỏi nháy lúc đang tải */
+html[data-muc^="gvgs"] .modes,html[data-muc^="sticker"] .modes,html[data-muc^="sticker"] #modePopup,html[data-muc="gvgs khung"] .wrap>header,html[data-muc="sticker khung"] .wrap>header{display:none!important}
 /* Layout: một cột công cụ 3 bước (Bảng CTKM → Tồn trưng bày → Chọn & tải PDF), xem trước tờ in ở cuối */
 :root{
   --bg:#f3f5f1; --surface:#ffffff; --sunken:#e8ece4;
@@ -117,7 +120,7 @@ table.edit td{padding:4px 6px}
 .in{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--surface);color:var(--fg)}
 .in.money{text-align:right;font-variant-numeric:tabular-nums}
 .xbtn{padding:4px 9px;font-size:13px}
-@media (max-width:560px){section.step{padding:14px}.sticky{margin:0 -14px -14px;padding:12px 14px}}
+@media (max-width:560px){input[type=text],input[type=date],select,textarea,.in{font-size:16px!important}section.step{padding:14px}.sticky{margin:0 -14px -14px;padding:12px 14px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
