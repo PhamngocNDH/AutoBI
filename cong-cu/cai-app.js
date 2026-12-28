@@ -2,6 +2,19 @@
 {
   const { $, esc, bao, nap, veQr, TRANG } = CC;
   const KHO = 'https://appsso.tgdd.vn', CH = i => 'https://play.google.com/store/apps/details?id=' + i, AS = i => 'https://apps.apple.com/vn/app/id' + i;
+  const CTY = [ // biểu tượng, tên, mô tả, mã app trong kho công ty, 1 = chỉ có Android
+    ['dmx', 'DMX', 'Việc hằng ngày, mã đăng nhập', 'mwg.tgdd.dmxwork'], ['mwg', 'MWG', 'Ứng dụng nội bộ', 'com.thegioididong.insite'], ['pos', 'MWG POS', 'Bán hàng tại siêu thị', 'com.mwg.eagle'],
+    ['tho', 'MW Thợ ĐMX', 'Giao hàng, lắp đặt', 'com.tgdd.entmsdelivery'], ['mwgwork', 'MWGWORK', 'Ứng dụng nội bộ', 'mwg.tgdd.work'], ['sfinance', 'S Finance⁺ Merchant', 'Trả chậm Samsung', 'mwg.tgdd.sfinance'],
+    ['partner', 'DMXPartner', 'Đối tác và cộng tác viên', 'mwg.tgdd.dmxpartner'], ['tvc', 'MWG TVC', 'Phát video, chỉ có Android', 'com.videoplayer', 1]];
+  /* kho công ty cấp link mới cho mỗi lần bấm nên không ghi cố định được; chỉ mở link nằm trên máy chủ của công ty */
+  const layLink = async (bundleID, platform) => {
+    for (let lan = 0; ; lan++) try {
+      const r = await fetch('https://erpapp.tgdd.vn/mwg-app-sso-manager-service/api/public/ssoManager/getLink', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ platform, bundleID }), signal: AbortSignal.timeout(15000) });
+      const l = (await r.json())?.object?.link || '';
+      if (/^(itms-services:\/\/\?action=download-manifest&url=)?https:\/\/appsso\.tgdd\.vn\//.test(l)) return l;
+      throw 0;
+    } catch { if (lan) return '' }
+  };
   const NHOM = [ // biểu tượng (icon/*.webp, làm bằng C:\Tools\BaoCaoSo\lam_icon_app.py), tên, mô tả, Android, iPhone
     ['Chuyển dữ liệu cho khách', [
       ['smartswitch', 'Smart Switch', 'Chuyển sang máy Samsung', CH('com.sec.android.easyMover'), AS(1571429529)],
@@ -25,9 +38,17 @@
     const nut = (u, t, chinh) => u ? `<a class="nut${chinh ? ' chinh' : ''}" href="${u}" target="_blank" rel="noopener">${t}</a>` : '';
     const hinh = i => `<img class="ic-app" src="icon/${i}.webp" alt="" width="52" height="52">`;
     m.innerHTML = `<div class="dau-trang"><h1>Cài ứng dụng</h1></div>
-      <section class="nhom-cc"><h2>App công ty</h2><div class="kho-app"><div><p>Bấm mở kho, tìm đúng tên app rồi bấm Nhận. Một số app hỏi tài khoản nhân viên.</p><div class="hang" style="margin:14px 0 6px"><a class="nut chinh" href="${KHO}" target="_blank" rel="noopener">Mở kho app công ty</a><a class="nut" href="${KHO}/intruction" target="_blank" rel="noopener">Hướng dẫn cài</a></div></div>${la ? '' : `<div class="ma-app"><div class="qr" id="caQr"></div><b>Quét để mở trang này trên điện thoại</b></div>`}</div></section>
+      <section class="nhom-cc"><h2>App công ty</h2><div class="kho-app"><div><p>Bấm Cài ở app cần dùng. Một số app hỏi tài khoản nhân viên.</p><div class="hang" style="margin:14px 0 6px"><a class="nut" href="${KHO}" target="_blank" rel="noopener">Mở kho app công ty</a><a class="nut" href="${KHO}/intruction" target="_blank" rel="noopener">Hướng dẫn cài</a></div>${CTY.map(([h, ten, mo, id, chiA]) => `<div class="lk app">${hinh(h)}<div><b>${esc(ten)}</b><span class="mo" style="white-space:normal">${esc(mo)}</span></div><div class="hang">${la === 'i' && chiA ? '' : `<button class="chinh" data-cai="${id}" aria-label="Cài ${esc(ten)}">Cài</button>`}</div></div>`).join('')}</div>${la ? '' : `<div class="ma-app"><div class="qr" id="caQr"></div><b>Quét để mở trang này trên điện thoại</b></div>`}</div></section>
       ${NHOM.map(([t, ds]) => `<section class="nhom-cc"><h2>${t}</h2>${ds.map(([h, ten, mo, a, i]) => `<div class="lk app">${hinh(h)}<div><b>${esc(ten)}</b><span class="mo" style="white-space:normal">${esc(mo)}</span></div><div class="hang">${nut(a, 'Android', la === 'a')}${nut(i, 'iPhone', la === 'i')}</div></div>`).join('')}</section>`).join('')}
       <p class="mo">Không cài app từ tệp gửi qua Zalo hay trang lạ, nhất là app có đăng nhập tài khoản nhân viên. Thiếu app nào thì hỏi quản lý hoặc IT công ty.</p>`;
+    m.querySelectorAll('[data-cai]').forEach(b => b.onclick = async () => {
+      if (!la) return bao('App này cài trên điện thoại. Quét mã QR ở đầu trang để mở trên điện thoại rồi bấm Cài.');
+      b.disabled = true; b.textContent = 'Đang mở';
+      const l = await layLink(b.dataset.cai, la === 'i' ? 'ios' : 'android');
+      b.disabled = false; b.textContent = 'Cài';
+      if (!l) return bao('Kho công ty chưa trả link. Thử lại hoặc bấm Mở kho app công ty.');
+      bao(la === 'i' ? 'Bấm Cài đặt ở bảng vừa hiện, rồi ra màn hình chính chờ app.' : 'Đang tải app. Tải xong mở tệp để cài.'); location.href = l;
+    });
     if (!la) nap('qr').then(() => $('#caQr') && ($('#caQr').innerHTML = veQr('https://congcu.baocaoso.com/#cai-app')), e => bao(e.message));
   };
 }
