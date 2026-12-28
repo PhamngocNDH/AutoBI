@@ -17,10 +17,9 @@ const CC = (() => {
   };
   const svg = t => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${H[t]}"/></svg>`;
   const MUC = [
-    ['Kho và kiểm kê', [
+    ['Kho hàng', [
       { id: 'xin-hang', ten: 'Check xin hàng', mo: 'Siêu thị nào gần mình còn hàng, số lấy ngay trên CRM', h: 'xin' },
       { id: 'qr', ten: 'Tạo QR hàng loạt', mo: 'Bắn mã bằng camera hoặc dán danh sách, xem từng mã, in ra A4', h: 'qr' },
-      { id: 'kiem-ke', ten: 'Kiểm kê bằng QR', mo: 'Mở tệp Excel kiểm kê, quét lần lượt, đánh dấu đã quét', h: 'kiem' },
       { id: 'tra-ma', ten: 'Tra mã sản phẩm', mo: 'Gõ tên ra mã, hoặc bắn mã ra tên', h: 'tim' }]],
     ['Tư vấn khách', [
       { id: 'tra-cham', ten: 'Tính trả chậm', mo: 'Tiền góp mỗi tháng, mỗi ngày, so các kỳ hạn', h: 'tinh' }]],
