@@ -587,6 +587,8 @@ let inv={label:SAMPLE_INV.label,stores:wrapSt(SAMPLE_INV.stores)}, invIsSample=t
 const ST_NAMES={"1":"Mới","2":"Đã sử dụng","3":"Trưng bày"};
 const stSel=new Set(["3"]); // chốt: chỉ nhận hàng Trưng bày
 let curStore=Object.keys(inv.stores)[0];
+/* congcu.baocaoso.com mở trang này theo từng mục: ?muc=gvgs chỉ có GVGS, ?muc=sticker chỉ có Sticker điện thoại và Sửa tay (#sticker, #suatay). Không có ?muc thì đủ 3 thẻ như cũ. */
+const MUC=new URLSearchParams(location.search).get("muc"), DOT=$("#tabPopup").textContent;
 let checked=new Set();
 const SIZES={A5:2,A6:4,A7:8};
 let sizeMap=store.get("popup.sizes")||{};
@@ -901,7 +903,7 @@ function renderPreview(){
     pages.forEach((cv,i)=>{const f=document.createElement("figure");f.append(cv);const c=document.createElement("figcaption");c.textContent=`Tờ ${i+1} · khổ ${cv.dataset.size}`;f.append(c);box.append(f)});
   },120);
 }
-function renderAll(){renderTable();renderSummary();renderPreview()}
+function renderAll(){renderTable();renderSummary();renderPreview();if(MUC==="gvgs")store.set("popup.chon",{d:DOT,ds:selected().map(i=>({ten:i.n,goc:i.ny,km:i.km}))})}
 
 /* ---------- Tùy chọn ---------- */
 $("#printDate").value=new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
@@ -1190,7 +1192,7 @@ $("#stDlBoth").onclick=async()=>{
 function setMode(m){
   $("#modePopup").hidden=m!=="popup"; $("#modeSticker").hidden=m!=="sticker"; $("#modeManual").hidden=m!=="manual";
   $("#tabPopup").setAttribute("aria-selected",m==="popup"); $("#tabSticker").setAttribute("aria-selected",m==="sticker"); $("#tabManual").setAttribute("aria-selected",m==="manual");
-  store.set("mode",m);
+  if(!MUC) store.set("mode",m);
   if(m==="sticker") stRenderPreview(); else if(m==="manual") renderMPreview(); else renderPreview();
 }
 $("#tabPopup").onclick=()=>setMode("popup"); $("#tabSticker").onclick=()=>setMode("sticker"); $("#tabManual").onclick=()=>setMode("manual");
@@ -1434,7 +1436,7 @@ $("#mPasteUse").onclick=()=>{const lines=$("#mPasteBox").value.split(/\r?\n/).fi
 function mImport(items){ if(!items.length){$("#mMsg").className="status err";$("#mMsg").textContent="Chưa có mã nào được chọn ở tab đó.";return}
   mRows=mRows.filter(r=>r.ten||r.goc||r.km); items.forEach(i=>mRows.push({...sampleRow(mTpl),ten:i.ten,goc:i.goc?fmt(i.goc):"",km:i.km?fmt(i.km):"",giam:"",pct:""})); mSave(); mRenderEditor();
   $("#mMsg").className="status ok"; $("#mMsg").textContent=`Đã thêm ${items.length} dòng.`; }
-$("#mFromPopup").onclick=()=>mImport(selected().map(i=>({ten:i.n,goc:i.ny,km:i.km})));
+$("#mFromPopup").onclick=()=>{const c=MUC==="sticker"&&store.get("popup.chon");mImport(c&&c.d===DOT?c.ds:selected().map(i=>({ten:i.n,goc:i.ny,km:i.km})))};
 $("#mFromSticker").onclick=()=>mImport(stSelected().map(r=>({ten:shortName(r.n),goc:r.g,km:r.km})));
 ["#mTitle","#mFoot","#mCorner"].forEach(s=>$(s).addEventListener("input",()=>{store.set("man.opts",{t:$("#mTitle").value,f:$("#mFoot").value,c:$("#mCorner").value});renderMPreview()}));
 (()=>{const o=store.get("man.opts");if(o){$("#mTitle").value=o.t;$("#mFoot").value=o.f;$("#mCorner").value=o.c}})();
@@ -1493,7 +1495,13 @@ $("#mFile").onchange=e=>{const f=e.target.files[0]; if(f) mLoadFile(f); e.target
 
 mRenderCats(); mSelect(mTpl);
 
-setMode(location.hash==="#sticker"?"sticker":location.hash==="#suatay"?"manual":(store.get("mode")||"popup"));
+if(MUC==="gvgs"||MUC==="sticker"){
+  document.querySelector(".modes").style.display="none";
+  if(self!==top) document.querySelector(".wrap>header").style.display="none";
+  $("#mFromPopup").textContent="Lấy mã đang chọn ở In popup GVGS"; $("#mFromSticker").textContent="Lấy máy đang chọn ở Sticker điện thoại";
+  const theo=()=>setMode(MUC==="gvgs"?"popup":location.hash==="#suatay"?"manual":"sticker");
+  addEventListener("hashchange",()=>{theo();scrollTo(0,0)}); theo();
+}else setMode(location.hash==="#sticker"?"sticker":location.hash==="#suatay"?"manual":(store.get("mode")||"popup"));
 
 
 })();

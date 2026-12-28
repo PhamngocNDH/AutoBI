@@ -30,8 +30,8 @@ const CC = (() => {
       { id: 'video', ten: 'Video GVGS', mo: 'Phát lặp lại toàn màn hình trên tivi siêu thị', h: 'phim' }]],
     ['In ấn', [
       { id: 'fifo', ten: 'Tem FIFO', mo: 'Tem ngày nhập hàng, 3 cỡ, có nền màu theo tháng', h: 'lich' },
-      { id: 'sticker', ten: 'Sticker', mo: 'Trả chậm 0%, bảo hành, phiếu mua hàng, 1 đổi 1', h: 'dan' },
-      { id: 'in-popup', ten: 'In popup GVGS', mo: 'Popup khuyến mãi theo đợt, in sẵn khổ', h: 'tem', khung: 'in-popup' },
+      { id: 'sticker', ten: 'Sticker', mo: 'Sticker điện thoại, trả chậm 0%, bảo hành, sửa tay', h: 'dan' },
+      { id: 'in-popup', ten: 'In popup GVGS', mo: 'Popup khuyến mãi theo đợt, in sẵn khổ', h: 'tem', khung: 'in-popup', sau: '?muc=gvgs' },
       { id: 'in-gia-tra-cham', ten: 'Giá trả chậm', mo: 'Tem giá trả mỗi ngày, 12 tem một tờ A4', h: 'tem', khung: 'in-gia-tra-cham' },
       { id: 'phieu-a6', ten: 'Phiếu A6', mo: 'Trả chậm và bảo hiểm, đưa khách cầm về', h: 'phieu', khung: 'phieu-bao-hiem-a6' },
       { id: 'tem-chuyen-kho', ten: 'Tem chuyển kho', mo: 'Tem dán hàng chuyển giữa các siêu thị', h: 'xe', khung: 'tem-chuyen-kho' },
@@ -123,7 +123,7 @@ const CC = (() => {
     $$('#ben a').forEach(a => a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     $('#ben').classList.remove('mo-ra'); $('#nutMenu').setAttribute('aria-expanded', false);
     m.classList.toggle('rong', !!c?.khung); document.title = (c ? c.ten + ' · ' : '') + 'Công cụ siêu thị'; scrollTo(0, 0);
-    if (c?.khung) m.innerHTML = `<div class="hang" style="margin-bottom:10px"><h2>${c.ten}</h2><a class="nut day" href="../${c.khung}/" target="_blank" rel="noopener">Mở riêng ↗</a></div><iframe id="khung" src="../${c.khung}/" title="${c.ten}"></iframe>`;
+    if (c?.khung) m.innerHTML = `<div class="hang" style="margin-bottom:10px"><h2>${c.ten}</h2><a class="nut day" href="../${c.khung}/${c.sau || ''}" target="_blank" rel="noopener">Mở riêng ↗</a></div><iframe id="khung" src="../${c.khung}/${c.sau || ''}" title="${c.ten}"></iframe>`;
     else (c && TRANG[id] || TRANG[''])(m); // mục đã bỏ khỏi danh sách thì về trang chủ
   };
   const chay = () => {
