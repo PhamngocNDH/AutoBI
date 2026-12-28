@@ -1,13 +1,26 @@
 /* Hướng dẫn trưng bày (PDF nằm trên Google Drive, danh sách ở trung-bay.json) và Video GVGS (phát lặp, toàn màn hình). */
 {
   const { $, $$, esc, bao, oTha, TRANG } = CC;
+  const HINH = { // hình nét 24×24 theo tên ngành trong trung-bay.json; ngành mới chưa có hình thì dùng quyển sách
+    'Điện thoại': 'M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5zM10.5 5h3M11 18.5h2',
+    'Phụ kiện': 'M4 15v-3a8 8 0 0 1 16 0v3M4 14h2.5a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2zM20 14h-2.500a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h.5a2 2 0 0 0 2-2z',
+    'Laptop': 'M5.500 5h13a1 1 0 0 1 1 1v9.500h-15V6a1 1 0 0 1 1-1zM2 15.500h20v1.500a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM10 15.500v.8h4v-.8',
+    'Đồng hồ': 'M12 6.500a5.500 5.500 0 1 1 0 11 5.500 5.500 0 0 1 0-11zM8.500 7.500L9 2.500h6l.5 5M8.500 16.500l.5 5h6l.5-5M12 9.500V12l1.800 1.200',
+    'Tivi': 'M3.500 4.500h17a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM7.500 17.500L6.500 20.500M16.500 17.500l1 3',
+    'Tủ lạnh, tủ đông': 'M7 2.500h10a1.500 1.500 0 0 1 1.500 1.500v15.500h-13V4A1.500 1.500 0 0 1 7 2.500zM5.500 9.500h13M8.500 5v2M8.500 12v3.500M7.500 19.500v2M16.500 19.500v2',
+    'Máy giặt': 'M5.500 2.500h13a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1zM4.500 6.800h15M7 4.700h3M16.500 4.700h.1M12 9a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM8.500 14.500c1.200-1 2.300-1 3.500 0s2.300 1 3.500 0',
+    'Gia dụng': 'M4.500 10h15v7a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3zM5.500 10a6.500 5 0 0 1 13 0M12 5V3M10.500 3h3M4.500 13H2.500M19.500 13h2M10 15.500h4',
+    'Xe đạp': 'M5.500 12.500a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM18.500 12.500a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM5.500 16.500L9 9.500h7L11.500 16.500zM8 7h2.500M9 7v2.500L11.500 16.500M18.500 16.500L15.500 6h2.500',
+    'Topzone': 'M4 10v10.500h16V10M3 9.500L5 3.500h14l2 6zM3 9.500a3 2.500 0 0 0 6 0 3 2.500 0 0 0 6 0 3 2.500 0 0 0 6 0M9.500 20.500V15h5v5.500'
+  };
+  const hinhNganh = t => `<span class="ic-nganh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HINH[t] || 'M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14'}"/></svg></span>`;
   TRANG['trung-bay'] = async m => {
     m.innerHTML = '<div class="dau-trang"><h1>Hướng dẫn trưng bày</h1><p>Tài liệu trưng bày hình ảnh theo ngành hàng. Công ty có bản mới hơn thì theo bản mới.</p></div><div id="tbDs" class="luoi"></div><div id="tbXem" hidden style="margin-top:22px;scroll-margin-top:76px"><div class="hang" style="margin-bottom:10px"><h2 id="tbTen"></h2><a id="tbMo" class="nut day" target="_blank" rel="noopener">Mở riêng ↗</a></div><iframe id="khung" allow="fullscreen" allowfullscreen></iframe></div>';
     let ds;
     try { const r = await fetch('trung-bay.json?v=1'); if (!r.ok) throw 0; ds = await r.json() }
     catch { if ($('#tbDs')) $('#tbDs').innerHTML = '<div class="trong">Không tải được danh sách. Kiểm tra mạng rồi tải lại trang.</div>'; return }
     if (!$('#tbDs')) return;
-    $('#tbDs').innerHTML = ds.map((x, i) => `<button data-i="${i}" aria-pressed="false" style="display:grid;justify-items:start;gap:2px;padding:14px 16px;text-align:left"><b style="font-size:17px">${esc(x.ten)}</b><span class="mo" style="font-weight:400">${x.trang} trang, bản ${x.ban}</span></button>`).join('');
+    $('#tbDs').innerHTML = ds.map((x, i) => `<button data-i="${i}" aria-pressed="false" class="nganh">${hinhNganh(x.ten)}<span><b>${esc(x.ten)}</b><span class="mo">${x.trang} trang, bản ${x.ban}</span></span></button>`).join('');
     $('#tbDs').onclick = e => {
       const b = e.target.closest('[data-i]'); if (!b) return;
       const x = ds[b.dataset.i], u = `https://drive.google.com/file/d/${x.id}/`;
