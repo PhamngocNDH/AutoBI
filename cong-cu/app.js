@@ -136,6 +136,15 @@ const CC = (() => {
     addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('#oTim').focus() } });
     addEventListener('click', e => $$('.loc details[open]').forEach(d => d.contains(e.target) || (d.open = false)));
     addEventListener('hashchange', di); di();
+    /* thẻ mở sẵn lâu ngày: có bản mới thì hiện nút, không tự tải lại vì có thể đang kiểm kê dở */
+    const banCua = t => [...t.matchAll(/(?:src|href)="([\w-]+\.(?:js|css)\?v=\d+)"/g)].map(x => x[1]).join(), nay = $$('link[href*="?v="],body>script[src]').map(e => e.getAttribute('href') || e.getAttribute('src')).join();
+    let luc = Date.now();
+    const xemMoi = async () => {
+      if (document.hidden || $('#banMoi') || Date.now() - luc < 30000) return; luc = Date.now();
+      try { const r = await fetch('./?kt=' + luc, { cache: 'no-store' }), b = r.ok && banCua(await r.text()); if (!b || b === nay || $('#banMoi')) return } catch { return }
+      const n = document.createElement('button'); n.id = 'banMoi'; n.className = 'chinh'; n.textContent = 'Có bản mới, bấm để tải lại'; n.onclick = () => location.reload(); document.body.append(n);
+    };
+    addEventListener('hashchange', xemMoi); addEventListener('focus', xemMoi); document.addEventListener('visibilitychange', xemMoi); setInterval(xemMoi, 300000);
   };
   return { $, $$, esc, so, boDau, nho, bao, nap, taiVe, homNay, veQr, xemQr, inQr, inTrang, oTha, TRANG, chay };
 })();
