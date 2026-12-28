@@ -587,7 +587,7 @@ let inv={label:SAMPLE_INV.label,stores:wrapSt(SAMPLE_INV.stores)}, invIsSample=t
 const ST_NAMES={"1":"Mới","2":"Đã sử dụng","3":"Trưng bày"};
 const stSel=new Set(["3"]); // chốt: chỉ nhận hàng Trưng bày
 let curStore=Object.keys(inv.stores)[0];
-/* congcu.baocaoso.com mở trang này theo từng mục: ?muc=gvgs chỉ có GVGS, ?muc=sticker chỉ có Sticker điện thoại và Sửa tay (#sticker, #suatay). Không có ?muc thì đủ 3 thẻ như cũ. */
+/* congcu.baocaoso.com mở trang này theo từng mục: ?muc=gvgs chỉ có GVGS, ?muc=sticker chỉ có Sửa tay (bên đó gọi là Sticker Tổng Hợp). Không có ?muc thì đủ 3 thẻ như cũ. */
 const MUC=new URLSearchParams(location.search).get("muc"), DOT=$("#tabPopup").textContent;
 let checked=new Set();
 const SIZES={A5:2,A6:4,A7:8};
@@ -1498,9 +1498,8 @@ mRenderCats(); mSelect(mTpl);
 if(MUC==="gvgs"||MUC==="sticker"){
   document.querySelector(".modes").style.display="none";
   if(self!==top) document.querySelector(".wrap>header").style.display="none";
-  $("#mFromPopup").textContent="Lấy mã đang chọn ở In popup GVGS"; $("#mFromSticker").textContent="Lấy máy đang chọn ở Sticker điện thoại";
-  const theo=()=>setMode(MUC==="gvgs"?"popup":location.hash==="#suatay"?"manual":"sticker");
-  addEventListener("hashchange",()=>{theo();scrollTo(0,0)}); theo();
+  $("#mFromPopup").textContent="Lấy mã đang chọn ở In popup GVGS"; $("#mFromSticker").style.display="none";
+  setMode(MUC==="gvgs"?"popup":"manual");
 }else setMode(location.hash==="#sticker"?"sticker":location.hash==="#suatay"?"manual":(store.get("mode")||"popup"));
 
 

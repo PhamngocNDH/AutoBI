@@ -30,7 +30,7 @@ const CC = (() => {
       { id: 'video', ten: 'Video GVGS', mo: 'Phát lặp lại toàn màn hình trên tivi siêu thị', h: 'phim' }]],
     ['In ấn', [
       { id: 'fifo', ten: 'Tem FIFO', mo: 'Tem ngày nhập hàng, 3 cỡ, có nền màu theo tháng', h: 'lich' },
-      { id: 'sticker', ten: 'Sticker', mo: 'Sticker điện thoại, trả chậm 0%, bảo hành, sửa tay', h: 'dan' },
+      { id: 'sticker', ten: 'Sticker', mo: 'Sticker giá, trả chậm 0%, bảo hành, 1 đổi 1', h: 'dan' },
       { id: 'in-popup', ten: 'In popup GVGS', mo: 'Popup khuyến mãi theo đợt, in sẵn khổ', h: 'tem', khung: 'in-popup', sau: '?muc=gvgs' },
       { id: 'in-gia-tra-cham', ten: 'Giá trả chậm', mo: 'Tem giá trả mỗi ngày, 12 tem một tờ A4', h: 'tem', khung: 'in-gia-tra-cham' },
       { id: 'phieu-a6', ten: 'Phiếu A6', mo: 'Trả chậm và bảo hiểm, đưa khách cầm về', h: 'phieu', khung: 'phieu-bao-hiem-a6' },

@@ -94,16 +94,16 @@
     const s = tr ? `<circle cx="50" cy="50" r="50" fill="${dai}"/><circle cx="50" cy="50" r="46.5" fill="${nen}"/>` : `<rect width="100" height="${H}" rx="7" fill="${dai}"/><rect x="3" y="3" width="94" height="${H - 6}" rx="5" fill="${nen}"/>`;
     return `<svg viewBox="0 0 100 ${H}" font-family="${CHU}" role="img" aria-label="${esc([a, b, c].join(' '))}">${s}${tO ? tO.d.map((l, i) => chuVe(l, 50, y[0] + (tO.d.length > 1 ? 4 : 0) - (tO.d.length - 1 - i) * tO.c * 1.1, tO.c, chu, { dam: 700 })).join('') : ''}${lon.d.map(l => chuVe(l, 50, D + lon.c * .36, lon.c, gia)).join('')}${c ? chuVe(c, 50, y[2], vua(c, w[2], H === 60 ? 9 : 11, 700), chu, { dam: 700 }) : ''}</svg>`;
   };
-  /* Sticker điện thoại và Sửa tay nằm trong trang in-popup, dùng chung một khung để máy đã chọn không mất khi đổi thẻ */
-  const THE = [['mau', 'Mẫu có sẵn'], ['sticker', 'Sticker điện thoại'], ['suatay', 'Sửa tay']];
+  /* Sticker Tổng Hợp là phần Sửa tay của trang in-popup, mở trong khung */
+  const THE = [['mau', 'Mẫu có sẵn'], ['suatay', 'Sticker Tổng Hợp']];
   TRANG.sticker = m => {
     m.innerHTML = `<div class="dau-trang"><h1>Sticker</h1></div><div class="tab" role="tablist" aria-label="Loại sticker">${THE.map(([k, t]) => `<button role="tab" data-the="${k}">${t}</button>`).join('')}</div><div id="sMauCo" style="margin-top:18px"></div><div id="sNgoai" style="margin-top:14px" hidden></div>`;
     let daVe = false;
     const mo = the => {
       nho.ghi('stickerThe', the); $$('[data-the]').forEach(b => b.setAttribute('aria-selected', b.dataset.the === the));
-      const mau = the === 'mau', d = '../in-popup/?muc=sticker#' + the; $('#sMauCo').hidden = !mau; $('#sNgoai').hidden = mau;
+      const mau = the === 'mau'; $('#sMauCo').hidden = !mau; $('#sNgoai').hidden = mau;
       if (mau) { if (!daVe) { daVe = true; mauCo($('#sMauCo')) } return }
-      const f = $('#khung'); if (f) f.contentWindow.location.replace(new URL(d, location.href)); else $('#sNgoai').innerHTML = `<iframe id="khung" src="${d}" title="Sticker điện thoại và Sửa tay"></iframe>`;
+      if (!$('#khung')) $('#sNgoai').innerHTML = '<iframe id="khung" src="../in-popup/?muc=sticker" title="Sticker Tổng Hợp"></iframe>';
     };
     $$('[data-the]').forEach(b => b.onclick = () => mo(b.dataset.the));
     const cu = nho.lay('stickerThe', 'mau'); mo(THE.some(x => x[0] === cu) ? cu : 'mau');
