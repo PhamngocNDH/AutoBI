@@ -36,10 +36,12 @@
   TRANG['cai-app'] = m => {
     const la = /iPhone|iPad/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) ? 'i' : /Android/.test(navigator.userAgent) ? 'a' : '';
     const nut = (u, t, chinh) => u ? `<a class="nut${chinh ? ' chinh' : ''}" href="${u}" target="_blank" rel="noopener">${t}</a>` : '';
+    /* điện thoại: một nút đúng máy đang dùng; app không có cho máy này thì để nút của máy kia, viền nhạt */
+    const haiNut = (a, i) => !la ? nut(a, 'Android') + nut(i, 'iPhone') : (la === 'i' ? i : a) ? nut(la === 'i' ? i : a, 'Cài', 1) : la === 'i' ? nut(a, 'Android') : nut(i, 'iPhone');
     const hinh = i => `<img class="ic-app" src="icon/${i}.webp" alt="" width="52" height="52">`;
     m.innerHTML = `<div class="dau-trang"><h1>Cài ứng dụng</h1></div>
       <section class="nhom-cc"><h2>App công ty</h2><div class="kho-app"><div><p>Bấm Cài ở app cần dùng. Một số app hỏi tài khoản nhân viên.</p><div class="hang" style="margin:14px 0 6px"><a class="nut" href="${KHO}" target="_blank" rel="noopener">Mở kho app công ty</a><a class="nut" href="${KHO}/intruction" target="_blank" rel="noopener">Hướng dẫn cài</a></div>${CTY.map(([h, ten, mo, id, chiA]) => `<div class="lk app">${hinh(h)}<div><b>${esc(ten)}</b><span class="mo" style="white-space:normal">${esc(mo)}</span></div><div class="hang">${la === 'i' && chiA ? '' : `<button class="chinh" data-cai="${id}" aria-label="Cài ${esc(ten)}">Cài</button>`}</div></div>`).join('')}</div>${la ? '' : `<div class="ma-app"><div class="qr" id="caQr"></div><b>Quét để mở trang này trên điện thoại</b></div>`}</div></section>
-      ${NHOM.map(([t, ds]) => `<section class="nhom-cc"><h2>${t}</h2>${ds.map(([h, ten, mo, a, i]) => `<div class="lk app">${hinh(h)}<div><b>${esc(ten)}</b><span class="mo" style="white-space:normal">${esc(mo)}</span></div><div class="hang">${nut(a, 'Android', la === 'a')}${nut(i, 'iPhone', la === 'i')}</div></div>`).join('')}</section>`).join('')}
+      ${NHOM.map(([t, ds]) => `<section class="nhom-cc"><h2>${t}</h2>${ds.map(([h, ten, mo, a, i]) => `<div class="lk app">${hinh(h)}<div><b>${esc(ten)}</b><span class="mo" style="white-space:normal">${esc(mo)}</span></div><div class="hang">${haiNut(a, i)}</div></div>`).join('')}</section>`).join('')}
       <p class="mo">Không cài app từ tệp gửi qua Zalo hay trang lạ, nhất là app có đăng nhập tài khoản nhân viên. Thiếu app nào thì hỏi quản lý hoặc IT công ty.</p>`;
     m.querySelectorAll('[data-cai]').forEach(b => b.onclick = async () => {
       if (!la) return bao('App này cài trên điện thoại. Quét mã QR ở đầu trang để mở trên điện thoại rồi bấm Cài.');
