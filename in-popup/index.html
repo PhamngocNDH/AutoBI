@@ -301,8 +301,8 @@ table.edit td{padding:4px 6px}
     </div>
   </section>
 
-  <!-- BƯỚC 2 -->
-  <section class="step" aria-labelledby="s2">
+  <!-- Tồn kho trưng bày: 28/12 anh Ngọc bảo không hiện, có file mới thì nạp bằng E:/GVGS/cap_nhat_ton.py (giữ khối này vì công cụ sửa ngày trong đó) -->
+  <section class="step" aria-labelledby="s2" style="display:none">
     <div class="step-h">
       <div class="num">2</div><h2 id="s2">Tồn kho trưng bày</h2>
       <span class="meta">File AutoBI_TonKho_*.xlsx (AutoBI Kho &amp; Xuất Bán, trạng thái 3 - Trưng bày)</span>
@@ -313,15 +313,15 @@ table.edit td{padding:4px 6px}
         <input type="file" id="invFile" accept=".xlsx,.xls,.csv" multiple>
       </label>
     </div>
-    <div class="row"><span class="status" style="font-weight:600">Siêu thị:</span><div class="chips" id="storeChips"></div></div>
   </section>
 
   <!-- BƯỚC 3 -->
   <section class="step" aria-labelledby="s3">
     <div class="step-h">
-      <div class="num">3</div><h2 id="s3">Chọn mã và tải file in</h2><span class="grow"></span>
+      <div class="num">2</div><h2 id="s3">Chọn mã và tải file in</h2><span class="grow"></span>
       <button id="selOn">Chỉ mã trưng bày</button><button id="selAll">Chọn hết</button><button id="selNone">Bỏ chọn</button>
     </div>
+    <div class="row"><span class="status" style="font-weight:600">Siêu thị:</span><div class="chips" id="storeChips"></div></div>
     <div class="summary" id="summary"></div>
     <div class="opts">
       <label class="opt">Tiêu đề popup
@@ -344,12 +344,12 @@ Bảo hành chính hãng</textarea>
     </label>
     <p class="note">Khổ popup chọn theo từng nhóm hàng ở dòng tiêu đề nhóm: <b>A5</b> 2 cái/tờ · <b>A6</b> 4 cái/tờ · <b>A7</b> 8 cái/tờ. Các khổ khác nhau in ra tờ riêng.</p>
     <div class="tbl-wrap"><table>
-      <thead><tr><th style="width:36px"></th><th>Mã SP</th><th>Tên sản phẩm</th><th style="text-align:right">Niêm yết</th><th style="text-align:right">Giờ vàng</th><th>Trưng bày</th></tr></thead>
+      <thead><tr><th style="width:36px"></th><th>Mã SP</th><th>Tên sản phẩm</th><th style="text-align:right">Niêm yết</th><th style="text-align:right">Giờ vàng</th><th id="cotTb">Trưng bày</th></tr></thead>
       <tbody id="tbody"></tbody>
     </table></div>
     <div class="sticky">
       <span class="status" id="dlMsg"></span>
-      <span class="row"><button class="big" id="dlBoth">Tải tất cả siêu thị</button><button class="primary big" id="dlBtn">Tải PDF để in</button></span>
+      <span class="row"><button class="primary big" id="dlBtn">Tải PDF để in</button></span>
     </div>
   </section>
 
@@ -562,7 +562,7 @@ async function savePdf(pages,fn){
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 let shareQ=[];
 function iosOpen(blob){location.href=URL.createObjectURL(blob)}
-document.addEventListener("click",e=>{if(e.target.closest?.("#dlBtn,#dlBoth,#stDlBtn,#stDlBoth")){shareQ=[];const b=document.getElementById("shareBar");if(b)b.hidden=true}},true);
+document.addEventListener("click",e=>{if(e.target.closest?.("#dlBtn,#stDlBtn,#stDlBoth")){shareQ=[];const b=document.getElementById("shareBar");if(b)b.hidden=true}},true);
 function showShare(){
   let bar=document.getElementById("shareBar");
   if(!bar){bar=document.createElement("div");bar.id="shareBar";
@@ -589,7 +589,8 @@ const wrapSt=o=>{const out={};for(const[st,v]of Object.entries(o||{})){const ks=
 let inv={label:SAMPLE_INV.label,stores:wrapSt(SAMPLE_INV.stores)}, invIsSample=true;
 const ST_NAMES={"1":"Mới","2":"Đã sử dụng","3":"Trưng bày"};
 const stSel=new Set(["3"]); // chốt: chỉ nhận hàng Trưng bày
-let curStore=Object.keys(inv.stores)[0];
+/* KHAC: bản chung cho siêu thị không có tồn nạp sẵn, chọn sẵn đủ sản phẩm của đợt. Nhớ siêu thị đã chọn lần trước. */
+const KHAC="ST khác"; let curStore=store.get("popup.st"); if(curStore!==KHAC&&!inv.stores[curStore]) curStore=Object.keys(inv.stores)[0];
 /* congcu.baocaoso.com mở trang này theo từng mục: ?muc=gvgs chỉ có GVGS, ?muc=sticker chỉ có Sửa tay (bên đó gọi là Sticker Tổng Hợp). Không có ?muc thì đủ 3 thẻ như cũ. */
 const MUC=new URLSearchParams(location.search).get("muc"), DOT=$("#tabPopup").textContent;
 let checked=new Set();
@@ -742,11 +743,11 @@ const drop=$("#drop");
 drop.addEventListener("drop",e=>{const fs=[...e.dataTransfer.files];if(fs.length)loadInvFiles(fs)});
 function renderStores(){
   const box=$("#storeChips"); box.innerHTML="";
-  for(const n of Object.keys(inv.stores)){
+  $("#selOn").hidden=curStore===KHAC; $("#cotTb").textContent=curStore===KHAC?"":"Trưng bày";
+  for(const n of [...Object.keys(inv.stores),KHAC]){
     const b=document.createElement("button"); b.className="chip"; b.textContent=n; b.setAttribute("aria-pressed",n===curStore);
-    b.onclick=()=>{curStore=n;renderStores();autoCheck();renderAll()}; box.append(b);
+    b.onclick=()=>{curStore=n;store.set("popup.st",n);renderStores();autoCheck();renderAll()}; box.append(b);
   }
-  if(invIsSample){const t=document.createElement("span");t.className="sample-tag";t.textContent=inv.label;box.append(t)}
 }
 
 /* ---------- Bước 3: chọn ---------- */
@@ -755,7 +756,7 @@ const MO_HINH={"1114171000193":["1114280000045"],"1114171000128":["1114280000019
 function onDisplay(c){const st=inv.stores[curStore];if(!st)return null;const ks=[c,...(MO_HINH[c]||[])].map(normCode);let q=0,a=0,parts=[];
   for(const t of stSel)for(const k of ks){const x=st[t]?.[k];if(x){q+=x[0];a=Math.max(a,x[1]);parts.push(ST_NAMES[t]||t)}}
   return q?[q,a,parts.join(" · ")]:null}
-function autoCheck(){checked=new Set(ctkm.items.filter(i=>onDisplay(i.c)).map(i=>i.c))}
+function autoCheck(){checked=new Set(ctkm.items.filter(i=>curStore===KHAC||onDisplay(i.c)).map(i=>i.c))}
 $("#selOn").onclick=()=>{autoCheck();renderAll()};
 $("#selAll").onclick=()=>{checked=new Set(ctkm.items.map(i=>i.c));renderAll()};
 $("#selNone").onclick=()=>{checked.clear();renderAll()};
@@ -774,8 +775,8 @@ function renderTable(){
     cb.onchange=()=>{its.forEach(i=>cb.checked?checked.add(i.c):checked.delete(i.c));renderAll()};
     tb.append(tr);
     for(const i of its){
-      const d=onDisplay(i.c); const r=document.createElement("tr"); if(!d) r.className="off";
-      const tags=d?`<span class="tag on">Trưng bày</span>${d[1]>=180?` <span class="tag age" title="Tuổi tồn lâu nhất">Tồn ${d[1]} ngày</span>`:""}`:`<span class="tag no">Không trưng bày</span>`;
+      const d=onDisplay(i.c); const r=document.createElement("tr"); if(!d&&curStore!==KHAC) r.className="off";
+      const tags=curStore===KHAC?"":d?`<span class="tag on">Trưng bày</span>${d[1]>=180?` <span class="tag age" title="Tuổi tồn lâu nhất">Tồn ${d[1]} ngày</span>`:""}`:`<span class="tag no">Không trưng bày</span>`;
       r.innerHTML=`<td><input type="checkbox" id="c-${i.c}" aria-label="Chọn ${i.n}"></td><td class="code">${i.c}</td><td></td><td class="n old">${fmt(i.ny)}</td><td class="n km">${fmt(i.km)}</td><td>${tags}</td>`;
       r.children[2].textContent=i.n;
       const c=r.querySelector("input"); c.checked=checked.has(i.c);
@@ -787,9 +788,9 @@ function renderTable(){
 function renderSummary(){
   const on=ctkm.items.filter(i=>onDisplay(i.c)).length;
   const sel=selected().length, sheets=sheetCount();
-  $("#summary").innerHTML=`<span><b>${on}</b>/${ctkm.items.length} mã có trưng bày tại ${curStore}</span><span><b>${sel}</b>popup đã chọn</span><span><b>${sheets}</b>tờ A4</span>`;
+  $("#summary").innerHTML=`<span>${curStore===KHAC?`<b>${ctkm.items.length}</b> mã trong đợt, bỏ tích mã không trưng bày`:`<b>${on}</b>/${ctkm.items.length} mã có trưng bày tại ${curStore}`}</span><span><b>${sel}</b>popup đã chọn</span><span><b>${sheets}</b>tờ A4</span>`;
   $("#dlBtn").textContent=ctkmBlocked()?"Bảng CTKM đã hết hạn":sel?`Tải PDF ${curStore} (${sel} popup · ${sheets} tờ)`:"Chọn ít nhất 1 mã";
-  $("#dlBtn").disabled=!sel||ctkmBlocked(); $("#dlBoth").disabled=ctkmBlocked(); $("#dlBoth").hidden=Object.keys(inv.stores).length<2;
+  $("#dlBtn").disabled=!sel||ctkmBlocked();
 }
 const selected=()=>ctkm.items.filter(i=>checked.has(i.c));
 function bySize(){const m={A5:[],A6:[],A7:[]};selected().forEach(i=>m[sizeOf(i.g)].push(i));return m}
@@ -932,21 +933,6 @@ $("#dlBtn").onclick=async()=>{
   }catch(e){ msg.className="status err"; msg.textContent=e?.code==="declined"||e?.code==="cancelled"?"Đã hủy lưu file.":"Chưa tải được file. Thử bấm lại."; }
   finally{ btn.disabled=false; renderSummary(); }
 };
-$("#dlBoth").onclick=async()=>{
-  const btn=$("#dlBoth"), msg=$("#dlMsg"); btn.disabled=true; msg.className="status";
-  const keepStore=curStore, keepChecked=new Set(checked), done=[];
-  try{ await fontsReady;
-    for(const st of Object.keys(inv.stores)){
-      curStore=st; autoCheck(); if(!selected().length) continue;
-      msg.textContent=`Đang tạo PDF ${st}…`;
-      const fn=`Popup_${slug(ctkm.name||"CTKM")}_${slug(st)}_${$("#printDate").value}.pdf`;
-      await savePdf(buildPages(),fn); done.push(`${st} (${selected().length} popup)`);
-    }
-    msg.className="status ok"; msg.textContent=done.length?`Đã tạo ${done.length} file: ${done.join(" · ")}. Mỗi file chỉ gồm mã đang trưng bày của siêu thị đó.`:"Không có mã trưng bày nào.";
-  }catch(e){ msg.className="status err"; msg.textContent=e?.code==="declined"||e?.code==="cancelled"?"Đã hủy lưu file.":"Chưa tải được file. Thử bấm lại."; }
-  finally{ curStore=keepStore; checked=keepChecked; btn.disabled=false; renderStores(); renderAll(); }
-};
-
 const fontsReady=Promise.race([Promise.all([document.fonts.load('700 40px Oswald'),document.fonts.load('600 40px Oswald'),document.fonts.load('600 20px "Be Vietnam Pro"'),document.fonts.load('italic 600 20px "Be Vietnam Pro"')]),new Promise(r=>setTimeout(r,4000))]).catch(()=>{});
 renderCtkmHead(); renderStores(); autoCheck(); renderAll();
 /* ================= STICKER ĐIỆN THOẠI ================= */
