@@ -2,7 +2,6 @@
 {
   const { $, esc, bao, nap, veQr, TRANG } = CC;
   const KHO = 'https://appsso.tgdd.vn', CH = i => 'https://play.google.com/store/apps/details?id=' + i, AS = i => 'https://apps.apple.com/vn/app/id' + i;
-  const CTY = [['dmx', 'DMX', 'Việc hằng ngày, mã đăng nhập'], ['mwg', 'MWG', 'Ứng dụng nội bộ'], ['pos', 'MWG POS', 'Bán hàng tại siêu thị'], ['tho', 'MW Thợ ĐMX', 'Giao hàng, lắp đặt'], ['mwgwork', 'MWGWORK', 'Ứng dụng nội bộ'], ['sfinance', 'S Finance⁺ Merchant', 'Trả chậm Samsung'], ['partner', 'DMXPartner', 'Đối tác và cộng tác viên'], ['tvc', 'MWG TVC', 'Phát video, chỉ có Android']];
   const NHOM = [ // biểu tượng (icon/*.webp, làm bằng C:\Tools\BaoCaoSo\lam_icon_app.py), tên, mô tả, Android, iPhone
     ['Chuyển dữ liệu cho khách', [
       ['smartswitch', 'Smart Switch', 'Chuyển sang máy Samsung', CH('com.sec.android.easyMover'), AS(1571429529)],
@@ -25,8 +24,8 @@
     const la = /iPhone|iPad/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) ? 'i' : /Android/.test(navigator.userAgent) ? 'a' : '';
     const nut = (u, t, chinh) => u ? `<a class="nut${chinh ? ' chinh' : ''}" href="${u}" target="_blank" rel="noopener">${t}</a>` : '';
     const hinh = i => `<img class="ic-app" src="icon/${i}.webp" alt="" width="52" height="52">`;
-    m.innerHTML = `<div class="dau-trang"><h1>Cài ứng dụng</h1><p>Mở trang này trên điện thoại cần cài. App lấy thẳng từ kho của công ty, CH Play hoặc App Store nên luôn là bản mới nhất.</p></div>
-      <section class="nhom-cc"><h2>App công ty</h2><div class="kho-app"><div><p>Kho app của công ty có đủ các app dưới đây cho cả Android và iPhone. Bấm mở kho, tìm đúng tên rồi bấm Nhận. Một số app hỏi tài khoản nhân viên.</p><div class="hang" style="margin:14px 0 6px"><a class="nut chinh" href="${KHO}" target="_blank" rel="noopener">Mở kho app công ty</a><a class="nut" href="${KHO}/intruction" target="_blank" rel="noopener">Hướng dẫn cài</a></div>${CTY.map(([i, t, d]) => `<div class="lk app">${hinh(i)}<div><b>${esc(t)}</b><span class="mo">${esc(d)}</span></div></div>`).join('')}</div>${la ? '' : `<div class="ma-app"><div class="qr" id="caQr"></div><b>Quét để mở trang này trên điện thoại</b></div>`}</div></section>
+    m.innerHTML = `<div class="dau-trang"><h1>Cài ứng dụng</h1></div>
+      <section class="nhom-cc"><h2>App công ty</h2><div class="kho-app"><div><p>Bấm mở kho, tìm đúng tên app rồi bấm Nhận. Một số app hỏi tài khoản nhân viên.</p><div class="hang" style="margin:14px 0 6px"><a class="nut chinh" href="${KHO}" target="_blank" rel="noopener">Mở kho app công ty</a><a class="nut" href="${KHO}/intruction" target="_blank" rel="noopener">Hướng dẫn cài</a></div></div>${la ? '' : `<div class="ma-app"><div class="qr" id="caQr"></div><b>Quét để mở trang này trên điện thoại</b></div>`}</div></section>
       ${NHOM.map(([t, ds]) => `<section class="nhom-cc"><h2>${t}</h2>${ds.map(([h, ten, mo, a, i]) => `<div class="lk app">${hinh(h)}<div><b>${esc(ten)}</b><span class="mo" style="white-space:normal">${esc(mo)}</span></div><div class="hang">${nut(a, 'Android', la === 'a')}${nut(i, 'iPhone', la === 'i')}</div></div>`).join('')}</section>`).join('')}
       <p class="mo">Không cài app từ tệp gửi qua Zalo hay trang lạ, nhất là app có đăng nhập tài khoản nhân viên. Thiếu app nào thì hỏi quản lý hoặc IT công ty.</p>`;
     if (!la) nap('qr').then(() => $('#caQr') && ($('#caQr').innerHTML = veQr('https://congcu.baocaoso.com/#cai-app')), e => bao(e.message));
