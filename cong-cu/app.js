@@ -12,7 +12,7 @@ const CC = (() => {
   const homNay = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return p(d.getDate()) + p(d.getMonth() + 1) + d.getFullYear() };
 
   const H = { // hình nét đơn giản
-    tinh: 'M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01', tim: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13M15.5 15.5 21 21', lich: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4', nha: 'M4 11 12 4l8 7v9H4zM10 20v-6h4v6', qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2', kiem: 'M6 4h12v17H6zM9 3h6v3H9zM9 13l2 2 4-5', kho: 'M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9',
+    tai: 'M7 2h10v20H7zM12 6v8M9 11l3 3 3-3M11 19h2', tinh: 'M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01', tim: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13M15.5 15.5 21 21', lich: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4', nha: 'M4 11 12 4l8 7v9H4zM10 20v-6h4v6', qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2', kiem: 'M6 4h12v17H6zM9 3h6v3H9zM9 13l2 2 4-5', kho: 'M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9',
     pdf: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', tem: 'M3 12 10 4h11v16H10zM10 12h.01', the: 'M3 5h18v14H3zM7 10h10M7 14h6', dan: 'M12 3a9 9 0 1 0 9 9c-5 0-9-4-9-9zM12 3l9 9', link: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1', phieu: 'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5', xe: 'M2 6h12v10H2zM14 10h4l3 3v3h-7M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4', bieu: 'M4 20V10M10 20V4M16 20v-7M21 20H3', nguoi: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-5 4-7 8-7s8 2 8 7', sach: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14', phim: 'M3 6h12v12H3zM15 10l6-3v10l-6-3',
   };
   const svg = t => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${H[t]}"/></svg>`;
@@ -23,6 +23,8 @@ const CC = (() => {
       { id: 'tra-ma', ten: 'Tra mã sản phẩm', mo: 'Gõ tên ra mã, hoặc bắn mã ra tên', h: 'tim' }]],
     ['Tư vấn khách', [
       { id: 'tra-cham', ten: 'Tính trả chậm', mo: 'Tiền góp mỗi tháng, mỗi ngày, so các kỳ hạn', h: 'tinh' }]],
+    ['Cài máy', [
+      { id: 'cai-app', ten: 'Cài ứng dụng', mo: 'App công ty, app chuyển dữ liệu, app cho khách', h: 'tai' }]],
     ['Trưng bày và truyền thông', [
       { id: 'trung-bay', ten: 'Hướng dẫn trưng bày', mo: '10 ngành hàng: điện thoại, tivi, tủ lạnh, gia dụng…', h: 'sach' },
       { id: 'video', ten: 'Video GVGS', mo: 'Phát lặp lại toàn màn hình trên tivi siêu thị', h: 'phim' }]],
