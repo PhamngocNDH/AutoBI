@@ -20,7 +20,6 @@ const CC = (() => {
     ['Kho và kiểm kê', [
       { id: 'qr', ten: 'Tạo QR hàng loạt', mo: 'Bắn mã bằng camera hoặc dán danh sách, xem từng mã, in ra A4', h: 'qr' },
       { id: 'kiem-ke', ten: 'Kiểm kê bằng QR', mo: 'Mở tệp Excel kiểm kê, quét lần lượt, đánh dấu đã quét', h: 'kiem' },
-      { id: 'ton-kho', ten: 'Xem tồn kho', mo: 'Mở tệp tồn kho, xem theo hãng, ngành, nhóm; lưu ảnh', h: 'kho' },
       { id: 'tra-ma', ten: 'Tra mã sản phẩm', mo: 'Gõ tên ra mã, hoặc bắn mã ra tên', h: 'tim' }]],
     ['Tư vấn khách', [
       { id: 'tra-cham', ten: 'Tính trả chậm', mo: 'Tiền góp mỗi tháng, mỗi ngày, so các kỳ hạn', h: 'tinh' }]],
@@ -29,12 +28,10 @@ const CC = (() => {
       { id: 'video', ten: 'Video GVGS', mo: 'Phát lặp lại toàn màn hình trên tivi siêu thị', h: 'phim' }]],
     ['In ấn', [
       { id: 'fifo', ten: 'Tem FIFO', mo: 'Tem ngày nhập hàng, 3 cỡ, có nền màu theo tháng', h: 'lich' },
-      { id: 'popup', ten: 'Popup giá', mo: 'Khổ A4 tới A7, gạch giá, phần trăm, một giá; nạp từ Excel', h: 'the' },
       { id: 'sticker', ten: 'Sticker', mo: 'Trả chậm 0%, bảo hành, phiếu mua hàng, 1 đổi 1', h: 'dan' },
       { id: 'in-popup', ten: 'In popup GVGS', mo: 'Popup khuyến mãi theo đợt, in sẵn khổ', h: 'tem', khung: 'in-popup' },
       { id: 'in-gia-tra-cham', ten: 'Giá trả chậm', mo: 'Tem giá trả mỗi ngày, 12 tem một tờ A4', h: 'tem', khung: 'in-gia-tra-cham' },
       { id: 'phieu-a6', ten: 'Phiếu A6', mo: 'Trả chậm và bảo hiểm, đưa khách cầm về', h: 'phieu', khung: 'phieu-bao-hiem-a6' },
-      { id: 'phieu-a7', ten: 'Phiếu A7', mo: 'Trả chậm và bảo hiểm thợ, khổ nhỏ', h: 'phieu', khung: 'phieu-tu-van-a7' },
       { id: 'tem-chuyen-kho', ten: 'Tem chuyển kho', mo: 'Tem dán hàng chuyển giữa các siêu thị', h: 'xe', khung: 'tem-chuyen-kho' },
       { id: 'pdf', ten: 'Ghép và tách PDF', mo: 'Ghép tệp, đổi thứ tự, xoay, xóa trang, đổi ảnh sang PDF', h: 'pdf' }]],
     ['Trang khác', [
@@ -125,7 +122,7 @@ const CC = (() => {
     $('#ben').classList.remove('mo-ra'); $('#nutMenu').setAttribute('aria-expanded', false);
     m.classList.toggle('rong', !!c?.khung); document.title = (c ? c.ten + ' · ' : '') + 'Công cụ siêu thị'; scrollTo(0, 0);
     if (c?.khung) m.innerHTML = `<div class="hang" style="margin-bottom:10px"><h2>${c.ten}</h2><a class="nut day" href="../${c.khung}/" target="_blank" rel="noopener">Mở riêng ↗</a></div><iframe id="khung" src="../${c.khung}/" title="${c.ten}"></iframe>`;
-    else (TRANG[id] || TRANG[''])(m);
+    else (c && TRANG[id] || TRANG[''])(m); // mục đã bỏ khỏi danh sách thì về trang chủ
   };
   const chay = () => {
     $('#ben').innerHTML = `<a href="#">${svg('nha')}Trang chủ</a>` + MUC.map(([t, c]) => `<div><h2>${t}</h2>${c.map(x => `<a ${lk(x)} class="${x.url ? 'ngoai-kia' : ''}" data-t="${esc(boDau(x.ten + ' ' + x.mo))}">${svg(x.h)}${x.ten}</a>`).join('')}</div>`).join('');
