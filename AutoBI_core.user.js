@@ -1,9 +1,9 @@
 // ==UserScript==
-// @name         AutoBI Core V19.10
+// @name         AutoBI Core V19.11
 // @namespace    https://github.com/PhamngocNDH/AutoBI
 // @updateURL    https://raw.githubusercontent.com/PhamngocNDH/AutoBI/main/AutoBI_core.user.js
 // @downloadURL  https://raw.githubusercontent.com/PhamngocNDH/AutoBI/main/AutoBI_core.user.js
-// @version      19.10
+// @version      19.11
 // @description  AutoBI — Loading Guard, Journal, Ngành hàng BI động
 // @author       38967 _ Mr Phạm
 // @match        https://portal.thegioididong.com/*
@@ -8790,20 +8790,35 @@ window.__AutoBIBiTarget99 = (function () {
     if (fromSaved && !results.some(r => r && r.length)) { ids = await freshIds(); ({ jobs, results } = await fetchJobs(ids)); fromSaved = false; }
     const outs = {}, missing = b.matched.filter(s => !ids[s.key]).map(s => s.short);
     let n = 0;
+    /* V19.11: NV đổi siêu thị / bán chéo có dòng thi đua ở NHIỀU siêu thị → cộng dồn về siêu thị đang khai báo (như Doanh thu NV V17.35).
+       Trước đây chỉ đọc NV thuộc đúng siêu thị đó → mất phần bán ở siêu thị cũ */
+    const byId = new Map(staffList.map(x => [staffIdOf(x.name), x]));
+    const parts = {}; /* tên NV → { shopN nơi bán: { nhóm: số } } */
     jobs.forEach((j, i) => {
-      const staff = staffList.filter(x => String(x.shopIdx) === String(j.s.idx));
-      const byId = new Map(staff.map(x => [staffIdOf(x.name), x]));
-      const out = outs[j.s.key] = outs[j.s.key] || {};
+      outs[j.s.key] = outs[j.s.key] || {};
       for (const r of results[i]) {
         const st = byId.get(String(r.staffuser || ''));
         if (!st) continue;
         const g = matchGroup({}, r.programname) || String(r.programname || '').replace(/^\d+\s*-\s*/, '').trim();
         const type = groupType(g), money = /doanhthu|tien/.test(type) || (!type && Number(r.competitiontype) === 3);
-        out[st.name] = out[st.name] || {};
-        out[st.name][g] = (out[st.name][g] || 0) + (money ? num(r.revenue) * 1000 : num(r.quantity));
+        const p = parts[st.name] = parts[st.name] || {}, o = p[j.s.key] = p[j.s.key] || {};
+        o[g] = (o[g] || 0) + (money ? num(r.revenue) * 1000 : num(r.quantity));
         n++;
       }
     });
+    const cross = [];
+    for (const [name, p] of Object.entries(parts)) {
+      const home = 'shop' + (byId.get(staffIdOf(name)).shopIdx || 1), out = outs[home] = outs[home] || {}, sum = out[name] = {}, seen = new Set();
+      for (const o of Object.values(p)) {
+        /* BI trả nguyên một bộ số giống hệt ở 2 siêu thị (từ 2 nhóm có số trở lên) = cùng một số, không cộng đôi */
+        const has = Object.entries(o).filter(e => e[1]), sig = has.length > 1 ? JSON.stringify(has.sort((a, b) => a[0] < b[0] ? -1 : 1)) : '';
+        if (sig && seen.has(sig)) continue;
+        if (sig) seen.add(sig);
+        for (const [g, v] of Object.entries(o)) sum[g] = (sum[g] || 0) + v;
+      }
+      if (Object.keys(p).some(k => k !== home)) cross.push(String(name).split(' - ').pop());
+    }
+    if (cross.length) note('Thi đua NV: ' + cross.length + ' NV có số ở siêu thị khác → đã cộng dồn (' + cross.sort().slice(0, 5).join(', ') + (cross.length > 5 ? ', +' + (cross.length - 5) : '') + ')');
     if (missing.length) note('Thi đua nhân viên: không tìm thấy mã Thi đua của ' + missing.join(', '));
     if (!Object.keys(ids).length) throw new Error('API không trả mã Thi đua shop nào');
     writeCache(cache => { cache.link6 = cache.link6 || {}; for (const [k, out] of Object.entries(outs)) { cache.link6[k] = cache.link6[k] || { revenue: {}, competition: {}, crossSell: {} }; cache.link6[k].competition = out; } cache.__apiStaffComp = { at: Date.now(), cumTo: b.cum && b.cum.to }; });
