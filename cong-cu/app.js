@@ -40,8 +40,7 @@ const CC = (() => {
       { id: 'pdf', ten: 'Ghép và tách PDF', mo: 'Ghép tệp, đổi thứ tự, xoay, xóa trang, đổi ảnh sang PDF', h: 'pdf' }]],
     ['Trang khác', [
       { id: 'rut-gon', ten: 'Rút gọn link', mo: 'Link ngắn baocaoso.com/tên, có mã QR và đếm lượt mở', h: 'link' },
-      { ten: 'Đổ số Khu vực', mo: 'Số khu vực, cần đăng nhập', h: 'bieu', url: 'https://nb2.baocaoso.com' },
-      { ten: 'Tuyển dụng', mo: 'Trang nhận đơn ứng tuyển', h: 'nguoi', url: 'https://tuyendung.baocaoso.com' }]],
+      { ten: 'Đổ số Khu vực', mo: 'Số khu vực, cần đăng nhập', h: 'bieu', url: 'https://nb2.baocaoso.com' }]],
   ];
   const TAT = MUC.flatMap(m => m[1]), lk = c => c.url ? `href="${c.url}" target="_blank" rel="noopener"` : `href="#${c.id}"`;
 
