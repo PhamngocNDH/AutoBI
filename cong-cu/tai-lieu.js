@@ -18,7 +18,7 @@
     };
   };
 
-  const SAN = [{ ten: 'Giờ vàng giá sốc, duy nhất 5 suất', src: 'video/gvgs-5-suat.mp4' }];
+  const SAN = [{ ten: 'Giờ vàng giá sốc, duy nhất 5 suất', src: 'video/gvgs-5-suat.mp4?v=2' }];
   const cua = []; // video chọn từ máy, chỉ phát trên máy này
   TRANG.video = m => {
     let i = 0, hong = 0, giu = null;
