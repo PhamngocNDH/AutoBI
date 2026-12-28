@@ -1,6 +1,6 @@
 /* Hướng dẫn trưng bày (PDF nằm trên Google Drive, danh sách ở trung-bay.json) và Video GVGS (phát lặp, toàn màn hình). */
 {
-  const { $, $$, esc, bao, oTha, TRANG } = CC;
+  const { $, $$, esc, bao, TRANG } = CC;
   const HINH = { // hình nét 24×24 theo tên ngành trong trung-bay.json; ngành mới chưa có hình thì dùng quyển sách
     'Điện thoại': 'M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5zM10.5 5h3M11 18.5h2',
     'Phụ kiện': 'M4 15v-3a8 8 0 0 1 16 0v3M4 14h2.5a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2zM20 14h-2.500a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h.5a2 2 0 0 0 2-2z',
@@ -32,14 +32,13 @@
   };
 
   const SAN = [{ ten: 'Giờ vàng giá sốc, duy nhất 5 suất', src: 'video/gvgs-5-suat.mp4?v=2' }];
-  const cua = []; // video chọn từ máy, chỉ phát trên máy này
   TRANG.video = m => {
     let i = 0, hong = 0, giu = null;
-    m.innerHTML = `<div class="dau-trang"><h1>Video GVGS</h1><p>Phát lặp lại trên tivi hoặc máy tính ở siêu thị. Nhiều video thì chạy lần lượt rồi quay lại từ đầu.</p></div><div style="max-width:960px"><video id="vd" playsinline controls preload="metadata" style="width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;display:block"></video><div class="hang" style="margin:14px 0 24px"><button id="vdTo" class="chinh">Phát toàn màn hình</button><label class="hang"><input type="checkbox" id="vdTat">Tắt tiếng</label></div><h2 style="margin-bottom:10px">Danh sách phát</h2><div id="vdDs"></div><div id="vdTha" style="margin-top:20px"></div></div>`;
-    const v = $('#vd'), ds = () => [...SAN, ...cua];
+    m.innerHTML = `<div class="dau-trang"><h1>Video GVGS</h1><p>Phát lặp lại trên tivi hoặc máy tính ở siêu thị.</p></div><div style="max-width:960px"><video id="vd" playsinline controls preload="metadata" style="width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;display:block"></video><div class="hang" style="margin:14px 0 24px"><button id="vdTo" class="chinh">Phát toàn màn hình</button><label class="hang"><input type="checkbox" id="vdTat">Tắt tiếng</label></div><h2 style="margin-bottom:10px">Danh sách phát</h2><div id="vdDs"></div></div>`;
+    const v = $('#vd'), ds = () => SAN;
     const veDs = () => {
       v.loop = ds().length === 1;
-      $('#vdDs').innerHTML = ds().map((x, k) => `<div class="lk"><div><b>${esc(x.ten)}</b>${k === i ? '<span class="mo">Đang chọn</span>' : ''}</div><div class="hang"><button data-k="${k}">Phát</button>${k >= SAN.length ? `<button data-bo="${k - SAN.length}">Bỏ</button>` : ''}</div></div>`).join('');
+      $('#vdDs').innerHTML = ds().map((x, k) => `<div class="lk"><div><b>${esc(x.ten)}</b>${k === i ? '<span class="mo">Đang chọn</span>' : ''}</div><div class="hang"><button data-k="${k}">Phát</button></div></div>`).join('');
     };
     const chon = (k, phat) => { i = k; v.src = ds()[k].src; veDs(); if (phat) v.play().catch(() => {}) };
     v.onplaying = () => hong = 0;
@@ -47,13 +46,10 @@
     v.onerror = () => { bao('Không phát được: ' + ds()[i].ten); if (++hong < ds().length) chon((i + 1) % ds().length, true) };
     $('#vdDs').onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.k) return chon(+b.dataset.k, true);
-      const k = +b.dataset.bo, vt = k + SAN.length; URL.revokeObjectURL(cua.splice(k, 1)[0].src);
-      if (vt === i) chon(0); else { if (vt < i) i--; veDs() }
+      chon(+b.dataset.k, true);
     };
     $('#vdTat').onchange = () => v.muted = $('#vdTat').checked;
     $('#vdTo').onclick = () => { v.play().catch(() => {}); if (v.requestFullscreen) v.requestFullscreen().catch(() => bao('Máy không cho mở toàn màn hình')); else v.webkitEnterFullscreen?.() };
-    oTha($('#vdTha'), { chu: 'Thêm video từ máy', mo: 'Chọn một hoặc nhiều tệp MP4. Video không gửi đi đâu, tải lại trang là phải chọn lại.', nhan: 'video/*', nhieu: true, khi: f => { cua.push(...f.map(x => ({ ten: x.name, src: URL.createObjectURL(x) }))); veDs(); bao(`Đã thêm ${f.length} video`) } });
     // giữ màn hình không tự tắt khi đang phát
     v.onplay = async () => { try { giu ??= await navigator.wakeLock?.request('screen'); giu?.addEventListener('release', () => giu = null) } catch {} };
     v.onpause = () => { if (!v.ended) { giu?.release(); giu = null } };
