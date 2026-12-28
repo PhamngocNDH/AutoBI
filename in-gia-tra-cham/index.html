@@ -22,6 +22,12 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
 td,th{border:1px solid #ddd;padding:4px 6px;text-align:right}
 td:first-child,th:first-child,td:nth-child(2),th:nth-child(2),td:nth-child(3),th:nth-child(3){text-align:left}
 .loi{color:#c00}
+.hd{border:1px solid #d5dbe3;border-radius:8px;margin:8px 0;font-size:15px;line-height:1.55}
+.hd summary{padding:11px 12px;font-weight:700;color:#1546b8;cursor:pointer}
+.hd ol{margin:0;padding:0 14px 4px 34px}.hd li{margin:0 0 16px}
+.hd img{display:block;max-width:100%;height:auto;margin-top:8px;border:1px solid #d5dbe3;border-radius:6px}
+.hd i{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:10px;background:#d0021b;color:#fff;font:700 12px/20px Arial,sans-serif;text-align:center}
+.hd p{margin:0 14px 14px}
 .xem{padding:12px;display:flex;flex-direction:column;align-items:center;gap:12px}
 /* Tờ A4 ngang: 2 cột × 6 hàng = 12 tem 110×30 mm */
 .pg{width:297mm;height:210mm;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
@@ -55,6 +61,18 @@ td:first-child,th:first-child,td:nth-child(2),th:nth-child(2),td:nth-child(3),th
     </span>
     <button class="phu" style="padding:6px 12px;font-size:13px;background:#1e7b34" onclick="taiMau()">⬇ Tải file mẫu</button>
   </div>
+  <details class="hd"><summary>Hướng dẫn lấy file bảng giá để nhập</summary>
+    <ol>
+      <li><b>Lọc sản phẩm.</b> Trên phần mềm siêu thị, mở <b>In bảng giá</b>, thẻ <b>Sản phẩm</b>. Chọn kho của mình, ngành hàng, nhóm hàng <i>1</i>, vị trí <b>Kệ trưng bày</b> <i>2</i>, rồi bấm <b>Lọc các sản phẩm cần in</b> <i>3</i>.
+        <img src="anh/b1.webp" style="width:460px" width="900" height="754" loading="lazy" alt="Chọn kho, ngành hàng, nhóm hàng, vị trí trưng bày rồi bấm Lọc các sản phẩm cần in"></li>
+      <li><b>Mở bảng giá.</b> Ở <b>Mẫu in</b> chọn mẫu <b>97 - Bảng giá tủ lạnh, máy…</b> <i>4</i>, rồi bấm <b>In bảng giá</b> <i>5</i>. Tivi cũng dùng mẫu này.
+        <img src="anh/b2.webp" width="1590" height="192" loading="lazy" alt="Chọn mẫu in 97 rồi bấm In bảng giá"></li>
+      <li><b>Lưu ra file Excel.</b> Khi bảng giá hiện lên thì đừng in, bấm nút xuất file (Export). Ở <b>Save as type</b> chọn <b>Microsoft Excel (97-2003) Data-Only (*.xls)</b> <i>6</i>, đặt tên file rồi bấm <b>Save</b> <i>7</i>.
+        <img src="anh/b3.webp" width="1404" height="267" loading="lazy" alt="Chọn kiểu Microsoft Excel 97-2003 Data-Only rồi bấm Save"></li>
+      <li><b>Nhập vào đây.</b> Bấm <b>Chọn tệp</b> ở trên, chọn file vừa lưu. Trang tự lấy mã, tên, giá cuối và báo đọc được bao nhiêu sản phẩm. Xem lại bảng bên dưới rồi bấm <b>In</b>.</li>
+    </ol>
+    <p>Nếu trang hỏi chọn cột thay vì tự đọc thì file đã lưu sai kiểu. Làm lại bước 3, chọn đúng kiểu Data-Only.</p>
+  </details>
   <div class="hint">Hoặc bôi đen 2 cột (tên, giá) trong Excel → Ctrl+C → dán thẳng vào ô dưới. Gõ tay: <code>Tủ lạnh LG 335L | 8.640.000</code> (muốn in nhiều tem 1 SP thì thêm <code>| 3</code> ở cuối).</div>
   <textarea id="ds">Ví dụ | 8.640.000</textarea>
   <div class="row">
