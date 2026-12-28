@@ -19,7 +19,7 @@
     donTruoc(); const dung = new AbortController(); donTruoc = () => dung.abort();
     m.innerHTML = '<div class="dau-trang"><h1>Check xin hàng</h1><p id="xhMo"></p></div><div id="xhO"></div>';
     const o = $('#xhO'), con = () => o.isConnected && !dung.signal.aborted; let trong = '', dangHoi = false;
-    const bang = () => { trong = 'bang'; $('#xhMo').textContent = 'Số lấy thẳng từ CRM bằng tài khoản đang đăng nhập trên máy này.'; o.innerHTML = ''; window.__xinHang = { hoi, cho: o }; const s = document.createElement('script'); s.src = 'crm-xin-hang.js?v=2'; s.onload = () => s.remove(); s.onerror = () => { trong = ''; o.innerHTML = '<p class="mo">Không tải được bảng. Kiểm tra mạng rồi tải lại trang.</p>' }; document.head.append(s) };
+    const bang = () => { trong = 'bang'; $('#xhMo').textContent = 'Số lấy thẳng từ CRM bằng tài khoản đang đăng nhập trên máy này.'; o.innerHTML = ''; window.__xinHang = { hoi, cho: o }; const s = document.createElement('script'); s.src = 'crm-xin-hang.js?v=3'; s.onload = () => s.remove(); s.onerror = () => { trong = ''; o.innerHTML = '<p class="mo">Không tải được bảng. Kiểm tra mạng rồi tải lại trang.</p>' }; document.head.append(s) };
     const moi = loi => { trong = 'moi'; $('#xhMo').textContent = 'Đăng nhập CRM, rồi quay lại trang này là bảng tự hiện.'; o.innerHTML = `<div class="hang"><a class="nut chinh" href="${CRM}" target="_blank" rel="noopener">Đăng nhập CRM</a><button id="xhLai">Tôi đăng nhập rồi</button></div><p id="xhLoi" class="mo" role="status" style="margin-top:14px">${loi || 'Mật khẩu chỉ gõ ở trang CRM của công ty.'}</p>`; $('#xhLai').onclick = () => xem(1) };
     // hỏi thử danh sách siêu thị: được nghĩa là đã đăng nhập
     const xem = async bam => {
