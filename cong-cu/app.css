@@ -60,7 +60,7 @@ main{padding:clamp(20px,3vw,40px) clamp(16px,3vw,44px) 80px;max-width:1320px;wid
 .dong .so-luong{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mo);white-space:nowrap}.so-luong b{font-size:20px;color:var(--chu)}
 .dong.xong{background:light-dark(#eaf6ef,#13291f)}.lech{color:var(--do)!important}
 .qr svg{width:100%;height:100%;display:block;stroke:none;fill:#000}
-.tab{display:flex;gap:4px;border-bottom:2px solid var(--ke);margin-top:8px;overflow-x:auto}.tab button{border:0;border-radius:0;background:none;color:var(--mo);white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px}.tab [aria-selected=true]{color:var(--chu);border-color:var(--xanh)}
+.tab{display:flex;gap:4px;border-bottom:2px solid var(--ke);margin-top:8px;overflow:auto hidden}.tab button{border:0;border-radius:0;background:none;color:var(--mo);white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px}.tab [aria-selected=true]{color:var(--chu);border-color:var(--xanh)}
 .tien{height:10px;background:var(--ke);border-radius:5px;overflow:hidden}.tien i{display:block;height:100%;background:var(--dat)}
 .o-qr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .o-qr button{display:grid;gap:8px;padding:12px;font-size:14px;overflow-wrap:anywhere;align-content:start;justify-items:center}.o-qr .qr{width:100%;max-width:150px;aspect-ratio:1;background:#fff;padding:6px;border-radius:6px}
