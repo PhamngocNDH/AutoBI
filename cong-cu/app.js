@@ -24,6 +24,9 @@ const CC = (() => {
       { id: 'tra-ma', ten: 'Tra mã sản phẩm', mo: 'Gõ tên ra mã, hoặc bắn mã ra tên', h: 'tim' }]],
     ['Tư vấn khách', [
       { id: 'tra-cham', ten: 'Tính trả chậm', mo: 'Tiền góp mỗi tháng, mỗi ngày, so các kỳ hạn', h: 'tinh' }]],
+    ['Trưng bày và truyền thông', [
+      { id: 'trung-bay', ten: 'Hướng dẫn trưng bày', mo: '10 ngành hàng: điện thoại, tivi, tủ lạnh, gia dụng…', h: 'sach' },
+      { id: 'video', ten: 'Video GVGS', mo: 'Phát lặp lại toàn màn hình trên tivi siêu thị', h: 'phim' }]],
     ['In ấn', [
       { id: 'fifo', ten: 'Tem FIFO', mo: 'Tem ngày nhập hàng, 3 cỡ, có nền màu theo tháng', h: 'lich' },
       { id: 'popup', ten: 'Popup giá', mo: 'Khổ A4 tới A7, gạch giá, phần trăm, một giá; nạp từ Excel', h: 'the' },
@@ -37,9 +40,7 @@ const CC = (() => {
     ['Trang khác', [
       { id: 'rut-gon', ten: 'Rút gọn link', mo: 'Link ngắn baocaoso.com/tên, có mã QR và đếm lượt mở', h: 'link' },
       { ten: 'Đổ số Khu vực', mo: 'Số khu vực, cần đăng nhập', h: 'bieu', url: 'https://nb2.baocaoso.com' },
-      { ten: 'Tuyển dụng', mo: 'Trang nhận đơn ứng tuyển', h: 'nguoi', url: 'https://tuyendung.baocaoso.com' },
-      { ten: 'Hướng dẫn trưng bày', mo: 'Mở trang gốc của HNO+', h: 'sach', url: 'https://vung.hnoplus.com/trungbay/' },
-      { ten: 'Video GVGS', mo: 'Mở trang gốc của HNO+', h: 'phim', url: 'https://vung.hnoplus.com/gvgs/' }]],
+      { ten: 'Tuyển dụng', mo: 'Trang nhận đơn ứng tuyển', h: 'nguoi', url: 'https://tuyendung.baocaoso.com' }]],
   ];
   const TAT = MUC.flatMap(m => m[1]), lk = c => c.url ? `href="${c.url}" target="_blank" rel="noopener"` : `href="#${c.id}"`;
 
