@@ -1,8 +1,8 @@
-/* Check xin hàng: chạy ngay trên trang CRM sau khi người dùng tự đăng nhập (mở bằng dấu trang ở congcu.baocaoso.com/#xin-hang).
+/* Check xin hàng. Hai chỗ chạy: ngay trên trang CRM (mở bằng dấu trang), hoặc trong congcu.baocaoso.com/#xin-hang khi có xin-hang.user.js (window.__xinHang).
    Chỉ hỏi tồn kho bằng phiên CRM đang mở của chính người đó. Không đọc mật khẩu, không gửi số liệu ra khỏi máy. */
 (() => {
-  const GOC = 'https://congcu.baocaoso.com/', ID = 'cc-xin-hang';
-  const cu = document.getElementById(ID); if (cu) { cu.hidden = false; cu.mo?.(); return }
+  const GOC = 'https://congcu.baocaoso.com/', ID = 'cc-xin-hang', NHUNG = window.__xinHang;
+  const cu = document.getElementById(ID); if (cu && NHUNG) return; if (cu) { cu.hidden = false; cu.mo?.(); return }
   /* ---- tính toán (theo đúng cách của AutoBI Check xin hàng) ---- */
   const sach = v => String(v ?? '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim(), maSo = v => sach(v).replace(/^0+(?=\d)/, '');
   const TINH = Object.fromEntries('1014 Ninh Bình|1000 Hà Nội|1013 Hưng Yên|1015 Thanh Hóa|1011 Phú Thọ|1012 Hải Phòng|1010 Bắc Ninh|1009 Quảng Ninh|1007 Thái Nguyên|1008 Lạng Sơn|1001 Cao Bằng|1002 Tuyên Quang|1006 Lào Cai|1004 Lai Châu|1003 Điện Biên|1005 Sơn La|1016 Nghệ An|1017 Hà Tĩnh|1018 Quảng Trị|1019 Huế|1020 Đà Nẵng|1021 Quảng Ngãi|1022 Gia Lai|1024 Đắk Lắk|1023 Khánh Hòa|1025 Lâm Đồng|1026 Đồng Nai|1027 Hồ Chí Minh|1028 Tây Ninh|1029 Đồng Tháp|1030 Vĩnh Long|1032 Cần Thơ|1031 An Giang|1033 Cà Mau'.split('|').map(x => ['t' + x.slice(0, 4), x.slice(5)]));
@@ -39,8 +39,9 @@
   if (window.__thuXinHang) return window.__thuXinHang({ docBang, xep, chia, cachKm });
 
   /* ---- hỏi CRM ---- */
-  const HET = 'Hết phiên đăng nhập CRM. Tải lại trang, đăng nhập rồi bấm lại dấu trang.';
+  const HET = NHUNG ? 'Hết phiên đăng nhập CRM. Mở CRM đăng nhập lại, rồi quay lại đây bấm Check.' : 'Hết phiên đăng nhập CRM. Tải lại trang, đăng nhập rồi bấm lại dấu trang.';
   const hoi = async (duong, d) => {
+    if (NHUNG) { const r = await NHUNG.hoi(duong, d); if (r.het) throw Error(HET); if (r.loi) throw Error('Không gọi được CRM. Kiểm tra mạng rồi thử lại.'); if (r.ma !== 200) throw Error('CRM báo lỗi ' + r.ma + '. Thử lại sau ít phút.'); return r.chu }
     let r; try { r = await fetch(duong, { method: 'POST', credentials: 'same-origin', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' }, body: new URLSearchParams(d), signal: AbortSignal.timeout(30000) }) } catch { throw Error('Không gọi được CRM. Kiểm tra mạng rồi thử lại.') }
     if (r.type === 'opaqueredirect' || r.status === 401) throw Error(HET); if (!r.ok) throw Error('CRM báo lỗi ' + r.status + '. Thử lại sau ít phút.');
     return r.text();
@@ -66,7 +67,7 @@
   let td = {}; const napTd = fetch(GOC + 'toa-do.json?v=1').then(r => r.json()).then(j => { td = j }).catch(() => { });
 
   /* ---- giao diện, bọc riêng nên không dính kiểu chữ của CRM ---- */
-  const chu = document.createElement('div'); chu.id = ID; chu.style.cssText = 'position:fixed;inset:0;z-index:2147483000'; const S = chu.attachShadow({ mode: 'open' });
+  const chu = document.createElement('div'); chu.id = ID; chu.style.cssText = NHUNG ? 'display:block' : 'position:fixed;inset:0;z-index:2147483000'; const S = chu.attachShadow({ mode: 'open' });
   const esc = t => String(t ?? '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt() + ';'), so = n => Number(n).toLocaleString('vi-VN'), km = k => String(k).replace('.', ',') + ' km';
   S.innerHTML = `<style>
 :host{all:initial}:host([hidden]){display:none}*{box-sizing:border-box;min-width:0}
@@ -82,17 +83,18 @@ button,select,input{font:inherit;color:inherit;min-height:44px;border:1px solid 
 table{border-collapse:collapse;width:100%}th{font-size:14px;color:#566076;font-weight:600;text-align:left;padding:6px 8px;border-bottom:1px solid #d9dde5}td{padding:7px 8px;border-bottom:1px solid #eef0f4;vertical-align:top}td small{display:block;color:#566076;font-size:13px}th:nth-child(n+3),td:nth-child(n+3){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}td:nth-child(1){width:44px;padding:2px 0}td:nth-child(4){font-weight:700}.xin{background:#eaf7f0}
 .s{border:0;background:none;padding:0;width:44px;font-size:20px;line-height:1;color:#8b93a5}.s[aria-pressed=true]{color:#c98a00}
 #bao{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14213d;color:#fff;padding:12px 18px;border-radius:10px;max-width:92vw;z-index:9}#tt{min-height:24px}[hidden]{display:none!important}
+#b.n{position:static;overflow:visible;border-radius:12px}.n #d{display:none}.n main{max-width:none;padding:4px 0 40px}@media(prefers-color-scheme:dark){.n main{padding:20px 16px 40px}}
 @media(max-width:640px){.f{grid-template-columns:1fr 1fr}.f label:nth-child(2){grid-column:1/-1;order:-1}.f2{grid-template-columns:1fr 92px}.f2 .t{grid-column:1/-1}#k{width:100%}}
-</style><div id="b" role="dialog" aria-label="Check xin hàng"><div id="d"><b>Check xin hàng</b><button id="x">Đóng</button></div><main>
+</style><div id="b" ${NHUNG ? 'class="n"' : 'role="dialog" aria-label="Check xin hàng"'}><div id="d"><b>Check xin hàng</b><button id="x">Đóng</button></div><main>
 <div class="f"><label><span>Tỉnh</span><select id="ti">${Object.entries(TINH).map(([k, t]) => `<option value="${k.slice(1)}">${t}</option>`).join('')}</select></label><label><span>Siêu thị cần hàng</span><select id="st"></select></label><label><span>Tìm trong</span><select id="r"><option value="15">15 km</option><option value="30">30 km</option><option value="50">50 km</option><option value="0">Cả tỉnh</option></select></label></div>
 <div class="h" id="ch"></div>
 <div class="f2"><div class="t"><label><span>Tên hoặc mã sản phẩm</span><input id="q" autocomplete="off" spellcheck="false" placeholder="Gõ tên, hoặc dán nhiều mã một lúc"></label><div id="gy" hidden></div></div><label><span>Cần xin</span><input id="n" inputmode="numeric" value="1"></label><button id="k" class="c">Check</button></div>
 <div class="h" id="g"></div><p id="tt" class="m" role="status"></p><div class="h" id="nut" hidden><button id="tin">Chép tin xin hàng</button><button id="lc">Tìm thêm tỉnh lân cận</button></div><div id="kq" style="display:grid;gap:26px"></div></main><div id="bao" hidden></div></div>`;
   const $ = i => S.getElementById(i); let hBao, chon = [], kq = [], lan = [], luc = null, ban = false, luotGy = 0; const moRong = new Set();
   const bao = t => { $('bao').textContent = t; $('bao').hidden = false; clearTimeout(hBao); hBao = setTimeout(() => $('bao').hidden = true, 3500) }, tt = (t, loi) => { $('tt').textContent = t; $('tt').className = loi ? 'th' : 'm' };
-  const dong = () => { chu.hidden = true; document.documentElement.style.overflow = '' }; chu.mo = () => { document.documentElement.style.overflow = 'hidden' };
+  const dong = () => { chu.hidden = true; document.documentElement.style.overflow = '' }; chu.mo = () => { if (!NHUNG) document.documentElement.style.overflow = 'hidden' };
   for (const e of ['keydown', 'keyup', 'keypress', 'input', 'change', 'click', 'paste']) chu.addEventListener(e, v => v.stopPropagation());
-  $('x').onclick = dong; $('b').onkeydown = e => { if (e.key === 'Escape') $('gy').hidden ? dong() : $('gy').hidden = true };
+  $('x').onclick = dong; $('b').onkeydown = e => { if (e.key === 'Escape') $('gy').hidden ? NHUNG || dong() : $('gy').hidden = true };
   const tenCuaToi = () => tenST(nho.ds[nho.tinh]?.st[nho.st] || '');
   const veChip = () => { $('ch').innerHTML = chon.map((c, i) => `<button class="on" data-bo="${i}" aria-label="Bỏ ${esc(c.ten)}">${esc(c.ten)} ✕</button>`).join(''); const g = nho.gan.filter(x => !chon.some(c => c.key === x.key)); $('g').innerHTML = g.length ? '<span class="m">Vừa tra:</span>' + g.map(x => `<button data-gan="${esc(x.key)}">${esc(x.ten)}</button>`).join('') : '' };
   const them = (key, ten) => { if (!chon.some(c => c.key === key)) { if (chon.length >= 20) return bao('Mỗi lần check tối đa 20 mã'); chon.push({ key, ten: ten || key }) } veChip() };
@@ -149,5 +151,5 @@ table{border-collapse:collapse;width:100%}th{font-size:14px;color:#566076;font-w
   const tinNhan = () => [`🙏 ${tenCuaToi()} xin hỗ trợ hàng (${gio()}):`, ...khoi().map(({ p, ds, xa, c }) => `• ${p.ten} (${p.ma}): ${c.lay.length ? `xin ${canXin() - c.thieu} cái, ${c.lay.map(x => `${noi(x)} ${x.sl}`).join('; ')}${c.thieu ? `, còn thiếu ${c.thieu}` : ''}` : xa[0] ? `gần không còn, nơi gần nhất: ${xa.slice(0, 3).map(x => `${noi(x)} còn ${x.con}`).join('; ')}` : 'chưa tìm được nơi nào còn'}`)].join('\n');
   $('tin').onclick = async () => { const t = tinNhan(); try { await navigator.clipboard.writeText(t) } catch { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; S.append(a); a.select(); document.execCommand('copy'); a.remove() } bao('Đã chép tin, dán vào Zalo hoặc LINE') };
 
-  document.body.append(chu); chu.mo(); veChip(); napST().then(() => nho.st && $('q').focus());
+  (NHUNG?.cho || document.body).append(chu); chu.mo(); veChip(); napST().then(() => nho.st && $('q').focus());
 })();
