@@ -6,7 +6,7 @@ const CC = (() => {
   const boDau = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
   const nho = { lay(k, m) { try { return JSON.parse(localStorage.getItem('cc_' + k)) ?? m } catch { return m } }, ghi(k, v) { try { localStorage.setItem('cc_' + k, JSON.stringify(v)) } catch {} } };
   let hBao; const bao = t => { const b = $('#bao'); b.textContent = t; b.classList.add('hien'); clearTimeout(hBao); hBao = setTimeout(() => b.classList.remove('hien'), 3500) };
-  const JSD = 'https://cdn.jsdelivr.net/npm/', LIB = { qr: 'qrcode-generator@1.4.4/qrcode.js', xlsx: 'xlsx@0.18.5/dist/xlsx.full.min.js', anh: 'html2canvas@1.4.1/dist/html2canvas.min.js', pdflib: 'pdf-lib@1.17.1/dist/pdf-lib.min.js', pdfjs: 'pdfjs-dist@3.11.174/build/pdf.min.js' }, da = {};
+  const JSD = 'https://cdn.jsdelivr.net/npm/', LIB = { may: 'barcode-detector@3.2.6/dist/iife/ponyfill.js', qr: 'qrcode-generator@1.4.4/qrcode.js', xlsx: 'xlsx@0.18.5/dist/xlsx.full.min.js', anh: 'html2canvas@1.4.1/dist/html2canvas.min.js', pdflib: 'pdf-lib@1.17.1/dist/pdf-lib.min.js', pdfjs: 'pdfjs-dist@3.11.174/build/pdf.min.js' }, da = {};
   const nap = t => da[t] ??= new Promise((ok, loi) => { const s = document.createElement('script'); s.src = JSD + LIB[t]; s.onload = ok; s.onerror = () => { delete da[t]; s.remove(); loi(Error('Không tải được thư viện. Kiểm tra mạng rồi thử lại.')) }; document.head.append(s) });
   const taiVe = (b, ten) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = ten; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000) };
   const homNay = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return p(d.getDate()) + p(d.getMonth() + 1) + d.getFullYear() };
@@ -18,7 +18,7 @@ const CC = (() => {
   const svg = t => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${H[t]}"/></svg>`;
   const MUC = [
     ['Kho và kiểm kê', [
-      { id: 'qr', ten: 'Tạo QR hàng loạt', mo: 'Dán danh sách mã hoặc IMEI, xem từng mã, in ra A4', h: 'qr' },
+      { id: 'qr', ten: 'Tạo QR hàng loạt', mo: 'Bắn mã bằng camera hoặc dán danh sách, xem từng mã, in ra A4', h: 'qr' },
       { id: 'kiem-ke', ten: 'Kiểm kê bằng QR', mo: 'Mở tệp Excel kiểm kê, quét lần lượt, đánh dấu đã quét', h: 'kiem' },
       { id: 'ton-kho', ten: 'Xem tồn kho', mo: 'Mở tệp tồn kho, xem theo hãng, ngành, nhóm; lưu ảnh', h: 'kho' }]],
     ['In ấn', [
@@ -89,7 +89,7 @@ const CC = (() => {
     },
     qr(m) {
       let ds = [];
-      m.innerHTML = `<div class="dau-trang"><h1>Tạo QR hàng loạt</h1><p>Mỗi dòng một mã. Muốn có tên dưới mã thì chép 2 cột mã và tên từ Excel dán vào.</p></div><div class="cot2"><div class="o"><label class="o"><span>Danh sách mã</span><textarea id="dsMa" spellcheck="false" placeholder="Dán danh sách vào đây"></textarea></label><label class="hang"><input type="checkbox" id="boTrung" checked>Bỏ mã trùng</label><button id="xoaMa">Xóa danh sách</button></div>
+      m.innerHTML = `<div class="dau-trang"><h1>Tạo QR hàng loạt</h1><p>Mỗi dòng một mã. Muốn có tên dưới mã thì chép 2 cột mã và tên từ Excel dán vào.</p></div><div class="cot2"><div class="o"><button id="banMa" class="chinh" style="margin-bottom:8px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/></svg>Bắn mã bằng camera</button><label class="o"><span>Danh sách mã</span><textarea id="dsMa" spellcheck="false" placeholder="Dán danh sách vào đây"></textarea></label><label class="hang"><input type="checkbox" id="boTrung" checked>Bỏ mã trùng</label><button id="xoaMa">Xóa danh sách</button></div>
       <div><div class="hang" style="margin-bottom:14px"><b id="demMa"></b><span class="hang day"><label class="hang">Số cột khi in<select id="cotIn" style="width:76px">${[2, 3, 4, 5, 6].map(n => `<option>${n}</option>`)}</select></label><button id="xemMa">Xem lần lượt</button><button id="inMa" class="chinh">In A4</button></span></div><div id="oQr"></div></div></div>`;
       $('#dsMa').value = nho.lay('qr', ''); $('#cotIn').value = nho.lay('cotIn', 4);
       const ve = () => {
@@ -101,6 +101,12 @@ const CC = (() => {
       };
       let h, cu = ''; const nhan = () => $('#xoaMa').textContent = cu ? 'Lấy lại danh sách' : 'Xóa danh sách'; $('#dsMa').oninput = () => { cu = ''; nhan(); clearTimeout(h); h = setTimeout(ve, 250) }; $('#boTrung').onchange = ve;
       $('#xoaMa').onclick = () => { const t = $('#dsMa').value; $('#dsMa').value = cu; cu = t; nhan(); ve() };
+      $('#banMa').onclick = () => CC.banMa({
+        khi: ma => { // thêm vào cuối danh sách; mã đã có thì chỉ báo, không thêm
+          const t = $('#dsMa'), g = ma.replace(/\s+/g, ' '); if (t.value.split(/\r?\n/).some(l => l.split('\t')[0].trim() === g)) return { moi: false, chu: 'Đã có trong danh sách: ' + g };
+          t.value = (t.value.trim() ? t.value.replace(/\s+$/, '') + '\n' : '') + g; cu = ''; nhan(); ve(); return { moi: true, chu: 'Đã thêm: ' + g };
+        }, xong: n => n && bao(`Đã thêm ${n} mã vào danh sách`),
+      });
       $('#cotIn').onchange = () => nho.ghi('cotIn', +$('#cotIn').value); $('#inMa').onclick = () => inQr(ds, $('#cotIn').value); $('#xemMa').onclick = () => xemQr(ds, 0);
       $('#oQr').onclick = e => { const b = e.target.closest('[data-i]'); if (b) xemQr(ds, +b.dataset.i) };
       nap('qr').then(ve, e => bao(e.message));
