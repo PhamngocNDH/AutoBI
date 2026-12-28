@@ -12,7 +12,7 @@ const CC = (() => {
   const homNay = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return p(d.getDate()) + p(d.getMonth() + 1) + d.getFullYear() };
 
   const H = { // hình nét đơn giản
-    tai: 'M7 2h10v20H7zM12 6v8M9 11l3 3 3-3M11 19h2', tinh: 'M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01', tim: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13M15.5 15.5 21 21', lich: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4', nha: 'M4 11 12 4l8 7v9H4zM10 20v-6h4v6', qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2', kiem: 'M6 4h12v17H6zM9 3h6v3H9zM9 13l2 2 4-5', kho: 'M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9',
+    hoa: 'M12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5M12 9.500C8 7 9 2.500 12 2.500S16 7 12 9.500M14.400 11.200C15.500 6.700 20.200 7 21 9.900S18 15 14.400 11.200M13.500 14C18 14.700 18.600 19 16 20.500S11 18.500 13.500 14M10.500 14C13 18.500 10.500 22 8 20.500S6 14.700 10.500 14M9.600 11.200C6 15 3.800 12.700 3 9.900S8.500 6.700 9.600 11.200', tai: 'M7 2h10v20H7zM12 6v8M9 11l3 3 3-3M11 19h2', tinh: 'M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01', tim: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13M15.5 15.5 21 21', lich: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4', nha: 'M4 11 12 4l8 7v9H4zM10 20v-6h4v6', qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2', kiem: 'M6 4h12v17H6zM9 3h6v3H9zM9 13l2 2 4-5', kho: 'M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9',
     pdf: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', tem: 'M3 12 10 4h11v16H10zM10 12h.01', the: 'M3 5h18v14H3zM7 10h10M7 14h6', dan: 'M12 3a9 9 0 1 0 9 9c-5 0-9-4-9-9zM12 3l9 9', link: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1', phieu: 'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5', xe: 'M2 6h12v10H2zM14 10h4l3 3v3h-7M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4', bieu: 'M4 20V10M10 20V4M16 20v-7M21 20H3', nguoi: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-5 4-7 8-7s8 2 8 7', sach: 'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14', phim: 'M3 6h12v12H3zM15 10l6-3v10l-6-3',
   };
   const svg = t => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${H[t]}"/></svg>`;
@@ -31,6 +31,7 @@ const CC = (() => {
     ['In ấn', [
       { id: 'fifo', ten: 'Tem FIFO', mo: 'Tem ngày nhập hàng, 3 cỡ, có nền màu theo tháng', h: 'lich' },
       { id: 'sticker', ten: 'Sticker', mo: 'Sticker giá, trả chậm 0%, bảo hành, 1 đổi 1', h: 'dan' },
+      { id: 'trang-tri', ten: 'Sticker Trang Trí', mo: 'Ong, bướm, hoa, đèn lồng cắt dán và dây chữ treo trần', h: 'hoa' },
       { id: 'in-popup', ten: 'In popup GVGS', mo: 'Popup khuyến mãi theo đợt, in sẵn khổ', h: 'tem', khung: 'in-popup', sau: '?muc=gvgs' },
       { id: 'in-gia-tra-cham', ten: 'Giá trả chậm', mo: 'Tem giá trả mỗi ngày, 12 tem một tờ A4', h: 'tem', khung: 'in-gia-tra-cham' },
       { id: 'phieu-a6', ten: 'Phiếu A6', mo: 'Trả chậm và bảo hiểm, đưa khách cầm về', h: 'phieu', khung: 'phieu-bao-hiem-a6' },
