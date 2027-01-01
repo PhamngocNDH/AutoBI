@@ -266,7 +266,7 @@ var LINK_MOI = 'https://phamngocndh.github.io/AutoBI/do-so-khu-vuc/';
 var TRONG_GAS = !!(window.google && google.script && google.script.run);
 /* 18/12: trang GitHub bị bộ đệm (CDN + trình duyệt) giữ bản cũ ~10 phút → tự hỏi bản mới nhất (không qua bộ đệm),
    khác số BAN_TRANG thì tải lại sang ?v=<bản mới>. Kiểm khi mở trang và mỗi lần quay lại app. Sửa trang nhớ tăng BAN_TRANG. */
-var BAN_TRANG='2.7.0';
+var BAN_TRANG='2.7.1';
 function ktBanMoi(){
   if (TRONG_GAS || !window.fetch) return;
   fetch(location.pathname+'?kt='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
@@ -576,11 +576,11 @@ function veRSM(d, L, ten){
   s+='<div class="rsmKy" data-html2canvas-ignore>'+[['lk','Lũy kế'],['qua','Hôm qua'],['nay','Hôm nay']].map(function(k){ return '<button data-k="'+k[0]+'"'+(k[0]===ky?' class="on"':'')+(d[k[0]]?'':' disabled')+'>'+k[1]+'</button>'; }).join('')+'</div>';
   var td=ky==='nay'?'HÔM NAY '+nm(d.hom):ky==='qua'?'HÔM QUA '+nm(x.ngay):x.chot?'CHỐT THÁNG '+ +x.thang.slice(5):x.den?'LŨY KẾ THÁNG '+ +x.thang.slice(5):'ĐẾN HẾT '+(d.qua?nm(d.qua.ngay):'THÁNG '+ +x.thang.slice(5));
   var gt=function(v,k){ return v==null?'—':k==='p'?pt(v):k==='g'?(v>0?'+':'')+pt(v):k==='m'?so(v,v%1?1:0):so(v,1); };
-  var hang=function(h){ return h?h[0]+'/'+h[1]:'—'; };
-  s+='<table class="xl rsm"><tr><th>'+td+'</th><th>Chỉ số đạt</th><th>% mục tiêu</th><th>Hạng KV</th></tr><tr class="dam"><td>Tổng hợp</td><td>'+x.dat+'/'+x.n+'</td>'+oPt(x.diem)+'<td>'+hang(x.hang)+'</td></tr></table>';
-  s+='<table class="xl rsm"><tr><th>CHỈ SỐ</th><th>Mục tiêu</th><th>Đang có</th><th>Còn thiếu</th><th>Hạng</th></tr>'; var nh='';
-  x.v.forEach(function(v,i){ var c=d.cs[i]; if (c[1]!==nh){ nh=c[1]; s+='<tr><td class="nhomr" colspan="5">'+esc(nh)+'</td></tr>'; }
-    s+='<tr><td>'+esc(c[0])+'</td><td>'+gt(v[0],c[2])+'</td><td'+(v[2]==null?'':' class="x-'+mau(v[2])+'"')+'>'+gt(v[1],c[2])+'</td><td class="thieu">'+(v[2]==null?'—':v[2]>=1?'Đạt':esc(v[3]||'—'))+'</td><td>'+hang(v[4])+'</td></tr>'; });
+
+  s+='<table class="xl rsm"><tr><th>'+td+'</th><th>Chỉ số đạt</th><th>% mục tiêu</th></tr><tr class="dam"><td>Tổng hợp</td><td>'+x.dat+'/'+x.n+'</td>'+oPt(x.diem)+'</tr></table>';
+  s+='<table class="xl rsm"><tr><th>CHỈ SỐ</th><th>Mục tiêu</th><th>Đang có</th><th>Còn thiếu</th></tr>'; var nh='';
+  x.v.forEach(function(v,i){ var c=d.cs[i]; if (c[1]!==nh){ nh=c[1]; s+='<tr><td class="nhomr" colspan="4">'+esc(nh)+'</td></tr>'; }
+    s+='<tr><td>'+esc(c[0])+'</td><td>'+gt(v[0],c[2])+'</td><td'+(v[2]==null?'':' class="x-'+mau(v[2])+'"')+'>'+gt(v[1],c[2])+'</td><td class="thieu">'+(v[2]==null?'—':v[2]>=1?'Đạt':esc(v[3]||'—'))+'</td></tr>'; });
   s+='</table>'+bangDien(d, L);
   var t=d.lk&&d.lk.thieu||[];
   return s+'<div class="ghichu">Giá TB và doanh thu nhóm tính theo doanh thu thực. So cùng kỳ là số quy đổi của KV.'+(t.length?' Lũy kế chưa có số ngày '+t.join(', ')+'.':'')+'</div>';
