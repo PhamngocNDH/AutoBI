@@ -110,7 +110,7 @@ tr.tong td{font-weight:700;background:var(--xanh2)}
 input.okb{padding:5px 6px;text-align:right;font-weight:600;color:#0a58ca;border-radius:4px}
 input.kbChinh{width:18px;height:18px}
 .xtabs button.on[data-t="EV"]{background:#1f3864}
-.xlwrap.rong{max-width:1040px}
+
 .evcuon{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 12px}
 #evBao,#evBaoLK{width:1000px;margin:0 auto;background:#fff;font-family:Arial,Helvetica,sans-serif;color:#000;font-size:16px;-webkit-text-size-adjust:none;text-size-adjust:none}
 #evBao *,#evBaoLK *{-webkit-text-size-adjust:none;text-size-adjust:none}
@@ -138,8 +138,8 @@ table.evb td.d{background:#c6efce;color:#006100;font-weight:700}
 table.evb td.g{background:#ffeb9c;color:#9c5700;font-weight:700}
 table.evb td.k{background:#ffc7ce;color:#9c0006;font-weight:700}
 .chiAnh{display:none;text-align:center;font-size:13px;color:#555;margin:-4px 8px 10px}body.dangChup .chiAnh{display:block}
-.evGon{display:none}
-@media (max-width:959px){ .evGon{display:block} .evRong{position:absolute;left:-30000px;top:0} body.dangChup .evRong{position:static} }
+/* 01/01/2027: màn nào cũng xem bản gọn, rộng bằng các tab khác; bản rộng .evRong chỉ đưa vào lúc chụp ảnh */
+.evRong{position:absolute;left:-30000px;top:0} body.dangChup .evRong{position:static}
 select.nbc2{padding:4px 6px;font-size:13.5px;border-radius:4px;color:#0a58ca;font-weight:600}
 .evb-tt2{font-size:20px;margin-top:22px;padding:7px 6px}.evb-thieu{color:#ffd966;font-size:15px;font-weight:400}
 .evb-cho{padding:12px;font-size:16px;text-align:center;color:#444;border:1px solid #bfbfbf}
@@ -151,6 +151,7 @@ table.evb td{font-size:21px}table.evb td.ten{font-size:18px}table.evb td.stt{fon
 .xl.ev td.bs{background:#ddebf7}.xl.ev td.mt{background:#fff}.xl.ev td.th{background:#fff2cc;color:#0a58ca;font-weight:700}
 .xl.ev td.nx{text-align:center;white-space:nowrap;font-size:11px}
 .xl.evi{margin-top:0;font-size:12px}.xl.evi td{padding:4px 6px}.xl.evi td.nhan{width:1%;white-space:nowrap}
+@media (min-width:540px){ .xl.ev,.xl.evi{font-size:13px} .xl.ev th{font-size:12px} .xl.ev td{padding:6px 4px} .xl.ev td.nx{font-size:12px} }
 </style>
 </head>
 <body>
@@ -264,7 +265,7 @@ var LINK_MOI = 'https://phamngocndh.github.io/AutoBI/do-so-khu-vuc/';
 var TRONG_GAS = !!(window.google && google.script && google.script.run);
 /* 18/12: trang GitHub bị bộ đệm (CDN + trình duyệt) giữ bản cũ ~10 phút → tự hỏi bản mới nhất (không qua bộ đệm),
    khác số BAN_TRANG thì tải lại sang ?v=<bản mới>. Kiểm khi mở trang và mỗi lần quay lại app. Sửa trang nhớ tăng BAN_TRANG. */
-var BAN_TRANG='2.4.3';
+var BAN_TRANG='2.4.4';
 function ktBanMoi(){
   if (TRONG_GAS || !window.fetch) return;
   fetch(location.pathname+'?kt='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
@@ -466,7 +467,7 @@ function ve(){
   if (S.tab==='EV') ganEV();
   /* 18/12: ảnh chụp bỏ thanh xanh trên cùng → giờ cập nhật đưa vào dòng nhỏ dưới tiêu đề, chỉ hiện trong ảnh */
   var t1=box.querySelector('.xltitle'); if (t1 && S.tab!=='EV') t1.insertAdjacentHTML('afterend','<div class="chiAnh">'+esc($('ttSub').textContent)+'</div>');
-  document.querySelector('#vMain .xlwrap').classList.toggle('rong', S.tab==='EV');
+
   box.querySelectorAll('tr.nganh').forEach(function(tr){
     tr.onclick=function(){ tr.classList.toggle('mo'); box.querySelectorAll('tr.con[data-g="'+tr.dataset.g+'"]').forEach(function(c){ c.classList.toggle('an'); }); };
   });
@@ -721,7 +722,7 @@ function veEV(R, L, ten){
   S.evGonLK=null;
   var lkh=veEVLK(R, ev, hs, th), nutLK='<div class="dong" style="margin:4px 10px 0;justify-content:flex-end" data-html2canvas-ignore><button class="phu bChupLK">📷 Chụp lũy kế</button></div>';
   if (lkh) s+='<div class="evRong">'+nutLK+'</div><div class="evcuon evRong"><div id="evBaoLK" class="evbao2">'+lkh+'</div></div>';
-  /* bản gọn cho điện thoại (màn < 960px): xem vừa màn hình; 📷 vẫn chụp bản rộng kiểu Excel */
+  /* bản gọn để xem trên mọi màn hình; 📷 vẫn chụp bản rộng kiểu Excel */
   var g='<div class="evGon" data-html2canvas-ignore><div class="evtt">REALTIME DOANH THU SHOP EVENT</div>'
     +'<table class="xl evi"><tr><td class="nhan">Siêu thị</td><td style="text-align:left"><b>'+esc(ten)+'</b></td><td class="nhan">Hệ số</td><td><b class="do">'+pt(hs.x)+'</b></td></tr>'
     +'<tr><td class="nhan">Ngày</td><td colspan="3" style="text-align:left">'+homNay+' · '+gio+'</td></tr>'
