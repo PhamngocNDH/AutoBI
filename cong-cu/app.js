@@ -30,7 +30,7 @@ const CC = (() => {
       { id: 'trung-bay', ten: 'Hướng dẫn trưng bày', mo: '10 ngành hàng: điện thoại, tivi, tủ lạnh, gia dụng…', h: 'sach' },
       { id: 'video', ten: 'Video GVGS', mo: 'Phát lặp lại toàn màn hình trên tivi siêu thị', h: 'phim' }]],
     ['In ấn', [
-      { id: 'bien-ban', ten: 'Biên bản', mo: '21 mẫu: không khui seal, kiểm quỹ, hủy hàng, thu hồi hóa đơn, kỷ luật…', h: 'phieu' },
+      { id: 'bien-ban', ten: 'Biên bản', mo: '22 mẫu: hóa đơn tay, không khui seal, kiểm quỹ, hủy hàng, thu hồi hóa đơn, kỷ luật…', h: 'phieu' },
       { id: 'fifo', ten: 'Tem FIFO', mo: 'Tem ngày nhập hàng, 3 cỡ, có nền màu theo tháng', h: 'lich' },
       { id: 'sticker', ten: 'Sticker', mo: 'Sticker giá, trả chậm 0%, bảo hành, 1 đổi 1', h: 'dan' },
       { id: 'trang-tri', ten: 'Sticker Trang Trí', mo: 'Ong, bướm, hoa, đèn lồng cắt dán và dây chữ treo trần', h: 'hoa' },
