@@ -30,6 +30,7 @@ const CC = (() => {
       { id: 'trung-bay', ten: 'Hướng dẫn trưng bày', mo: '10 ngành hàng: điện thoại, tivi, tủ lạnh, gia dụng…', h: 'sach' },
       { id: 'video', ten: 'Video GVGS', mo: 'Phát lặp lại toàn màn hình trên tivi siêu thị', h: 'phim' }]],
     ['In ấn', [
+      { id: 'bien-ban', ten: 'Biên bản', mo: '21 mẫu: không khui seal, kiểm quỹ, hủy hàng, thu hồi hóa đơn, kỷ luật…', h: 'phieu' },
       { id: 'fifo', ten: 'Tem FIFO', mo: 'Tem ngày nhập hàng, 3 cỡ, có nền màu theo tháng', h: 'lich' },
       { id: 'sticker', ten: 'Sticker', mo: 'Sticker giá, trả chậm 0%, bảo hành, 1 đổi 1', h: 'dan' },
       { id: 'trang-tri', ten: 'Sticker Trang Trí', mo: 'Ong, bướm, hoa, đèn lồng cắt dán và dây chữ treo trần', h: 'hoa' },
@@ -119,7 +120,7 @@ const CC = (() => {
   };
 
   const di = () => {
-    const id = location.hash.slice(1), c = TAT.find(x => x.id === id), m = $('#chinh');
+    const id = location.hash.slice(1).split('/')[0], c = TAT.find(x => x.id === id), m = $('#chinh');
     if ($('#xem').open) $('#xem').close();
     $$('#ben a').forEach(a => a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     $('#ben').classList.remove('mo-ra'); $('#nutMenu').setAttribute('aria-expanded', false);
