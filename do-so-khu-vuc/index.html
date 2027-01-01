@@ -265,7 +265,7 @@ var LINK_MOI = 'https://phamngocndh.github.io/AutoBI/do-so-khu-vuc/';
 var TRONG_GAS = !!(window.google && google.script && google.script.run);
 /* 18/12: trang GitHub bị bộ đệm (CDN + trình duyệt) giữ bản cũ ~10 phút → tự hỏi bản mới nhất (không qua bộ đệm),
    khác số BAN_TRANG thì tải lại sang ?v=<bản mới>. Kiểm khi mở trang và mỗi lần quay lại app. Sửa trang nhớ tăng BAN_TRANG. */
-var BAN_TRANG='2.6.2';
+var BAN_TRANG='2.6.3';
 function ktBanMoi(){
   if (TRONG_GAS || !window.fetch) return;
   fetch(location.pathname+'?kt='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
@@ -519,7 +519,7 @@ function dongTC(tl, tien, loai, cotDK){
 }
 var NHOM_CHINH=['ict','phukien','tchc','bhall','dientu','tulanh','locnuoc','vivo','sim','giadung','sdp','giat','tc','say','hutbui'];   // 15 nhóm vùng chọn tháng 1/2027
 /* bảng NGÀNH HÀNG: 3 nhóm theo khung của sếp (12/12); nhóm lạ chưa có trong danh sách xếp cuối DV */
-var NHOM_TD=[['CE','g-ce',['dientu','tulanh','giat','say','locnuoc','giadung','hutbui','noicom','tudong','maylanh','nuocnong','den','samsung','tcl']],['ICT','g-ict',['ict','vivo','phukien','sdp','realme','oppo','laptop','tainghe','loa','camera','dongho','topzone']],['DV','g-dv',['tchc','tc','bhall','sim','bhncc','bh1d1','vas','vi','vay','mothe','naprut']]];
+var NHOM_TD=[['CE','g-ce',['dientu','tulanh','giat','say','locnuoc','giadung','hutbui','noicom','tudong','maylanh','nuocnong','den','samsung','tcl']],['ICT','g-ict',['ict','vivo','phukien','sdp','sim','realme','oppo','laptop','tainghe','loa','camera','dongho','topzone']],['DV','g-dv',['tchc','tc','bhall','bhncc','bh1d1','vas','vi','vay','mothe','naprut']]];
 function bangNganh(ds, cls, cot, f, dong){
   if (!ds.length) return '';
   var da={}, ps=NHOM_TD.map(function(p){ var g=ds.filter(function(o){ return p[2].indexOf(o.k)>=0; }); g.forEach(function(o){ da[o.k]=1; }); return [p[0],p[1],g]; });
