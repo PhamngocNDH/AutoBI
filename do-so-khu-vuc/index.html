@@ -138,6 +138,7 @@ table.evb td.d{background:#c6efce;color:#006100;font-weight:700}
 table.evb td.g{background:#ffeb9c;color:#9c5700;font-weight:700}
 table.evb td.k{background:#ffc7ce;color:#9c0006;font-weight:700}
 .chiAnh{display:none;text-align:center;font-size:13px;color:#555;margin:-4px 8px 10px}body.dangChup .chiAnh{display:block}
+.xl.rsm td,.xl.rsm th{padding:7px 4px}.xl.rsm th{font-size:12px;white-space:normal}.xl.rsm td{white-space:nowrap}.xl.rsm td:first-child,.xl.rsm td.thieu{white-space:normal}.xl.rsm td.thieu{font-size:12.5px}.xl.rsm td.nhomr{background:#eef3fa;color:#1f3864;font-weight:700;text-align:left}.xl.rsm tr+tr th:first-child{text-align:right}.rsmKy{display:flex;gap:6px;margin:4px 10px 10px}.rsmKy button{flex:1;padding:9px 4px;border:1px solid #2f5597;border-radius:8px;background:#fff;color:#1f3864;font-weight:600;font-size:14px}.rsmKy button.on{background:#2f5597;color:#fff}.rsmKy button:disabled{opacity:.4}
 /* 01/01/2027: màn nào cũng xem bản gọn, rộng bằng các tab khác; bản rộng .evRong chỉ đưa vào lúc chụp ảnh */
 .evRong{position:absolute;left:-30000px;top:0} body.dangChup .evRong{position:static}
 select.nbc2{padding:4px 6px;font-size:13.5px;border-radius:4px;color:#0a58ca;font-weight:600}
@@ -191,7 +192,7 @@ table.evb td{font-size:21px}table.evb td.ten{font-size:18px}table.evb td.stt{fon
     <div class="dong1"><b id="ttTen">Đổ số KV</b><button id="bChup" title="Chụp ảnh 4K" data-html2canvas-ignore>📷</button><button id="bTai" title="Tải lại" data-html2canvas-ignore>⟳</button><button id="bAdm" class="an" data-html2canvas-ignore>⚙</button><button id="bMenu" data-html2canvas-ignore>☰</button></div>
     <div class="sub" id="ttSub"></div>
   </div>
-  <div class="xtabs" data-html2canvas-ignore><button data-t="RT" class="on">Realtime</button><button data-t="LK">Lũy kế</button><button data-t="NH">Ngành hàng</button><button data-t="EV">Event</button><button data-t="KB">Khai báo</button></div>
+  <div class="xtabs" data-html2canvas-ignore><button data-t="RT" class="on">Realtime</button><button data-t="LK">Lũy kế</button><button data-t="RSM">Theo RSM</button><button data-t="NH">Ngành hàng</button><button data-t="EV">Event</button><button data-t="KB">Khai báo</button></div>
   <div id="menu" class="card an" data-html2canvas-ignore>
     <div class="dong"><span id="tenTk" class="cn"></span><span style="flex:1"></span>
       <button class="phu" id="bDoiPin">Đổi mật khẩu</button>
@@ -265,7 +266,7 @@ var LINK_MOI = 'https://phamngocndh.github.io/AutoBI/do-so-khu-vuc/';
 var TRONG_GAS = !!(window.google && google.script && google.script.run);
 /* 18/12: trang GitHub bị bộ đệm (CDN + trình duyệt) giữ bản cũ ~10 phút → tự hỏi bản mới nhất (không qua bộ đệm),
    khác số BAN_TRANG thì tải lại sang ?v=<bản mới>. Kiểm khi mở trang và mỗi lần quay lại app. Sửa trang nhớ tăng BAN_TRANG. */
-var BAN_TRANG='2.6.3';
+var BAN_TRANG='2.7.0';
 function ktBanMoi(){
   if (TRONG_GAS || !window.fetch) return;
   fetch(location.pathname+'?kt='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
@@ -374,7 +375,7 @@ $('bChup').onclick=function(){
   }).then(function(cv){
     el.style.minHeight=cu;
     cv.toBlob(function(blob){
-      var tab={RT:'Realtime',LK:'LuyKe',NH:'NganhHang',KB:'KhaiBao',EV:'Event'}[S.tab]||S.tab, d=new Date();
+      var tab={RT:'Realtime',LK:'LuyKe',RSM:'TheoRSM',NH:'NganhHang',KB:'KhaiBao',EV:'Event'}[S.tab]||S.tab, d=new Date();
       var ten='DoSo_'+(S.data&&S.data.st||'')+'_'+tab+'_'+('0'+d.getHours()).slice(-2)+('0'+d.getMinutes()).slice(-2)+'.png';
       var url=URL.createObjectURL(blob);
       S.anh={blob:blob, ten:ten};
@@ -406,7 +407,7 @@ $('bShare').onclick=function(){
   if (!S.anh) return;
   navigator.share({files:[new File([S.anh.blob], S.anh.ten, {type:'image/png'})], title:S.anh.ten}).catch(function(err){ if (err && err.name!=='AbortError') nhacGiu(); });
 };
-if (['RT','LK','NH','EV','KB'].indexOf(S.tab)<0) S.tab='RT';
+if (['RT','LK','RSM','NH','EV','KB'].indexOf(S.tab)<0) S.tab='RT';
 document.querySelectorAll('.xtabs button').forEach(function(b){
   b.onclick=function(){ S.tab=b.dataset.t; localStorage.setItem('dskv_tab',S.tab); veTab(); ve(); };
 });
@@ -470,10 +471,12 @@ function ve(){
   if (S.tab==='RT') box.innerHTML = veRT(R, L, ten);
   else if (S.tab==='KB') box.innerHTML = veKB(R, L, ten);
   else if (S.tab==='EV') box.innerHTML = veEV(R, L, ten);
+  else if (S.tab==='RSM') box.innerHTML = veRSM(S.data.rsm, L, ten);
   else if (S.tab==='NH') box.innerHTML = (R&&R.nh&&R.nh.rows.length) ? veNH(R.nh) : '<div class="trong">Chưa có bảng ngành hàng Realtime.</div>';
   else box.innerHTML = veLK(R, L, ten);
   if (S.tab==='KB') ganKB();
   if (S.tab==='EV') ganEV();
+  box.querySelectorAll('.rsmKy button').forEach(function(b){ b.onclick=function(){ S.rsmKy=b.dataset.k; ve(); }; });
   /* 18/12: ảnh chụp bỏ thanh xanh trên cùng → giờ cập nhật đưa vào dòng nhỏ dưới tiêu đề, chỉ hiện trong ảnh */
   var t1=box.querySelector('.xltitle'); if (t1 && S.tab!=='EV') t1.insertAdjacentHTML('afterend','<div class="chiAnh">'+esc($('ttSub').textContent)+'</div>');
 
@@ -562,6 +565,36 @@ function veRT(R, L, ten){
     return [esc(o.ten)+(o.tu||o.tuN?' <span class="tu">★</span>':''), '<td>'+(o.mtN!=null?soG(o.mtN):'—')+'</td><td>'+(o.th!=null?soG(o.th):'—')+'</td>'+oPt(o.ngayN)]; });
   if (ds.length) s+='<div class="ghichu">MT/TH: triệu đồng, hoặc số lượng với nhóm thi đua theo cái. ★ = target siêu thị tự đặt (tab Khai báo).</div>';
   return s;
+}
+
+/* Theo RSM: máy chủ tính sẵn (rsmST_ trong Code.js), chỉ dùng số từ sheet KV */
+function veRSM(d, L, ten){
+  var s='<div class="xltitle">Theo RSM · '+esc(ten)+'</div>';
+  if (!d||!(d.lk||d.nay||d.qua)) return s+'<div class="trong">Đang chờ KV đổ đủ ngành hàng hôm nay.</div>';
+  var ky=S.rsmKy&&d[S.rsmKy]?S.rsmKy:(d.lk?'lk':d.nay?'nay':'qua'), x=d[ky];
+  var nm=function(i){ return +i.slice(8)+'/'+ +i.slice(5,7); }, gio=function(l){ return String(l||'').replace(/\/\d{4}$/,''); };
+  s+='<div class="rsmKy" data-html2canvas-ignore>'+[['lk','Lũy kế'],['qua','Hôm qua'],['nay','Hôm nay']].map(function(k){ return '<button data-k="'+k[0]+'"'+(k[0]===ky?' class="on"':'')+(d[k[0]]?'':' disabled')+'>'+k[1]+'</button>'; }).join('')+'</div>';
+  var td=ky==='nay'?'HÔM NAY '+nm(d.hom):ky==='qua'?'HÔM QUA '+nm(x.ngay):x.chot?'CHỐT THÁNG '+ +x.thang.slice(5):x.den?'LŨY KẾ THÁNG '+ +x.thang.slice(5):'ĐẾN HẾT '+(d.qua?nm(d.qua.ngay):'THÁNG '+ +x.thang.slice(5));
+  var gt=function(v,k){ return v==null?'—':k==='p'?pt(v):k==='g'?(v>0?'+':'')+pt(v):k==='m'?so(v,v%1?1:0):so(v,1); };
+  var hang=function(h){ return h?h[0]+'/'+h[1]:'—'; };
+  s+='<table class="xl rsm"><tr><th>'+td+'</th><th>Chỉ số đạt</th><th>% mục tiêu</th><th>Hạng KV</th></tr><tr class="dam"><td>Tổng hợp</td><td>'+x.dat+'/'+x.n+'</td>'+oPt(x.diem)+'<td>'+hang(x.hang)+'</td></tr></table>';
+  s+='<table class="xl rsm"><tr><th>CHỈ SỐ</th><th>Mục tiêu</th><th>Đang có</th><th>Còn thiếu</th><th>Hạng</th></tr>'; var nh='';
+  x.v.forEach(function(v,i){ var c=d.cs[i]; if (c[1]!==nh){ nh=c[1]; s+='<tr><td class="nhomr" colspan="5">'+esc(nh)+'</td></tr>'; }
+    s+='<tr><td>'+esc(c[0])+'</td><td>'+gt(v[0],c[2])+'</td><td'+(v[2]==null?'':' class="x-'+mau(v[2])+'"')+'>'+gt(v[1],c[2])+'</td><td class="thieu">'+(v[2]==null?'—':v[2]>=1?'Đạt':esc(v[3]||'—'))+'</td><td>'+hang(v[4])+'</td></tr>'; });
+  s+='</table>'+bangDien(d, L);
+  var t=d.lk&&d.lk.thieu||[];
+  return s+'<div class="ghichu">Giá TB và doanh thu nhóm tính theo doanh thu thực. So cùng kỳ là số quy đổi của KV.'+(t.length?' Lũy kế chưa có số ngày '+t.join(', ')+'.':'')+'</div>';
+}
+/* số để chép lên bảng trắng: hôm qua + lũy kế đến hết hôm qua; ngày đầu chưa có hôm qua thì lấy hôm nay */
+function bangDien(d, L){
+  var q=d.qua&&d.lkQua, a=q?d.qua.so:d.nay&&d.nay.so, b=q?d.lkQua:null, s=''; if (!a) return '';
+  var n=function(v){ return so(v,0); }, g=function(t,m){ return m>0?so(t/m,1):'—'; }, D=q?+d.qua.ngay.slice(8)+'/'+ +d.qua.ngay.slice(5,7):'';
+  s+='<table class="xl rsm"><tr><th rowspan="2">SỐ ĐIỀN BẢNG</th><th colspan="'+(b?2:3)+'">'+(q?'Hôm qua '+D:'Hôm nay')+'</th>'+(b?'<th colspan="3">Lũy kế đến '+D+'</th>':'')+'</tr><tr><th>Máy</th><th>Giá TB</th>'+(b?'<th>Máy</th><th>DT (tr)</th><th>Giá TB</th>':'<th>DT (tr)</th>')+'</tr>';
+  [['Android',2,3],['Tivi',8,9,1],['Tủ lạnh',10,11,1],['Máy giặt',12,13,1]].forEach(function(r){ if (r[3]&&laTGD()) return;
+    s+='<tr><td>'+r[0]+'</td><td>'+n(a[r[1]])+'</td><td>'+g(a[r[2]],a[r[1]])+'</td>'+(b?'<td>'+n(b[r[1]])+'</td><td>'+n(b[r[2]])+'</td><td>'+g(b[r[2]],b[r[1]])+'</td>':'<td>'+so(a[r[2]],1)+'</td>')+'</tr>'; });
+  s+='</table><table class="xl rsm"><tr><th>SỐ LƯỢNG</th><th>'+(q?'Hôm qua':'Hôm nay')+'</th>'+(b?'<th>Lũy kế</th>':'')+'</tr>';
+  [['Phụ kiện',6],['iPhone',4],['Non-IP (Watch, phụ kiện Apple)',5],['SIM',15],['Máy lọc nước',14,1],['Máy sấy',17,1]].forEach(function(r){ if (r[2]&&laTGD()) return; s+='<tr><td>'+r[0]+'</td><td>'+n(a[r[1]])+'</td>'+(b?'<td>'+n(b[r[1]])+'</td>':'')+'</tr>'; });
+  return s+'</table>';
 }
 
 function veLK(R, L, ten){
