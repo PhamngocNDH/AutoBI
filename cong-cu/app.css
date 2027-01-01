@@ -129,3 +129,4 @@ main.rong{max-width:none;padding-block:12px 20px}
 .bb.hdt .dtien{display:flex;justify-content:space-between}.bb.hdt .dtien.to{font-size:12pt;font-weight:700;border-block:.3mm solid #000;padding:.8mm 0;margin:1mm 0}.bb.hdt .bh{font-size:8.5pt;font-weight:700;line-height:1.25;margin:2mm 0}.bb.hdt .nho{font-size:8.5pt;margin:1.5mm 0 0}
 .bb .ky1{margin-left:50%}#bbGiay{margin-inline:auto}
 .buoc-lap{margin:0;padding-left:22px;display:grid;gap:12px;max-width:68ch}.buoc-lap+*,.nhom-cc>p{max-width:68ch}.nhom-cc>p+p{margin-top:8px}
+.hai-ban{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;max-width:760px;margin-bottom:28px}.hai-ban article{border:1px solid var(--ke);border-radius:10px;padding:18px;display:grid;gap:8px;align-content:start;justify-items:start;grid-template-rows:auto auto 1fr auto}.hai-ban h2{margin:0;font-size:21px}.hai-ban p{color:var(--mo);margin:0 0 6px}
