@@ -265,7 +265,7 @@ var LINK_MOI = 'https://phamngocndh.github.io/AutoBI/do-so-khu-vuc/';
 var TRONG_GAS = !!(window.google && google.script && google.script.run);
 /* 18/12: trang GitHub bị bộ đệm (CDN + trình duyệt) giữ bản cũ ~10 phút → tự hỏi bản mới nhất (không qua bộ đệm),
    khác số BAN_TRANG thì tải lại sang ?v=<bản mới>. Kiểm khi mở trang và mỗi lần quay lại app. Sửa trang nhớ tăng BAN_TRANG. */
-var BAN_TRANG='2.4.4';
+var BAN_TRANG='2.5.0';
 function ktBanMoi(){
   if (TRONG_GAS || !window.fetch) return;
   fetch(location.pathname+'?kt='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
@@ -425,18 +425,27 @@ function taiSo(){
 function idx(h, re){ for (var i=0;i<h.length;i++) if (re.test(String(h[i]||''))) return i; return -1; }
 function boDau(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/\s+/g,' ').trim(); }
 /* ghép tên cột RT/LK với chương trình thi đua về 1 khóa chung */
-var TEN_NHOM={ict:'Phone/Tablet',giat:'Giặt/Sấy/Chén',vivo:'Vivo/Realme',oppo:'OPPO',samsung:'CE Samsung',tchc:'Trả chậm HomeCredit',sim:'Sim + VAS',bhall:'Bảo hiểm tổng',bhncc:'Bảo hiểm NCC',tulanh:'Tủ lạnh/đông/mát',hutbui:'Hút bụi/Lọc KK',locnuoc:'Máy lọc nước',dongho:'Đồng hồ/Smartwatch',loa:'Loa',vay:'Vay TM & Mở thẻ',dientu:'Điện tử',tcl:'Tivi TCL',maylanh:'Máy lạnh',tc:'Trả chậm & Ví trả sau',laptop:'Laptop'};
+/* tên nhóm theo BI tháng 1/2027; sang tháng mới BI đổi tên thì sửa TEN_NHOM, khoa(), NHOM_CHINH, NHOM_TD */
+var TEN_NHOM={ict:'Android & Tablet',vivo:'Vivo',realme:'Realme',oppo:'OPPO',laptop:'Laptop',phukien:'Phụ kiện - Đồng hồ',sdp:'Sạc dự phòng',tainghe:'Tai nghe',loa:'Loa',camera:'Camera',dongho:'Đồng hồ & Smartwatch',topzone:'Topzone (Apple)',
+  tchc:'Trả chậm HomeCredit',tc:'Trả chậm FE, Shinhan, MC',bhall:'Bảo hiểm tổng',bhncc:'Bảo hiểm NCC',bh1d1:'Bảo hiểm 1 đổi 1 FE',sim:'SIM',vas:'VAS',vi:'Ví trả sau',vay:'Vay tiền mặt',mothe:'Mở thẻ tín dụng',naprut:'Nạp rút tiền',
+  dientu:'Điện tử',tulanh:'Tủ lạnh đặc quyền',giat:'Máy giặt đặc quyền',say:'Máy sấy, Rửa chén',locnuoc:'Máy lọc nước',giadung:'Gia dụng chung',hutbui:'Hút bụi, Lọc KK',noicom:'Nồi cơm, Nồi chiên',tudong:'Tủ đông, mát Sanaky',maylanh:'Máy lạnh',nuocnong:'Máy nước nóng',den:'Đèn NLMT',samsung:'CE Samsung',tcl:'Tivi TCL'};
+var NHOM_SL=['sim','vas','naprut','mothe','maylanh'];   // BI chấm theo số lượng
 function khoa(t){
   var s=boDau(t).replace(/^t\d+\s*-\s*/,'');
-  if (/khong tinh hc|vi tra sau/.test(s)) return 'tc';
-  if (/vivo/.test(s)) return 'vivo'; if (/oppo/.test(s)) return 'oppo'; if (/samsung/.test(s)) return 'samsung';
-  if (/\bict\b|android|tablet/.test(s)) return 'ict'; if (/laptop/.test(s)) return 'laptop';
-  if (/dong ho|smartwatch|^dt dh/.test(s)) return 'dongho'; if (/home ?credit|\bhc\b/.test(s)) return 'tchc';
-  if (/^loa/.test(s)) return 'loa'; if (/sim/.test(s)) return 'sim';
-  if (/bao hiem/.test(s)) return /ncc/.test(s)?'bhncc':'bhall'; if (/vay/.test(s)) return 'vay';
-  if (/dien tu/.test(s)) return 'dientu'; if (/giat|mrc|rua chen/.test(s)) return 'giat'; if (/tu lanh/.test(s)) return 'tulanh';
+  if (/topzone/.test(s)) return 'topzone';
+  if (/khong tinh hc|^fe$|tra cham fe|shinhan/.test(s)) return 'tc'; if (/^vi tra sau/.test(s)) return 'vi';
+  if (/vivo/.test(s)) return 'vivo'; if (/realme/.test(s)) return 'realme'; if (/oppo/.test(s)) return 'oppo'; if (/samsung/.test(s)) return 'samsung';
+  if (/\bict\b|android|tablet/.test(s)) return 'ict'; if (/laptop/.test(s)) return 'laptop'; if (/camera/.test(s)) return 'camera';
+  if (/sac du phong|\bsdp\b/.test(s)) return 'sdp'; if (/tai nghe/.test(s)) return 'tainghe'; if (/^loa/.test(s)) return 'loa';
+  if (/phu kien/.test(s)) return 'phukien'; if (/dong ho|smartwatch|^dt dh/.test(s)) return 'dongho';
+  if (/home ?credit|\bhc\b/.test(s)) return 'tchc';
+  if (/bao hiem/.test(s)) return /ncc/.test(s)?'bhncc':(/1 doi 1/.test(s)?'bh1d1':'bhall');
+  if (/^sim/.test(s)) return 'sim'; if (/^vas/.test(s)) return 'vas'; if (/nap.*rut/.test(s)) return 'naprut'; if (/^vay/.test(s)) return 'vay'; if (/mo the/.test(s)) return 'mothe';
+  if (/dien tu/.test(s)) return 'dientu'; if (/giat/.test(s)) return 'giat'; if (/may say|mrc|rua chen/.test(s)) return 'say';
+  if (/tu lanh/.test(s)) return 'tulanh'; if (/tu dong|tu mat|sanaky/.test(s)) return 'tudong';
   if (/tcl/.test(s)) return 'tcl'; if (/hut bui|loc kk/.test(s)) return 'hutbui'; if (/loc nuoc/.test(s)) return 'locnuoc';
-  if (/may lanh/.test(s)) return 'maylanh'; if (/tra cham/.test(s)) return 'tc';
+  if (/may lanh/.test(s)) return 'maylanh'; if (/nuoc nong/.test(s)) return 'nuocnong'; if (/noi com/.test(s)) return 'noicom';
+  if (/gia dung/.test(s)) return 'giadung'; if (/nlmt/.test(s)) return 'den'; if (/tra cham/.test(s)) return 'tc';
   return s;
 }
 function cot(d){
@@ -454,9 +463,9 @@ function ve(){
   $('ttTen').textContent = row ? row[cot(R&&R.row?R:L).cTen] : ten;
   // ngày đã qua: suy từ Lũy kế (DK = LK × n ÷ q ÷ target)
   var nt=ngayThang((R||L||{}).capNhat), n= nt ? new Date(nt.y, nt.m, 0).getDate() : 30, q=null;
-  if (L&&L.row){ var c=cot(L), lk=+L.row[c.cVal], tg=+L.row[c.cTg], dk=+L.row[c.cHT]; if (L.q) q=L.q; else if (lk>0&&tg>0&&dk>0) q=Math.max(1,Math.min(n,Math.round(lk*n/(dk*tg)))); }
+  if (L&&L.row&&!L.cu){ var c=cot(L), lk=+L.row[c.cVal], tg=+L.row[c.cTg], dk=+L.row[c.cHT]; if (L.q) q=L.q; else if (lk>0&&tg>0&&dk>0) q=Math.max(1,Math.min(n,Math.round(lk*n/(dk*tg)))); }
   S.n=n; S.q=q;
-  $('ttSub').textContent = (R?(R.cu?'Realtime hôm nay: chờ KV cập nhật số':'Realtime lúc '+R.capNhat.replace(/\/\d{4}$/,'')):'Chưa có Realtime')+(L?' · Lũy kế'+(q&&nt?' đến hết '+q+'/'+nt.m:'')+(q?' · đã qua '+q+'/'+n+' ngày':''):' · chưa có Lũy kế');
+  $('ttSub').textContent = (R?(R.cu?'Realtime hôm nay: chờ KV cập nhật số':'Realtime lúc '+R.capNhat.replace(/\/\d{4}$/,'')):'Chưa có Realtime')+(L&&L.cu?' · Lũy kế tháng '+(nt?nt.m:'')+': chờ KV cập nhật':L?' · Lũy kế'+(q&&nt?' đến hết '+q+'/'+nt.m:'')+(q?' · đã qua '+q+'/'+n+' ngày':''):' · chưa có Lũy kế');
   if (!S.data || !S.data.st){ box.innerHTML='<div class="trong">Chưa có số. ADM up file Data hoặc gán siêu thị cho bạn.</div>'; return; }
   if (S.tab==='RT') box.innerHTML = veRT(R, L, ten);
   else if (S.tab==='KB') box.innerHTML = veKB(R, L, ten);
@@ -477,18 +486,20 @@ function ve(){
 function gomNhom(R, L, tho){
   var q=S.q, m={}, thuTu=[];
   function lay(k,ten){ if(!m[k]){ m[k]={k:k,ten:TEN_NHOM[k]||ten,mt:null,th:null,ngay:null,dk:null}; thuTu.push(k);} return m[k]; }
-  if (R&&R.td){ var h=R.td.header, cCT=idx(h,/chương trình/i), cTg=idx(h,/target/i), cSL=idx(h,/số lượng/i), cDT=idx(h,/doanh thu/i), cHT=idx(h,/hoàn thành/i);
+  if (R&&R.td){ var h=R.td.header, cCT=idx(h,/chương trình/i), cTg=idx(h,/target/i), cSL=idx(h,/số lượng/i), cDT=idx(h,/doanh thu/i);
     R.td.rows.forEach(function(x){
-      var o=lay(khoa(x[cCT]), String(x[cCT]).replace(/^T\d+\s*-\s*/,'')), tg=+x[cTg]||0, sl=+x[cSL]||0, dt=+x[cDT]||0, ht=x[cHT];
-      o.ct=x[cCT]; o.mt=tg; o.th = (tg>0 && ht!=null && Math.abs(sl/tg-ht) < Math.abs(dt/tg-ht)) ? sl : dt;
-      o.ngay = ht!=null&&ht!=='' ? +ht : (tg>0 ? o.th/tg : null);
+      var o=lay(khoa(x[cCT]), String(x[cCT]).replace(/^T\d+\s*-\s*/,'')), tg=+x[cTg]||0, sl=+x[cSL]||0, dt=+x[cDT]||0;
+      /* 01/01/2027: tự tính %, không dùng cột "Hoàn Thành" của KV (cột đó còn chấm máy lọc nước theo cái, vài dòng trống / 0) */
+      o.ct=x[cCT]; o.mt=tg; o.th=NHOM_SL.indexOf(o.k)>=0 ? sl : dt; o.ngay=tg>0 ? o.th/tg : null;
     });
   }
   function quetCot(D, loai){ if(!D||!D.row) return; var c=cot(D);
     for (var i=c.cHT+1;i<c.h.length;i++){ if (i===c.cTC||i===c.cSSG||i===c.cSoNH||!c.h[i]) continue;
-      var o=lay(khoa(c.h[i]), String(c.h[i]).trim()); var v=+D.row[i]||0;
+      var o=lay(khoa(c.h[i]), String(c.h[i]).trim()); if (D.row[i]==null) continue; var v=+D.row[i]||0;
       if (loai==='LK') o.dk=v; else if (o.ngay==null) o.ngay=v; } }
-  quetCot(R,'RT'); quetCot(L,'LK');
+  if (!(R&&R.td&&R.td.rows.length)) quetCot(R,'RT');   // có bảng thi đua thì không lấy cột RT (cột còn tên tháng cũ)
+  if (L&&!L.cu) quetCot(L,'LK');
+  if (!tho) NHOM_CHINH.forEach(function(k){ if (!m[k]) lay(k); });   // nhóm chính KV chưa đổ số: vẫn hiện dòng, ô "—"
   var kb=!tho && S.data && S.data.kb, n=S.n;
   return thuTu.map(function(k){ var o=m[k];
     var t = kb && kb.nhom && kb.nhom[k];
@@ -506,9 +517,9 @@ function dongTC(tl, tien, loai, cotDK){
   return '<tr><td class="do">Trả chậm'+(m.tu?' <span class="tu">★</span>':'')+'</td><td>'+pt(m.v)+'</td><td>'+so(tien,tien<100?1:0)+' tr</td><td class="x-'+mau(ht)+'"><b>'+pt(tl)+'</b></td>'
     +(cotDK?'<td class="'+(ht>=1?'x-dat':'x-kem')+'" style="text-align:center">'+(ht>=1?'Đạt':'Chưa')+'</td>':'')+'</tr>';
 }
-var NHOM_CHINH=['laptop','oppo','vivo','giat','ict','bhall','samsung','tchc','locnuoc','sim'];
+var NHOM_CHINH=['ict','phukien','tchc','bhall','dientu','tulanh','locnuoc','vivo','sim','giadung','sdp','giat','tc','say','hutbui'];   // 15 nhóm vùng chọn tháng 1/2027
 /* bảng NGÀNH HÀNG: 3 nhóm theo khung của sếp (12/12); nhóm lạ chưa có trong danh sách xếp cuối DV */
-var NHOM_TD=[['CE','g-ce',['giat','samsung','tcl','tulanh','dientu','maylanh','locnuoc','hutbui']],['ICT','g-ict',['oppo','vivo','ict','laptop','loa']],['DV','g-dv',['tchc','tc','bhall','bhncc','sim','vay']]];
+var NHOM_TD=[['CE','g-ce',['dientu','tulanh','giat','say','locnuoc','giadung','hutbui','noicom','tudong','maylanh','nuocnong','den','samsung','tcl']],['ICT','g-ict',['ict','vivo','phukien','sdp','realme','oppo','laptop','tainghe','loa','camera','dongho','topzone']],['DV','g-dv',['tchc','tc','bhall','sim','bhncc','bh1d1','vas','vi','vay','mothe','naprut']]];
 function bangNganh(ds, cls, cot, f, dong){
   if (!ds.length) return '';
   var da={}, ps=NHOM_TD.map(function(p){ var g=ds.filter(function(o){ return p[2].indexOf(o.k)>=0; }); g.forEach(function(o){ da[o.k]=1; }); return [p[0],p[1],g]; });
@@ -537,7 +548,7 @@ function veRT(R, L, ten){
   var s='<div class="xltitle rt">Realtime hôm nay · '+esc(ten)+'</div>';
   if (!R||!R.row) return s+'<div class="trong">ADM chưa up file Realtime (hoặc file không có siêu thị này).</div>';
   var r=R.row, c=cot(R), tg=+r[c.cTg], th=+r[c.cVal], ht=+r[c.cHT], kb=S.data.kb, tu=false;
-  if (kb&&kb.tgDT&&L&&L.row){ var Tk=+L.row[cot(L).cTg]; if (Tk>0){ var k=kb.tgDT/Tk; tg*=k; ht/=k; tu=true; } }
+  if (kb&&kb.tgDT&&L&&L.row&&!L.cu){ var Tk=+L.row[cot(L).cTg]; if (Tk>0){ var k=kb.tgDT/Tk; tg*=k; ht/=k; tu=true; } }
   if (kb&&kb.ngay&&kb.ngay.tgDT){ tg=kb.ngay.tgDT; ht=th/tg; tu=true; }
   s+='<table class="xl rt"><tr><th>DOANH THU HÔM NAY (tr)</th><th>Mục tiêu</th><th>Thực hiện</th><th>% HT</th></tr>';
   s+='<tr class="dam"><td>Doanh thu'+(tu?' <span class="tu">★</span>':'')+'</td><td>'+so(tg,1)+'</td><td>'+so(th,1)+'</td>'+oPt(ht)+'</tr>';
@@ -545,7 +556,7 @@ function veRT(R, L, ten){
   if (c.cSSG>=0) s+='<tr><td>SSG</td><td></td><td></td><td class="'+(+r[c.cSSG]>=0?'x-dat':'x-kem')+'">'+(+r[c.cSSG]>=0?'+':'')+pt(r[c.cSSG])+'</td></tr>';
   s+='<tr><td>Hạng Realtime KV</td><td colspan="3"><b>'+(R.cu?'—':R.hang+'/'+R.n)+'</b></td></tr>';
   s+='</table><div class="ghichu">Trả chậm: mục tiêu '+pt(mtTC('RT').v)+' doanh thu, số tiền = % trả chậm × doanh thu.</div>';
-  var ds=gomNhom(R, L).filter(function(o){ return (o.ngayN!=null || o.mtN!=null) && hienNH(o); });
+  var ds=gomNhom(R, L).filter(function(o){ return (o.ngayN!=null || o.mtN!=null || laChinh(o)) && hienNH(o); });
   ds.sort(function(a,b){ return (b.ngayN||0)-(a.ngayN||0) || (b.mtN||0)-(a.mtN||0); });
   s+=bangNganh(ds, 'xl rt', ['MT ngày','TH','% HT'], 'ngayN', function(o){
     return [esc(o.ten)+(o.tu||o.tuN?' <span class="tu">★</span>':''), '<td>'+(o.mtN!=null?soG(o.mtN):'—')+'</td><td>'+(o.th!=null?soG(o.th):'—')+'</td>'+oPt(o.ngayN)]; });
@@ -556,6 +567,7 @@ function veRT(R, L, ten){
 function veLK(R, L, ten){
   var n=S.n, q=S.q, s='<div class="xltitle">Lũy kế tháng · '+esc(ten)+'</div>';
   if (!L||!L.row) return s+'<div class="trong">ADM chưa up file Lũy kế (hoặc file không có siêu thị này).</div>';
+  if (L.cu) return veChot(L, ten);
   var l=L.row, c=cot(L), Tm=+l[c.cTg], LKv=+l[c.cVal], DK=+l[c.cHT], kb=S.data.kb, tu=false, TmKV=Tm;
   if (kb&&kb.tgDT&&Tm>0){ var k=kb.tgDT/Tm; Tm=kb.tgDT; DK/=k; tu=true; }
   var thN = R&&R.row ? +R.row[cot(R).cVal] : 0;
@@ -571,19 +583,32 @@ function veLK(R, L, ten){
   s+='<tr><td class="nhan">Dự kiến HT</td>'+oPt(DK)+'<td class="nhan">Cả KV DK</td>'+oPt(L.kv)+'</tr>';
   if (L.hang) s+='<tr><td class="nhan">Hạng KV (DK)</td><td colspan="3"><b>'+L.hang+'/'+L.n+'</b></td></tr>';
   s+='</table><div class="ghichu">Trả chậm: mục tiêu '+pt(mtTC('LK').v)+' doanh thu, số tiền = % trả chậm × lũy kế.</div>';
-  var ds=gomNhom(R, L).filter(function(o){ return o.dk!=null && hienNH(o); });
+  var ds=gomNhom(R, L).filter(function(o){ return (o.dk!=null || laChinh(o)) && hienNH(o); });
   ds.forEach(function(o){
     o.tgT = o.mt!=null ? o.mt*n : null;                    // target tháng = target ngày × số ngày tháng
-    o.htT = q!=null ? o.dk*q/n : null;                     // % HT lũy kế = DK × ngày qua ÷ số ngày
+    o.htT = q!=null && o.dk!=null ? o.dk*q/n : null;                     // % HT lũy kế = DK × ngày qua ÷ số ngày
     o.thT = (o.tgT!=null && o.htT!=null) ? o.tgT*o.htT : null;
   });
-  ds.sort(function(a,b){ return b.dk-a.dk; });
+  ds.sort(function(a,b){ return (b.dk==null?-1:b.dk)-(a.dk==null?-1:a.dk) || (b.tgT||0)-(a.tgT||0); });
   s+=bangNganh(ds, 'xl', ['Target','TH','% HT','Dự kiến'], 'dk', function(o){
     return [tenTu(o), '<td>'+(o.tgT!=null?soG(o.tgT):'—')+'</td><td>'+(o.thT!=null?soG(o.thT):'—')+'</td><td>'+(o.htT!=null?pt(o.htT):'—')+'</td>'+oPt(o.dk)]; });
   if (ds.length) s+='<div class="ghichu">Target tháng = target ngày (file Realtime) × '+n+' ngày. Thực hiện = target × % HT. ★ = target siêu thị tự đặt (tab Khai báo), % tính theo target này.'+(tu?' Target DT KV: '+so(TmKV)+'.':'')+'</div>';
   return s;
 }
 
+/* đầu tháng KV chưa thay số: bảng Lũy kế vẫn là số chốt tháng trước → hiện đúng tên tháng đó, không tính dự kiến / cần bán */
+function veChot(L, ten){
+  var l=L.row, c=cot(L), nt=ngayThang(L.capNhat), t=nt?new Date(nt.y, nt.m-2, 1):new Date(), Tm=+l[c.cTg], v=+l[c.cVal];
+  var s='<div class="xltitle">Chốt tháng '+(t.getMonth()+1)+'/'+t.getFullYear()+' · '+esc(ten)+'</div><table class="xl"><tr><th>DOANH THU (tr)</th><th>Target</th><th>Thực hiện</th><th>% HT</th></tr>';
+  s+='<tr class="dam"><td>Doanh thu</td><td>'+so(Tm)+'</td><td>'+so(v)+'</td>'+oPt(Tm>0?v/Tm:null)+'</tr>';
+  if (c.cTC>=0) s+=dongTC(l[c.cTC], v*(+l[c.cTC]||0), 'LK', false);
+  if (c.cSSG>=0) s+='<tr><td>SSG</td><td></td><td></td>'+oPt(l[c.cSSG])+'</tr>';
+  s+='</table>'; var ds=[];
+  for (var i=c.cHT+1;i<c.h.length;i++){ if (i===c.cTC||i===c.cSSG||i===c.cSoNH||!c.h[i]||l[i]==null) continue; if (laTGD()&&NHOM_TD[0][2].indexOf(khoa(c.h[i]))>=0) continue; ds.push([c.h[i],+l[i]||0]); }
+  ds.sort(function(a,b){ return b[1]-a[1]; });
+  if (ds.length) s+='<table class="xl"><tr><th>NHÓM THI ĐUA</th><th>% HT</th></tr>'+ds.map(function(x){ return '<tr><td>'+esc(x[0])+'</td>'+oPt(x[1])+'</tr>'; }).join('')+'</table>';
+  return s+'<div class="ghichu">Lũy kế tháng mới hiện khi KV cập nhật số.</div>';
+}
 function veKB(R, L, ten){
   var s='<div class="xltitle">Khai báo · '+esc(ten)+'</div>';
   if (!R||!R.row||!L||!L.row) return s+'<div class="trong">Cần có đủ file Realtime và Lũy kế mới khai báo được.</div>';
@@ -591,9 +616,9 @@ function veKB(R, L, ten){
   var ds=gomNhom(R, L, true).filter(function(o){ return o.mt>0 && !anCE(o); });
   var tt=[].concat.apply([], NHOM_TD.map(function(p){ return p[2]; })), vt=function(k){ var i=tt.indexOf(k); return i<0?999:i; };
   ds.sort(function(a,b){ return vt(a.k)-vt(b.k) || b.mt-a.mt; });   // theo thứ tự CE → ICT → DV như bảng NGÀNH HÀNG
-  s+='<div class="ghichu" style="margin-top:0">Đặt target riêng cho siêu thị (chỉ được bằng hoặc cao hơn target KV). Cột Hiện: 10 ngành chính luôn hiện, tích thêm ngành khác muốn xem ở Realtime / Lũy kế. Để trống = theo KV. Áp dụng hết tháng này.</div>';
+  s+='<div class="ghichu" style="margin-top:0">Đặt target riêng cho siêu thị (chỉ được bằng hoặc cao hơn target KV). Cột Hiện: 15 nhóm chính luôn hiện, tích thêm ngành khác muốn xem ở Realtime / Lũy kế. Để trống = theo KV. Áp dụng hết tháng này.</div>';
   s+='<table class="xl"><tr><th>Doanh thu tháng</th><th>Target KV</th><th>Target ST</th></tr>';
-  s+='<tr class="dam"><td>Doanh thu</td><td>'+so(TmKV)+'</td><td><input class="okb" id="kbDT" inputmode="decimal" value="'+(kb.tgDT?kb.tgDT:'')+'" placeholder="'+so(TmKV)+'"></td></tr>'
+  s+='<tr class="dam"><td>Doanh thu</td><td>'+(L.cu?'—':so(TmKV))+'</td><td><input class="okb" id="kbDT" inputmode="decimal" value="'+(kb.tgDT?kb.tgDT:'')+'" placeholder="'+(L.cu?'chờ KV':so(TmKV))+'"'+(L.cu?' disabled':'')+'></td></tr>'
     +'<tr><td class="do">Trả chậm (%)</td><td>'+pt(TC_KV)+'</td><td><input class="okb" id="kbTC" inputmode="decimal" value="'+(kb.tc!=null?Math.round(kb.tc*1000)/10:'')+'" placeholder="'+(TC_KV*100)+'"></td></tr></table>'
     +'<div class="ghichu">Trả chậm được tăng hoặc giảm tùy siêu thị, áp cho cả Lũy kế và Realtime.</div>';
   s+='<table class="xl"><tr><th>Ngành hàng</th><th>Hiện</th><th>Target KV</th><th>Target ST</th></tr>';
@@ -671,7 +696,7 @@ function hsEV(R){ var k=idx(R.header,/^\s*kênh\s*$/i), v=boDau(k>=0?R.row[k]:''
 function dsEV(){ var tgd=laTGD(); return EV_DONG.filter(function(d){ return !(tgd&&d.ce); }); }
 /* 25/12: KV bỏ trống RT_NH → 4 nhóm lấy tạm từ bảng thi đua RT_TD (đối chiếu 11/12: số lượng khớp mọi ST). Hệ số đưa về DT quy đổi, chưa có hệ số trả chậm 1,3.
    Nhóm không có nguồn = null (hiện "—"), khác 0 = chưa bán được. Phải GIỐNG EV_TD_ trong Code.js. */
-var EV_TD=[['tivi',/^dien tu$/,1],['tulanh',/^tu lanh/,1/1.2],['giat',/^may giat/,1],['laptop',/^laptop$/,1.2],['dienthoai',/dien thoai android/,1]];   // ICT = Android + tablet, không có iPhone (anh chốt: tên dòng vẫn ghi Điện thoại)
+var EV_TD=[['tivi',/^dien tu$/,1],['tulanh',/^tu lanh, tu dong/,1/1.2],['giat',/^may giat, may say/,1],['laptop',/^laptop$/,1.2],['dienthoai',/dien thoai.*android/,1],['sdp',/^sac du phong$/,1,1],['tainghe',/^tai nghe$/,1,1]];   // ICT = Android + tablet, không có iPhone (anh chốt: tên dòng vẫn ghi Điện thoại); phần tử thứ 4 = 1 → số lượng. Tủ lạnh/máy giặt ĐẶC QUYỀN (T1) không phải cả ngành → không lấy
 function thEV(R){
   var r=R.row, c=cot(R), out={tong:+r[c.cVal]||0}, nh=R.nh, coNH=!!(nh&&nh.rows&&(R.nhCo!=null?R.nhCo:nh.rows.length)), h=coNH?nh.header:[];
   var cNg=idx(h,/^ngành hàng/i), cNhom=idx(h,/^nhóm hàng/i), cSL=idx(h,/số lượng/i), cQD=idx(h,/doanh thu qđ/i);
@@ -679,9 +704,9 @@ function thEV(R){
   EV_DONG.forEach(function(d){ if (d.f) out[d.k]= R.cu||(d.sl?cSL:cQD)>=0 ? 0 : null; });
   if (R.cu) return out;
   if (cQD<0 && R.td && R.td.rows){
-    var ht=R.td.header, cCT=idx(ht,/^chương trình/i), cDT=idx(ht,/^doanh thu/i);
+    var ht=R.td.header, cCT=idx(ht,/^chương trình/i), cDT=idx(ht,/^doanh thu/i), cS2=idx(ht,/^số lượng/i);
     if (cCT>=0&&cDT>=0) R.td.rows.forEach(function(x){ var ct=boDau(x[cCT]).replace(/^t\d+\s*-\s*/,'');
-      EV_TD.forEach(function(q){ if (q[1].test(ct)){ out[q[0]]=(out[q[0]]||0)+(+x[cDT]||0)*q[2]; out.tam=1; } }); });
+      EV_TD.forEach(function(q){ if (q[1].test(ct)){ if (q[3]&&cSL>=0) return; out[q[0]]=(out[q[0]]||0)+(+x[q[3]?cS2:cDT]||0)*q[2]; out.tam=1; } }); });
   }
   if (coNH) nh.rows.forEach(function(x){ var g=boDau(x[cNg]), n=boDau(x[cNhom]);
     EV_DONG.forEach(function(d){ var j=d.sl?cSL:cQD; if (d.f && j>=0 && d.f(g,n)) out[d.k]+= d.sl ? (+x[j]||0) : (+x[j]||0)/1e6; }); });
