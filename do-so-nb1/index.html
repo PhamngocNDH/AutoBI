@@ -281,7 +281,7 @@ function goi(action, args){
   return new Promise(function(ok, hong){
     function xong(r){
       if (r && r.ok) ok(r.data);
-      else { var m = r ? r.err : 'Lỗi máy chủ'; if (m==='HET_PHIEN'){ thoat(); m='Phiên đăng nhập đã hết, đăng nhập lại'; } else if (m==='PHAI_DOI_MK'){ moDoiLanDau(); m='Cần đổi mật khẩu trước'; } hong(new Error(m)); }
+      else { var m = r ? r.err : 'Lỗi máy chủ'; if (m==='HET_PHIEN'){ thoat(); m='Phiên đăng nhập đã hết, đăng nhập lại'; } else if (/tạm khóa/.test(m)){ thoat(); } else if (m==='PHAI_DOI_MK'){ moDoiLanDau(); m='Cần đổi mật khẩu trước'; } hong(new Error(m)); }
     }
     function loiMang(e){ hong(new Error('Mạng chậm hoặc máy chủ lỗi: ' + (e && e.message || e))); }
     if (TRONG_GAS) google.script.run.withSuccessHandler(xong).withFailureHandler(loiMang).api(action, args);
