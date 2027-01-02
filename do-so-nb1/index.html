@@ -193,7 +193,7 @@ table.evb td{font-size:21px}table.evb td.ten{font-size:18px}table.evb td.stt{fon
     <div class="dong1"><b id="ttTen">Đổ số KV NB1</b><button id="bChup" title="Chụp ảnh 4K" data-html2canvas-ignore>📷</button><button id="bTai" title="Tải lại" data-html2canvas-ignore>⟳</button><button id="bAdm" class="an" data-html2canvas-ignore>⚙</button><button id="bMenu" data-html2canvas-ignore>☰</button></div>
     <div class="sub" id="ttSub"></div>
   </div>
-  <div class="xtabs" data-html2canvas-ignore><button data-t="RT" class="on">Realtime</button><button data-t="LK">Lũy kế</button><button data-t="KB">Khai báo</button></div>
+  <div class="xtabs" data-html2canvas-ignore><button data-t="RT" class="on">Realtime</button><button data-t="LK">Lũy kế</button><button data-t="RSM">Theo RSM</button><button data-t="EV">Event</button><button data-t="KB">Khai báo</button></div>
   <div id="menu" class="card an" data-html2canvas-ignore>
     <div class="dong"><span id="tenTk" class="cn"></span><span style="flex:1"></span>
       <button class="phu" id="bDoiPin">Đổi mật khẩu</button>
@@ -267,7 +267,7 @@ var LINK_MOI = 'https://nb1.baocaoso.com/';
 var TRONG_GAS = !!(window.google && google.script && google.script.run);
 /* 18/12: trang GitHub bị bộ đệm (CDN + trình duyệt) giữ bản cũ ~10 phút → tự hỏi bản mới nhất (không qua bộ đệm),
    khác số BAN_TRANG thì tải lại sang ?v=<bản mới>. Kiểm khi mở trang và mỗi lần quay lại app. Sửa trang nhớ tăng BAN_TRANG. */
-var BAN_TRANG='nb1-1.0.0';
+var BAN_TRANG='nb1-1.1.0';
 function ktBanMoi(){
   if (TRONG_GAS || !window.fetch) return;
   fetch(location.pathname+'?kt='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
@@ -408,7 +408,7 @@ $('bShare').onclick=function(){
   if (!S.anh) return;
   navigator.share({files:[new File([S.anh.blob], S.anh.ten, {type:'image/png'})], title:S.anh.ten}).catch(function(err){ if (err && err.name!=='AbortError') nhacGiu(); });
 };
-if (['RT','LK','KB'].indexOf(S.tab)<0) S.tab='RT';      // NB1: chưa có Theo RSM, Ngành hàng, Event (vùng không có số từng sản phẩm)
+if (['RT','LK','RSM','EV','KB'].indexOf(S.tab)<0) S.tab='RT';      // NB1: chưa có Ngành hàng (vùng không có số từng sản phẩm realtime)
 document.querySelectorAll('.xtabs button').forEach(function(b){
   b.onclick=function(){ S.tab=b.dataset.t; localStorage.setItem('dsnb1_tab',S.tab); veTab(); ve(); };
 });
@@ -752,7 +752,7 @@ function thEV(R){
   if (cQD<0 && R.td && R.td.rows){
     var ht=R.td.header, cCT=idx(ht,/^chương trình/i), cDT=idx(ht,/^doanh thu/i), cS2=idx(ht,/^số lượng/i);
     if (cCT>=0&&cDT>=0) R.td.rows.forEach(function(x){ var ct=boDau(x[cCT]).replace(/^t\d+\s*-\s*/,'');
-      EV_TD.forEach(function(q){ if (q[1].test(ct)){ if (q[3]&&cSL>=0) return; out[q[0]]=(out[q[0]]||0)+(+x[q[3]?cS2:cDT]||0)*q[2]; out.tam=1; } }); });
+      EV_TD.forEach(function(q){ if (q[1].test(ct)){ if (q[3]&&(cSL>=0||x[cS2]==null)) return; out[q[0]]=(out[q[0]]||0)+(+x[q[3]?cS2:cDT]||0)*q[2]; out.tam=1; } }); });
   }
   if (coNH) nh.rows.forEach(function(x){ var g=boDau(x[cNg]), n=boDau(x[cNhom]);
     EV_DONG.forEach(function(d){ var j=d.sl?cSL:cQD; if (d.f && j>=0 && d.f(g,n)) out[d.k]+= d.sl ? (+x[j]||0) : (+x[j]||0)/1e6; }); });
